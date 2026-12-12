@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   arcPath,
+  concentrate,
+  distributeAlong,
   distance,
   headingOf,
   linePath,
@@ -57,5 +59,45 @@ describe('geometry', () => {
     expect(headingOf(-1, 0)).toBeCloseTo(90)
     expect(headingOf(0, 1)).toBeCloseTo(180)
     expect(headingOf(1, 0)).toBeCloseTo(270)
+  })
+
+  it('concentrates the movement in a range of steps, keeping the shape', () => {
+    const path = linePath({ x: 0, y: 0 }, { x: 4, y: 0 }, 9)
+    const moved = concentrate(path, 2, 6)
+    expect(moved).toHaveLength(9)
+    expect(moved.map((p) => p.x)).toEqual([0, 0, 0, 1, 2, 3, 4, 4, 4])
+    // An L-shaped path keeps passing through its corner.
+    const corner = [
+      { x: 0, y: 0 },
+      { x: 2, y: 0 },
+      { x: 2, y: 2 },
+    ]
+    const l = concentrate(resample(corner, 9), 0, 4)
+    expect(l[2].x).toBeCloseTo(2)
+    expect(l[2].y).toBeCloseTo(0)
+    expect(l.slice(4).every((p) => distance(p, { x: 2, y: 2 }) < 1e-9)).toBe(true)
+  })
+
+  it('keeps moving slightly before and after with some drift', () => {
+    const moved = concentrate(linePath({ x: 0, y: 0 }, { x: 10, y: 0 }, 11), 3, 7, 0.25)
+    const steps = moved.slice(1).map((p, i) => p.x - moved[i].x)
+    expect(steps[0]).toBeGreaterThan(0)
+    expect(steps[0]).toBeCloseTo(steps[4] * 0.25)
+    expect(moved[10].x).toBe(10)
+  })
+
+  it('distributes along the path with the given weights and keeps the end facings', () => {
+    const path = [
+      { x: 0, y: 0, facing: 90 },
+      { x: 1, y: 0 },
+      { x: 2, y: 0, facing: 0 },
+    ]
+    expect(distributeAlong(path, [3, 1])).toEqual([
+      { x: 0, y: 0, facing: 90 },
+      { x: 1.5, y: 0 },
+      { x: 2, y: 0, facing: 0 },
+    ])
+    // A still athlete stays still.
+    expect(distributeAlong(linePath({ x: 1, y: 1 }, { x: 1, y: 1 }, 3), [1, 1])).toHaveLength(3)
   })
 })

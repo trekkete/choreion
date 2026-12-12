@@ -16,6 +16,7 @@ import RouteIcon from '@mui/icons-material/Route'
 import StraightenIcon from '@mui/icons-material/Straighten'
 import TimelineIcon from '@mui/icons-material/Timeline'
 import UndoIcon from '@mui/icons-material/Undo'
+import VerticalAlignBottomIcon from '@mui/icons-material/VerticalAlignBottom'
 import {
   Box,
   Chip,
@@ -33,11 +34,19 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Position, ProjectDocument } from '../api/types'
 import type { FormationKind } from '../domain/formations'
-import { linePath, normalizeAngle, stillPath, withHold } from '../domain/geometry'
+import { linePath, normalizeAngle, stillPath } from '../domain/geometry'
 import { orderedChoreographies } from '../domain/rules'
 import { useProjectUi } from '../pages/project/projectUi'
 import { movementOf, useEditor, type Tool } from './editorStore'
-import { athleteById, editContext, positionCount, setMovements, startOf } from './operations'
+import { DistributeDialog } from './DistributeDialog'
+import {
+  athleteById,
+  editContext,
+  faceJuryOnArrival,
+  positionCount,
+  setMovements,
+  startOf,
+} from './operations'
 
 const TOOLS: Array<{ tool: Tool; icon: React.ReactNode }> = [
   { tool: 'select', icon: <NearMeIcon fontSize="small" /> },
@@ -65,8 +74,9 @@ export function EditorToolbar({ doc, pieceId, choreographyId }: Props) {
   const { t } = useTranslation()
   const primaryId = useProjectUi((s) => s.athleteId)
   const editor = useEditor()
-  const { tool, snap, group, angle, formation, history, future, dirty, stepIndex } = editor
-  const [holdMenu, setHoldMenu] = useState<HTMLElement | null>(null)
+  const { tool, snap, group, angle, formation, history, future, dirty, stepIndex, faceJury } =
+    editor
+  const [distributing, setDistributing] = useState(false)
   const [copyMenu, setCopyMenu] = useState<HTMLElement | null>(null)
   const ctx = editContext(doc, pieceId, choreographyId)
   const primary = ctx && primaryId ? athleteById(ctx, primaryId) : undefined
@@ -111,14 +121,6 @@ export function EditorToolbar({ doc, pieceId, choreographyId }: Props) {
       return start && athlete ? stillPath(start.point, positionCount(ctx, athlete)) : null
     })
 
-  const hold = (steps: number, where: 'start' | 'end') => {
-    setHoldMenu(null)
-    applyTo('hold', (id) => {
-      const path = movementOf(ctx.doc, choreographyId, id)
-      return path ? withHold(path, steps, where) : null
-    })
-  }
-
   /** Arrival figure copied from the end of another choreography of the piece. */
   const copyFigure = (sourceId: string) => {
     setCopyMenu(null)
@@ -128,9 +130,9 @@ export function EditorToolbar({ doc, pieceId, choreographyId }: Props) {
       const target = source.movements.find((m) => m.athleteId === id)?.positions.at(-1)
       const start = startOf(ctx, id)
       const athlete = athleteById(ctx, id)
-      return target && start && athlete
-        ? linePath(start.point, target, positionCount(ctx, athlete))
-        : null
+      if (!target || !start || !athlete) return null
+      const path = linePath(start.point, target, positionCount(ctx, athlete))
+      return faceJury ? faceJuryOnArrival(path) : path
     })
   }
 
@@ -306,29 +308,36 @@ export function EditorToolbar({ doc, pieceId, choreographyId }: Props) {
           </IconButton>
         </span>
       </Tooltip>
-      <Tooltip title={t('editor.hold')}>
+      <Tooltip title={t('editor.distribute.button')}>
         <span>
           <IconButton
             size="small"
             disabled={!hasMovement}
-            onClick={(e) => setHoldMenu(e.currentTarget)}
+            onClick={() => setDistributing(true)}
+            aria-label={t('editor.distribute.button')}
           >
             <HourglassBottomIcon fontSize="small" />
           </IconButton>
         </span>
       </Tooltip>
-      <Menu anchorEl={holdMenu} open={holdMenu !== null} onClose={() => setHoldMenu(null)}>
-        {[1, 2, 4].map((n) => (
-          <MenuItem key={`s${n}`} onClick={() => hold(n, 'start')}>
-            {t('editor.holdStart', { count: n })}
-          </MenuItem>
-        ))}
-        {[1, 2, 4].map((n) => (
-          <MenuItem key={`e${n}`} onClick={() => hold(n, 'end')}>
-            {t('editor.holdEnd', { count: n })}
-          </MenuItem>
-        ))}
-      </Menu>
+      {distributing && (
+        <DistributeDialog
+          ctx={ctx}
+          athleteIds={selection.filter((id) => movementOf(ctx.doc, choreographyId, id))}
+          onClose={() => setDistributing(false)}
+        />
+      )}
+      <Tooltip title={t('editor.faceJury')}>
+        <ToggleButton
+          size="small"
+          value="faceJury"
+          selected={faceJury}
+          onChange={() => editor.setFaceJury(!faceJury)}
+          aria-label={t('editor.faceJury')}
+        >
+          <VerticalAlignBottomIcon fontSize="small" />
+        </ToggleButton>
+      </Tooltip>
       <Tooltip title={t('editor.copyFigure')}>
         <span>
           <IconButton
