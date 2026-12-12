@@ -28,6 +28,7 @@ import { useApiMutation } from '../../app/hooks'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { isVisibleIn } from '../../domain/rules'
 import { useEditor } from '../../editor/editorStore'
+import { usePlayback } from '../../playback/playbackStore'
 import { AthleteDialog } from './dialogs/AthleteDialog'
 import { useProjectUi } from './projectUi'
 
@@ -118,6 +119,8 @@ export function AthletesPanel({
                   }
                   setGroup([])
                   selectAthlete(athlete.id === athleteId ? null : athlete.id)
+                  // In playback the athlete view / free view follow the clicked athlete.
+                  if (!editable) usePlayback.getState().setAthlete(athlete.id)
                 }}
                 sx={{
                   opacity: hidden ? 0.5 : 1,

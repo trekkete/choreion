@@ -16,14 +16,21 @@ import {
   type Point,
 } from '../domain/geometry'
 import { isVisibleIn } from '../domain/rules'
+import { beatCount, beatOfIndex, buildTracks, facingAt, positionAt } from '../domain/timeline'
 import {
-  beatCount,
-  beatOfIndex,
-  buildTracks,
-  facingAt,
-  positionAt,
-  startBeat,
-} from '../domain/timeline'
+  angleDelta,
+  groupTransform,
+  juryLabelRotation,
+  juryView,
+  normalize,
+  panBy,
+  rotationForFacing,
+  toWorld as screenToWorld,
+  uprightRotation,
+  zoomAt as zoomView,
+  type View,
+} from '../domain/view'
+import type { ViewMode } from '../playback/playbackStore'
 import { useProjectUi } from '../pages/project/projectUi'
 import { movementOf, useEditor } from './editorStore'
 import {
@@ -42,36 +49,73 @@ interface Props {
   choreography: ChoreographyDoc | null
   /** Drawing allowed (edit mode with the lock). */
   editable: boolean
-}
-
-interface View {
-  scale: number
-  ox: number
-  oy: number
+  /** Absolute beat of the piece to display (fractional while playing). */
+  beat: number
+  /** Fluid movement between steps (false = step by step). */
+  smooth?: boolean
+  viewMode?: ViewMode
+  /** Athlete followed by the athlete view, focused by the free view. */
+  followId?: string | null
+  freeRotation?: number
+  /** Changes when the free view must re-centre on the followed athlete. */
+  focusRequest?: number
+  /** Paths of the choreography (always shown while editing). */
+  showPaths?: boolean
+  /** The user's own athlete, emphasised. */
+  highlightId?: string | null
 }
 
 const ATHLETE_RADIUS = 0.42
 const STEP_RADIUS = 0.13
 const HIT_RADIUS = 0.8
-const MARGIN = 2.5
+/** Metres visible around the athlete in the athlete view. */
+const ATHLETE_VIEW_SPAN = 16
 
-/** px = ox + x * scale, py = oy - y * scale (y grows away from the jury, jury at the bottom). */
-function fitView(width: number, height: number, fieldWidth: number, fieldDepth: number): View {
-  const scale = Math.max(
-    1,
-    Math.min(width / (fieldWidth + 2 * MARGIN), height / (fieldDepth + 2 * MARGIN + 1.5)),
-  )
-  return { scale, ox: width / 2, oy: height / 2 + ((fieldDepth - 1.5) / 2) * scale }
+/** Angle easing towards `target` (shortest way) while `animate`, for a smooth athlete view. */
+function useSmoothedAngle(target: number, animate: boolean): number {
+  const [angle, setAngle] = useState(target)
+  const current = useRef(target)
+  useEffect(() => {
+    if (!animate) {
+      current.current = target
+      return
+    }
+    let frame = 0
+    const step = () => {
+      const delta = angleDelta(current.current, target)
+      current.current = Math.abs(delta) < 0.5 ? target : normalize(current.current + delta * 0.15)
+      setAngle(current.current)
+      if (current.current !== target) frame = requestAnimationFrame(step)
+    }
+    frame = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(frame)
+  }, [target, animate])
+  return animate ? angle : target
 }
 
 const flat = (points: Point[]) => points.flatMap((p) => [p.x, p.y])
 
-export function FieldCanvas({ doc, piece, pieceIndex, choreography, editable }: Props) {
+export function FieldCanvas({
+  doc,
+  piece,
+  pieceIndex,
+  choreography,
+  editable,
+  beat,
+  smooth = true,
+  viewMode = 'jury',
+  followId = null,
+  freeRotation = 0,
+  focusRequest = 0,
+  showPaths = false,
+  highlightId = null,
+}: Props) {
   const settings = doc.project.settings
   const containerRef = useRef<HTMLDivElement>(null)
   const stageRef = useRef<Konva.Stage>(null)
   const [size, setSize] = useState({ width: 0, height: 0 })
-  const [userView, setUserView] = useState<View | null>(null)
+  // View changed by the user (pan/zoom), valid until the view mode or focus changes.
+  const [custom, setCustom] = useState<{ key: string; view: View } | null>(null)
   // Drawing in progress, tied to the context it was started in (athlete, choreography, tool):
   // changing any of them discards it without an effect.
   const [drawing, setDrawing] = useState<{
@@ -91,7 +135,7 @@ export function FieldCanvas({ doc, piece, pieceIndex, choreography, editable }: 
 
   const primaryId = useProjectUi((s) => s.athleteId)
   const selectAthlete = useProjectUi((s) => s.selectAthlete)
-  const { tool, snap, beat, group, angle, formation, stepIndex } = useEditor()
+  const { tool, snap, group, angle, formation, stepIndex } = useEditor()
   const { apply, undo, redo, setBeat, toggleGroup, setGroup, setStepIndex } = useEditor()
 
   // ------------------------------------------------------------------ size & view
@@ -108,25 +152,12 @@ export function FieldCanvas({ doc, piece, pieceIndex, choreography, editable }: 
     return () => observer.disconnect()
   }, [])
 
-  const fitted = useMemo(
-    () => fitView(size.width, size.height, settings.fieldWidth, settings.fieldDepth),
-    [size, settings.fieldWidth, settings.fieldDepth],
-  )
-  const view = userView ?? fitted
-  const toWorld = (px: number, py: number): Point => ({
-    x: (px - view.ox) / view.scale,
-    y: (view.oy - py) / view.scale,
-  })
-
   // ------------------------------------------------------------------ model
   const ctx = useMemo(
     () => (piece && choreography ? editContext(doc, piece.id, choreography.id) : null),
     [doc, piece, choreography],
   )
   const tracks = useMemo(() => ctx?.tracks ?? buildTracks(doc), [ctx, doc])
-  const absBeat = choreography
-    ? startBeat(choreography) + Math.min(beat, beatCount(choreography))
-    : 0
   const visible = useMemo(
     () => doc.athletes.filter((a) => !piece || isVisibleIn(a.category, piece)),
     [doc.athletes, piece],
@@ -136,14 +167,50 @@ export function FieldCanvas({ doc, piece, pieceIndex, choreography, editable }: 
       visible
         .map((athlete) => ({
           athlete,
-          position: positionAt(tracks.get(athlete.id), pieceIndex, absBeat),
-          facing: facingAt(tracks.get(athlete.id), pieceIndex, absBeat),
+          position: positionAt(tracks.get(athlete.id), pieceIndex, beat, smooth),
+          facing: facingAt(tracks.get(athlete.id), pieceIndex, beat),
         }))
         .filter(
           (x): x is { athlete: Athlete; position: Position; facing: number } => x.position !== null,
         ),
-    [visible, tracks, pieceIndex, absBeat],
+    [visible, tracks, pieceIndex, beat, smooth],
   )
+  // ------------------------------------------------------------------ view
+  const jury = useMemo(
+    () => juryView(size.width, size.height, settings.fieldWidth, settings.fieldDepth),
+    [size, settings.fieldWidth, settings.fieldDepth],
+  )
+  const followed = placed.find((x) => x.athlete.id === followId) ?? null
+  const athleteMode = viewMode === 'athlete' && followed !== null
+  const targetRotation = athleteMode ? rotationForFacing(followed.facing) : 0
+  const athleteRotation = useSmoothedAngle(targetRotation, athleteMode && smooth)
+  const viewKey = `${viewMode}|${focusRequest}|${followId}`
+  const userView = custom?.key === viewKey ? custom.view : null
+  const setUserView = (next: View | null) => setCustom(next ? { key: viewKey, view: next } : null)
+  let view: View
+  if (athleteMode) {
+    const span = Math.min(size.width, size.height) / ATHLETE_VIEW_SPAN
+    view = {
+      scale: userView?.scale ?? Math.max(jury.scale, span),
+      center: { x: followed.position.x, y: followed.position.y },
+      ax: size.width / 2,
+      ay: size.height * 0.62,
+      rotation: athleteRotation,
+    }
+  } else if (viewMode === 'free') {
+    const base = userView ?? {
+      ...jury,
+      center: followed ? { x: followed.position.x, y: followed.position.y } : jury.center,
+    }
+    view = { ...base, rotation: freeRotation }
+  } else {
+    view = userView ?? jury
+  }
+  const minScale = jury.scale * 0.5
+  const maxScale = jury.scale * 25
+  const toWorld = (px: number, py: number): Point => screenToWorld(view, px, py)
+  const upright = uprightRotation(view)
+
   const primary = visible.find((a) => a.id === primaryId) ?? null
   const canDraw = editable && ctx !== null && primary !== null
   const start = canDraw ? startOf(ctx, primary.id) : null
@@ -308,7 +375,7 @@ export function FieldCanvas({ doc, piece, pieceIndex, choreography, editable }: 
       const target = event.target as HTMLElement | null
       if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return
       if (event.key === ' ') spaceDown.current = true
-      if (choreography && (event.key === 'ArrowRight' || event.key === 'ArrowLeft')) {
+      if (editable && choreography && (event.key === 'ArrowRight' || event.key === 'ArrowLeft')) {
         event.preventDefault()
         const delta = event.key === 'ArrowRight' ? 1 : -1
         setBeat(Math.min(beatCount(choreography), Math.max(0, useEditor.getState().beat + delta)))
@@ -380,7 +447,7 @@ export function FieldCanvas({ doc, piece, pieceIndex, choreography, editable }: 
       const dx = p.x - pan.current.x
       const dy = p.y - pan.current.y
       pan.current = { x: p.x, y: p.y, moved: pan.current.moved + Math.abs(dx) + Math.abs(dy) }
-      setUserView({ ...view, ox: view.ox + dx, oy: view.oy + dy })
+      if (!athleteMode) setUserView(panBy(view, dx, dy))
       return
     }
     const w = toWorld(p.x, p.y)
@@ -422,9 +489,7 @@ export function FieldCanvas({ doc, piece, pieceIndex, choreography, editable }: 
   }
 
   const zoomAt = (p: Point, factor: number) => {
-    const w = toWorld(p.x, p.y)
-    const scale = Math.min(fitted.scale * 25, Math.max(fitted.scale * 0.5, view.scale * factor))
-    setUserView({ scale, ox: p.x - w.x * scale, oy: p.y + w.y * scale })
+    setUserView(zoomView(view, p.x, p.y, factor, minScale, maxScale))
   }
 
   const onTouchMove = (e: Konva.KonvaEventObject<TouchEvent>) => {
@@ -438,20 +503,17 @@ export function FieldCanvas({ doc, piece, pieceIndex, choreography, editable }: 
       const center = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
       if (pinch.current) {
         const factor = d / pinch.current.distance
-        const w = toWorld(pinch.current.center.x, pinch.current.center.y)
-        const scale = Math.min(fitted.scale * 25, Math.max(fitted.scale * 0.5, view.scale * factor))
-        setUserView({ scale, ox: center.x - w.x * scale, oy: center.y + w.y * scale })
+        const zoomed = zoomView(view, center.x, center.y, factor, minScale, maxScale)
+        const dx = center.x - pinch.current.center.x
+        const dy = center.y - pinch.current.center.y
+        setUserView(athleteMode ? zoomed : panBy(zoomed, dx, dy))
       }
       pinch.current = { distance: d, center }
     } else if (touches.length === 1) {
       const p = pointer()
       if (!p) return
       if (pan.current) {
-        setUserView({
-          ...view,
-          ox: view.ox + p.x - pan.current.x,
-          oy: view.oy + p.y - pan.current.y,
-        })
+        if (!athleteMode) setUserView(panBy(view, p.x - pan.current.x, p.y - pan.current.y))
       }
       pan.current = { x: p.x, y: p.y, moved: 0 }
     }
@@ -466,7 +528,10 @@ export function FieldCanvas({ doc, piece, pieceIndex, choreography, editable }: 
   const color = (a: Athlete) => settings.categoryColors[a.category]
   const athleteById = useMemo(() => new Map(doc.athletes.map((a) => [a.id, a])), [doc.athletes])
   const visibleIds = useMemo(() => new Set(visible.map((a) => a.id)), [visible])
-  const movements = (choreography?.movements ?? []).filter((m) => visibleIds.has(m.athleteId))
+  const movements =
+    editable || showPaths
+      ? (choreography?.movements ?? []).filter((m) => visibleIds.has(m.athleteId))
+      : []
 
   const shownPrimaryPath =
     primaryPath && dragStep
@@ -507,7 +572,8 @@ export function FieldCanvas({ doc, piece, pieceIndex, choreography, editable }: 
       ref={containerRef}
       sx={{
         position: 'relative',
-        flex: 1,
+        flex: { xs: 'none', md: 1 },
+        height: { xs: '58vh', md: 'auto' },
         minHeight: 280,
         bgcolor: '#E9EDF3',
         borderRadius: 1,
@@ -532,7 +598,7 @@ export function FieldCanvas({ doc, piece, pieceIndex, choreography, editable }: 
           onDblClick={() => setUserView(null)}
         >
           <Layer>
-            <Group x={view.ox} y={view.oy} scaleX={view.scale} scaleY={-view.scale}>
+            <Group {...groupTransform(view)}>
               {/* Field */}
               <Rect
                 name="background"
@@ -569,7 +635,14 @@ export function FieldCanvas({ doc, piece, pieceIndex, choreography, editable }: 
                 strokeScaleEnabled={false}
                 listening={false}
               />
-              <Group x={0} y={-0.9} scaleY={-1} listening={false}>
+              {/* Jury box: rotates with the field, flipped only when it would read upside down */}
+              <Group
+                x={0}
+                y={-0.9}
+                scaleY={-1}
+                rotation={juryLabelRotation(view.rotation)}
+                listening={false}
+              >
                 <Rect
                   x={-4}
                   y={-0.7}
@@ -677,10 +750,19 @@ export function FieldCanvas({ doc, piece, pieceIndex, choreography, editable }: 
 
               {/* Athletes at the current beat */}
               {placed.map(({ athlete, position, facing }) => {
-                const isPrimary = athlete.id === primaryId
-                const inGroup = group.includes(athlete.id)
+                const isPrimary = athlete.id === primaryId && editable
+                const inGroup = group.includes(athlete.id) && editable
+                const mine = athlete.id === highlightId
                 return (
                   <Group key={athlete.id} x={position.x} y={position.y} listening={false}>
+                    {mine && (
+                      <Circle
+                        radius={ATHLETE_RADIUS + 0.28}
+                        stroke="#C2410C"
+                        strokeWidth={3}
+                        strokeScaleEnabled={false}
+                      />
+                    )}
                     <RegularPolygon
                       sides={3}
                       radius={0.22}
@@ -697,7 +779,7 @@ export function FieldCanvas({ doc, piece, pieceIndex, choreography, editable }: 
                       dash={inGroup && !isPrimary ? [3, 2] : undefined}
                       strokeScaleEnabled={false}
                     />
-                    <Group scaleY={-1}>
+                    <Group scaleY={-1} rotation={upright}>
                       <Text
                         x={-0.6}
                         y={-0.27}
