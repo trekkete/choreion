@@ -263,7 +263,8 @@
     "smtp_not_configured": "Il server email non è configurato",
     "mail_failed": "Invio dell'email non riuscito",
     "encryption_key_missing": "Manca la chiave di cifratura sul server (CHOREION_ENCRYPTION_KEY)",
-    "integrity_violation": "L'operazione è in conflitto con dati esistenti"
+    "integrity_violation": "L'operazione è in conflitto con dati esistenti",
+    "too_many_attempts": "Troppi tentativi: riprova tra {{retryAfterSeconds}} secondi"
   },
   "editor": {
     "tools": {

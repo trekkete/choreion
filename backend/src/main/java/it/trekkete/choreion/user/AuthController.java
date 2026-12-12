@@ -18,6 +18,8 @@ import it.trekkete.choreion.common.ApiException;
 import it.trekkete.choreion.project.EditLockService;
 import it.trekkete.choreion.security.AuthUser;
 import it.trekkete.choreion.security.JwtService;
+import it.trekkete.choreion.security.RateLimits;
+import jakarta.servlet.http.HttpServletRequest;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -29,28 +31,36 @@ public class AuthController {
     private final JwtService jwtService;
     private final PasswordResetService passwordReset;
     private final EditLockService locks;
+    private final RateLimits rateLimits;
     /** Compared against when the email is unknown, so timing does not reveal registered emails. */
     private final String dummyHash;
 
     public AuthController(UserRepository users, UserService userService, PasswordEncoder passwordEncoder,
-            JwtService jwtService, PasswordResetService passwordReset, EditLockService locks) {
+            JwtService jwtService, PasswordResetService passwordReset, EditLockService locks,
+            RateLimits rateLimits) {
         this.users = users;
         this.userService = userService;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.passwordReset = passwordReset;
         this.locks = locks;
+        this.rateLimits = rateLimits;
         this.dummyHash = passwordEncoder.encode("choreion-dummy-password");
     }
 
     @PostMapping("/login")
-    public LoginResponse login(@Valid @RequestBody UserRequests.Login request) {
-        User user = users.findByEmail(UserService.normalizeEmail(request.email())).orElse(null);
+    public LoginResponse login(@Valid @RequestBody UserRequests.Login request, HttpServletRequest http) {
+        String email = UserService.normalizeEmail(request.email());
+        String client = http.getRemoteAddr();
+        rateLimits.checkLogin(email, client);
+        User user = users.findByEmail(email).orElse(null);
         boolean matches = passwordEncoder.matches(request.password(),
                 user != null ? user.getPasswordHash() : dummyHash);
         if (user == null || !matches || !user.isEnabled()) {
+            rateLimits.loginFailed(email, client);
             throw new ApiException(HttpStatus.UNAUTHORIZED, "invalid_credentials", "Invalid email or password");
         }
+        rateLimits.loginSucceeded(email);
         JwtService.IssuedToken token = jwtService.issue(user);
         return new LoginResponse(token.token(), token.expiresAt(), UserDto.of(user));
     }
@@ -77,6 +87,7 @@ public class AuthController {
     @PostMapping("/password-reset/request")
     @ResponseStatus(HttpStatus.ACCEPTED)
     public void requestPasswordReset(@Valid @RequestBody UserRequests.PasswordResetRequest request) {
+        rateLimits.checkAndRecordReset(UserService.normalizeEmail(request.email()));
         passwordReset.request(request.email());
     }
 

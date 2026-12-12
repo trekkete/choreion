@@ -1,0 +1,27 @@
+# Changelog
+
+Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo
+[Semantic Versioning](https://semver.org/lang/it/).
+
+## [1.0.0] — 2026-12-12
+
+Prima versione della riscrittura di Choreion per la Grande Squadra FISB (Regolamento Tecnico
+Rev. 34/2026).
+
+### Aggiunto
+- Utenti con ruoli admin, editor e utente base; login con email, recupero password via email con
+  SMTP configurabile dall'interfaccia, admin iniziale da variabili d'ambiente.
+- Progetti con assegnazione degli utenti e collegamento utente↔atleta; un solo editor alla volta
+  (blocco di modifica).
+- Brani (classe di merito calcolata dalla durata, BPM, sezione), coreografie sulla linea temporale
+  dei passi lenti con pause, atleti per categoria con colori configurabili.
+- Campo di gara interattivo (28×22 m, linea dei 6 m, asse, griglia a parcheggi) con strumenti di
+  disegno: passo per passo, mano libera, linea, curva, clona, specchia, rotazione su perno,
+  formazioni, pause, orientamento manuale, modifica di gruppo; continuità automatica,
+  annulla/ripeti e salvataggio automatico.
+- Avvisi non bloccanti basati sul regolamento.
+- Riproduzione animata a tempo dei BPM (fluida o a scatti) con viste giuria, atleta e libera;
+  sola lettura su mobile.
+- Versioni con nome e ripristino; esportazione e importazione dei progetti in file `.choreion`.
+- Stack Docker (PostgreSQL, backend Spring Boot, nginx), CI e rilascio delle immagini su GHCR.
+- Protezione da tentativi ripetuti di login e di recupero password.

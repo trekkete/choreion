@@ -108,8 +108,8 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
 - [x] Validazioni: iniziali (D18), andatura e numero di posizioni (D35/D40), sovrapposizioni (D36), sbandieratori (D37)
 - [x] Test: 46 (unitari + integrazione con Testcontainers PostgreSQL), smoke test dello stack Docker
 - [x] Panoramica API in `docs/api.md`
-- [ ] Rate limiting del login (tentativi ripetuti) — da valutare prima del rilascio
-- [ ] Pulizia periodica dei token di reset scaduti — minore
+- [x] Limite ai tentativi: login (5 errori per email / 20 per indirizzo in 15 min → 429) e richieste di reset (3 per email all'ora); in memoria, istanza singola
+- [x] Pulizia giornaliera dei token di reset scaduti o usati
 
 ## Fase 2 — Frontend: base
 
@@ -183,10 +183,20 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
 
 ## Fase 6 — Rilascio
 
-- [ ] Immagini Docker multi-stage, utente non root, healthcheck
-- [ ] Procedura di release (merge, tag `vX.Y.Z`, changelog) documentata
-- [ ] Backup/restore del DB documentato
-- [ ] `v1.0.0`
+- [x] Immagini Docker multi-stage, utente non root (backend `choreion`, nginx unprivileged), healthcheck
+- [x] Procedura di rilascio documentata (`docs/RELEASE.md`), `CHANGELOG.md`
+- [x] Backup/restore del DB documentato (`docs/OPERATIONS.md`)
+- [x] `v1.0.0`
+- [ ] Prova end-to-end automatizzata nel repository e in CI (oggi è uno script locale con Chromium headless)
+
+## Dopo la v1
+
+- [ ] **Esportazione delle coreografie come video o GIF** (richiesta 2026-12-12): una coreografia o
+      l'intero brano, nella vista scelta (giuria, atleta, libera), alla velocità reale dei BPM.
+      Ipotesi tecnica: tutto nel browser, riproducendo il canvas fuori schermo fotogramma per
+      fotogramma (senza dipendere dal tempo reale); video WebM/MP4 con `MediaRecorder` o WebCodecs,
+      GIF con un encoder JavaScript (dimensioni e fotogrammi ridotti). Da decidere: risoluzione,
+      sovrimpressioni (nome brano, contatore dei passi), audio del brano se verrà aggiunto.
 
 ## Idee per dopo (non in scope v1)
 

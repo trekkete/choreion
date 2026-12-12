@@ -16,6 +16,9 @@ class PasswordResetIntegrationTests extends IntegrationTest {
     @Autowired
     private PasswordResetTokenRepository tokens;
 
+    @Autowired
+    private PasswordResetService passwordReset;
+
     @Test
     void aValidTokenSetsTheNewPasswordOnlyOnce() throws Exception {
         TestUser user = createUser("USER");
@@ -30,6 +33,24 @@ class PasswordResetIntegrationTests extends IntegrationTest {
         Response reused = post("/api/auth/password-reset/confirm", null,
                 Map.of("token", "raw-token", "newPassword", "another-pass-1"));
         assertThat(reused.status()).isEqualTo(400);
+    }
+
+    @Test
+    void cleanupRemovesExpiredAndUsedTokens() throws Exception {
+        TestUser user = createUser("USER");
+        PasswordResetToken used = new PasswordResetToken(user.id(), PasswordResetService.sha256(unique("used")),
+                Instant.now().plus(1, ChronoUnit.HOURS));
+        used.markUsed(Instant.now());
+        tokens.save(used);
+        tokens.save(new PasswordResetToken(user.id(), PasswordResetService.sha256(unique("old")),
+                Instant.now().minus(1, ChronoUnit.HOURS)));
+        PasswordResetToken valid = tokens.save(new PasswordResetToken(user.id(),
+                PasswordResetService.sha256(unique("valid")), Instant.now().plus(1, ChronoUnit.HOURS)));
+
+        assertThat(passwordReset.cleanup()).isGreaterThanOrEqualTo(2);
+        assertThat(tokens.findAll()).extracting(PasswordResetToken::getUserId).contains(user.id());
+        assertThat(tokens.findAll()).allMatch(t -> t.getUsedAt() == null && t.getExpiresAt().isAfter(Instant.now()));
+        assertThat(tokens.findById(valid.getId())).isPresent();
     }
 
     @Test

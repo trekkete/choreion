@@ -3,8 +3,8 @@
 Guida per Claude Code (claude.ai/code) su questo repository.
 
 > **Stato**: riscrittura completa in corso (il prototipo precedente è stato rimosso, resta nella
-> storia git). Fasi 0–4 completate (fondamenta, backend, frontend base, campo di gara e disegno,
-> riproduzione e viste); restano file di progetto (rifiniture) e rilascio, vedi `docs/TODO.md`.
+> storia git). Versione 1.0.0 rilasciata; prossimi lavori in `docs/TODO.md` ("Dopo la v1").
+> Rilascio: `docs/RELEASE.md`. Installazione, aggiornamento e backup: `docs/OPERATIONS.md`.
 > Lavoro da fare e **registro delle decisioni** (D1, D2, …): `docs/TODO.md`.
 > Domande aperte e risposte dell'utente: `docs/OPEN_QUESTIONS.md`.
 > Prima di prendere una decisione di design non banale, controlla se è già stata presa o se è aperta;
