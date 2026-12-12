@@ -5,6 +5,14 @@ spring:
     url: ${CHOREION_DB_URL:jdbc:postgresql://localhost:5432/choreion}
     username: ${CHOREION_DB_USERNAME:choreion}
     password: ${CHOREION_DB_PASSWORD:choreion}
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
+  jackson:
+    deserialization:
+      # Jackson 3 fails on missing primitive fields by default; treat them as their default value.
+      fail-on-null-for-primitives: false
   jpa:
     open-in-view: false
     hibernate:
@@ -28,7 +36,19 @@ management:
         enabled: true
 
 choreion:
-  # Initial admin, created at startup only if no admin exists (implemented in phase 1).
+  # Initial admin, created at startup only if no admin exists.
   bootstrap-admin:
     email: ${CHOREION_ADMIN_EMAIL:}
     password: ${CHOREION_ADMIN_PASSWORD:}
+    full-name: ${CHOREION_ADMIN_NAME:Admin}
+  jwt:
+    # At least 32 characters. Required.
+    secret: ${CHOREION_JWT_SECRET:}
+    ttl: ${CHOREION_JWT_TTL:12h}
+  # 32 random bytes, Base64 (openssl rand -base64 32). Encrypts the SMTP password at rest.
+  encryption-key: ${CHOREION_ENCRYPTION_KEY:}
+  # Public URL of the app, used in emails (password reset links).
+  public-url: ${CHOREION_PUBLIC_URL:http://localhost:8080}
+  # The edit lock expires after this long without heartbeats (closed browser).
+  lock-ttl: ${CHOREION_LOCK_TTL:2m}
+  password-reset-ttl: 1h

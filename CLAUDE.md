@@ -3,7 +3,7 @@
 Guida per Claude Code (claude.ai/code) su questo repository.
 
 > **Stato**: riscrittura completa in corso (il prototipo precedente è stato rimosso, resta nella
-> storia git). Fase 0 (fondamenta) completata.
+> storia git). Fasi 0 (fondamenta) e 1 (backend) completate; prossima: fase 2 (frontend).
 > Lavoro da fare e **registro delle decisioni** (D1, D2, …): `docs/TODO.md`.
 > Domande aperte e risposte dell'utente: `docs/OPEN_QUESTIONS.md`.
 > Prima di prendere una decisione di design non banale, controlla se è già stata presa o se è aperta;
@@ -131,6 +131,7 @@ L'autorizzazione è **sempre** verificata nel backend (per progetto), non solo n
 
 ## Esperienza utente
 
+- **Stile**: menù, barre e componenti in stile **Material** (MUI); il campo di gara è un canvas.
 - **Editor desktop (admin/editor)**: campo di gara grande al centro; barra/sidebar per navigare e
   fare CRUD di brani → coreografie e atleti; passaggio rapido a brano/coreografia precedente/successiva;
   selezione dell'atleta attivo. Strumenti di disegno:
@@ -156,7 +157,7 @@ L'autorizzazione è **sempre** verificata nel backend (per progetto), non solo n
 ```
 VERSION             versione unica dell'app (SemVer) — unica fonte di verità
 backend/            Java 21 · Spring Boot 4.2 · Spring Security (JWT) · JPA · Flyway · PostgreSQL 18
-frontend/           TypeScript · React 19 · Vite · react-konva (canvas) · Zustand · i18next
+frontend/           TypeScript · React 19 · Vite · MUI (Material) · react-konva (canvas) · Zustand · i18next
 deploy/nginx/       template di configurazione nginx (SPA + reverse proxy /api)
 docker-compose.yml  db (postgres) + backend + frontend (nginx, unico servizio esposto)
 .github/workflows/  ci.yml (build/test), release.yml (tag vX.Y.Z → immagini GHCR + release)
@@ -164,21 +165,25 @@ docs/               regolamento e esempi (PDF, non versionati), TODO, questioni 
 ```
 
 Package backend: `it.trekkete.choreion`, organizzato per funzionalità (`system`, `auth`, `project`, …).
+Spring Boot 4 usa **Jackson 3** (`tools.jackson.*`; le annotazioni restano `com.fasterxml.jackson.annotation`).
+I campi JSONB sono mappati come `String` con `@JdbcTypeCode(SqlTypes.JSON)` e (de)serializzati con `JsonMapper`.
 Spring Boot 4: starter modulari (`spring-boot-starter-webmvc`, `spring-boot-starter-flyway`, …),
 test slice in `org.springframework.boot.<modulo>.test.autoconfigure` (es. `webmvc.test.autoconfigure.WebMvcTest`).
 
 - **Database**: PostgreSQL. Entità relazionali (utenti, progetti, brani, coreografie, atleti,
   assegnazioni) + spostamenti come **JSONB** (array di punti per coppia coreografia/atleta): si
   leggono/scrivono sempre interi, e il JSON coincide con quello del file di progetto. Migrazioni Flyway.
-- **API**: REST JSON sotto `/api`, JWT `Authorization: Bearer`. Endpoint di import/export del
-  progetto nel formato file. Concorrenza ottimistica (`version`) sui salvataggi.
+- **API**: REST JSON sotto `/api`, JWT `Authorization: Bearer`; panoramica in `docs/api.md`.
+  Errori come problem details con `code` stabile. Ogni operazione su un progetto passa da
+  `ProjectAccess` (VIEW/EDIT); ogni scrittura di contenuto richiede il lock
+  (`EditLockService.requireLock`). Niente concorrenza ottimistica: c'è il lock (D24).
 - **Frontend**: SPA servita da nginx, che fa anche reverse proxy di `/api` verso il backend (stessa
   origine, niente CORS in produzione). Layout responsive; editor abilitato solo per admin/editor su
   viewport desktop.
 - **Formato file di progetto**: `.choreion` = archivio ZIP (stile .docx) con `manifest.json`
   (formato, versione schema, versione app) e `project.json` (contenuto del progetto, ID UUID stabili;
   **niente** utenti, assegnazioni, mapping o password).
-  Schema versionato con migrazioni in lettura. Specifica in `docs/file-format.md` (da scrivere).
+  Schema versionato con migrazioni in lettura. Specifica in `docs/file-format.md`.
   Esportazione locale via File System Access API (fallback download); l'import crea un nuovo progetto
   (admin) o sostituisce un progetto assegnato (admin/editor, con conferma).
 
@@ -203,6 +208,14 @@ npm run dev
 npm run lint && npm run format:check && npm test && npm run build
 npx vitest run src/App.test.tsx                       # singolo file di test
 ```
+
+I test d'integrazione estendono `support/IntegrationTest` (MockMvc + PostgreSQL Testcontainers,
+profilo `test`); il database è condiviso tra le classi di test, quindi ogni test crea dati con nomi
+univoci (`unique(...)`).
+
+Variabili d'ambiente del backend (vedi `.env.example`): `CHOREION_DB_*`, `CHOREION_ADMIN_*`,
+`CHOREION_JWT_SECRET` (≥ 32 caratteri), `CHOREION_ENCRYPTION_KEY` (32 byte Base64, cifra la password
+SMTP), `CHOREION_PUBLIC_URL` (link nelle email), `CHOREION_LOCK_TTL`, `CHOREION_JWT_TTL`.
 
 Il compose crea al primo avvio un **admin bootstrap** da `CHOREION_ADMIN_EMAIL` /
 `CHOREION_ADMIN_PASSWORD`, solo se non esiste già alcun admin. Nessun segreto committato: `.env` è

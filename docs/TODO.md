@@ -47,6 +47,16 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
 | D38 | 2026-12-12 | Campo di default 28 m (larghezza, lato giuria) × 22 m (profondità), configurabile; snap a 0,5 m; linea dei 6 m a 6 m dal fondo piazza (lato opposto alla giuria) | Q23 |
 | D39 | 2026-12-12 | Il lock si rilascia uscendo dalla modalità editor (passaggio a playback) o chiudendo la sessione (logout, o scadenza dell'heartbeat se il browser viene chiuso); l'admin può forzarne il rilascio | Q24 |
 | D40 | 2026-12-12 | Il passo lento k cade sul passo veloce 2k − 1; BPM riferiti al passo veloce (passo lento = 2 battiti) | Q25, Q26 |
+| D41 | 2026-12-12 | Stile **Material**: menù e componenti UI con MUI (Material UI) + icone Material; il campo di gara resta su canvas (react-konva) | Richiesta esplicita |
+| D42 | 2026-12-12 | Coordinate: origine al centro del lato giuria, x verso destra vista dalla giuria, y verso il fondo; linea dei 6 m a y = profondità − 6 | Serve un riferimento unico per backend, frontend e file |
+| D43 | 2026-12-12 | Lock: scade dopo 2 minuti senza heartbeat (`CHOREION_LOCK_TTL`) | Rilascio anche con browser chiuso (D39) |
+| D44 | 2026-12-12 | Andatura di default degli sbandieratori: veloce (modificabile per coreografia) | Non specificato; da rivedere se serve |
+| D45 | 2026-12-12 | Le posizioni non sono vincolate ai confini del campo (solo valori numerici validi) | Cambiare le dimensioni del campo non deve invalidare gli spostamenti; avvisi nel frontend |
+| D46 | 2026-12-12 | JWT HS256 con Spring Security OAuth2 Resource Server; l'utente viene riletto dal DB a ogni richiesta | Disabilitazioni e cambi di ruolo hanno effetto subito |
+| D47 | 2026-12-12 | Il progressivo della coreografia non è salvato: è la posizione nell'ordine per passo di partenza | Coerente con D36, nessun dato da tenere allineato |
+| D48 | 2026-12-12 | Cambiando durata o andatura di una coreografia gli spostamenti vengono ricampionati (stessi estremi, passi equidistanti) | Evita di perdere il lavoro disegnato |
+| D49 | 2026-12-12 | Errori API come problem details (RFC 9457) con `code` stabile, tradotto dal frontend | i18n degli errori |
+| D50 | 2026-12-12 | Jackson 3: i campi primitivi mancanti nelle richieste valgono il default (false/0) | Richieste più tolleranti |
 
 ## Fase 0 — Fondamenta
 
@@ -64,25 +74,29 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
 
 ## Fase 1 — Backend
 
-- [ ] Schema DB v1 (Flyway): `users`, `projects`, `project_members`, `athletes`, `pieces`,
-      `choreographies`, `movements` (JSONB), `athlete_mappings`
-- [ ] Auth JWT: login con email, utente corrente, cambio password; hashing BCrypt
-- [ ] Recupero password via email (token monouso con scadenza)
-- [ ] Configurazione SMTP da interfaccia admin (password cifrata a riposo), invio email di prova
-- [ ] Bootstrap admin da env
-- [ ] Autorizzazione per progetto (ADMIN globale; EDITOR/USER solo su progetti assegnati)
-- [ ] API admin: CRUD utenti, CRUD progetti, assegnazione utenti a progetti
-- [ ] API progetto: CRUD atleti, brani, coreografie (con riordino), spostamenti (bulk per coreografia)
-- [ ] API mapping utente↔atleta (admin + editor del progetto, solo utenti assegnati)
-- [ ] Endpoint "progetto completo" (lettura in un colpo solo per editor/playback)
-- [ ] Import/export `.choreion` lato server (D22)
-- [ ] Lock di modifica per progetto (acquisizione all'ingresso in modalità editor, rilascio al passaggio a playback/logout, heartbeat per browser chiuso, forzatura admin) (D39)
-- [ ] Versioni con nome del progetto (snapshot) e ripristino (D23)
-- [ ] Validazioni: nessun atleta mosso da due coreografie sovrapposte nel tempo (D36); iniziale max 2 caratteri, univoca per categoria (D18); passi > 0; posizioni dentro il campo
-- [ ] Test d'integrazione (Testcontainers PostgreSQL) per auth e permessi
+- [x] Schema DB v1 (Flyway `V1__initial_schema.sql`): utenti, token di reset, SMTP, progetti, membri,
+      atleti, mapping, brani, coreografie, spostamenti (JSONB), versioni, lock
+- [x] Auth JWT: login con email, utente corrente, cambio password, logout (rilascia i lock); BCrypt
+- [x] Recupero password via email (token monouso con hash SHA-256, scadenza 1 h, nessuna enumerazione delle email)
+- [x] Configurazione SMTP da API admin (password cifrata AES-GCM a riposo), invio email di prova
+- [x] Bootstrap admin da env (idempotente)
+- [x] Autorizzazione per progetto (`ProjectAccess`: ADMIN ovunque; EDITOR/USER solo sui progetti assegnati; 404 per i non membri)
+- [x] API admin: CRUD utenti (protezione dell'ultimo admin), CRUD progetti, assegnazione utenti a progetti
+- [x] API progetto: CRUD atleti, brani (con riordino), coreografie, spostamenti (singoli e multipli)
+- [x] API mapping utente↔atleta (admin + editor del progetto, solo utenti assegnati, un atleta per utente)
+- [x] Endpoint "documento completo" (`GET /projects/{id}/document`)
+- [x] Import/export `.choreion` lato server (D22) + specifica `docs/file-format.md`
+- [x] Lock di modifica (acquisizione/heartbeat, rilascio, scadenza, forzatura admin) (D39, D43)
+- [x] Versioni con nome (snapshot) e ripristino (D23)
+- [x] Validazioni: iniziali (D18), andatura e numero di posizioni (D35/D40), sovrapposizioni (D36), sbandieratori (D37)
+- [x] Test: 46 (unitari + integrazione con Testcontainers PostgreSQL), smoke test dello stack Docker
+- [x] Panoramica API in `docs/api.md`
+- [ ] Rate limiting del login (tentativi ripetuti) — da valutare prima del rilascio
+- [ ] Pulizia periodica dei token di reset scaduti — minore
 
 ## Fase 2 — Frontend: base
 
+- [ ] Tema MUI (Material) con palette Choreion, layout app (app bar, drawer di navigazione) (D41)
 - [ ] Login, gestione token, logout, route protette
 - [ ] Lista progetti (per ruolo), pagina admin utenti/progetti/assegnazioni
 - [ ] Shell del progetto: sidebar brani → coreografie, pannello atleti, info brano (BPM, durata, classe)
@@ -133,10 +147,10 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
 
 ## Fase 5 — File di progetto
 
-- [ ] Specifica `docs/file-format.md` (manifest, schema JSON, versioning, migrazioni)
+- [x] Specifica `docs/file-format.md` (manifest, schema JSON, versioning, migrazioni)
 - [ ] Serializzazione/deserializzazione nel frontend (round-trip testato: apri → salva = identico)
 - [ ] Esporta su file locale (File System Access API + fallback download)
-- [ ] Importa da file: nuovo progetto (admin) o sostituzione di un progetto assegnato (admin/editor) (D22)
+- [ ] UI di importazione: nuovo progetto (admin) o sostituzione di un progetto assegnato (admin/editor) (D22) — API pronta
 
 ## Fase 6 — Rilascio
 

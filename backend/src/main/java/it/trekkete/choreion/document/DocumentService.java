@@ -1,0 +1,266 @@
+package it.trekkete.choreion.document;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validator;
+
+import it.trekkete.choreion.common.ApiException;
+import it.trekkete.choreion.content.Athlete;
+import it.trekkete.choreion.content.AthleteRepository;
+import it.trekkete.choreion.content.Choreography;
+import it.trekkete.choreion.content.ChoreographyRepository;
+import it.trekkete.choreion.content.ContentService;
+import it.trekkete.choreion.content.Movement;
+import it.trekkete.choreion.content.MovementRepository;
+import it.trekkete.choreion.content.Piece;
+import it.trekkete.choreion.content.PieceRepository;
+import it.trekkete.choreion.document.ProjectDocument.AthleteDoc;
+import it.trekkete.choreion.document.ProjectDocument.ChoreographyDoc;
+import it.trekkete.choreion.document.ProjectDocument.MovementDoc;
+import it.trekkete.choreion.document.ProjectDocument.PieceDoc;
+import it.trekkete.choreion.document.ProjectDocument.ProjectInfo;
+import it.trekkete.choreion.project.Project;
+import it.trekkete.choreion.project.ProjectRepository;
+import it.trekkete.choreion.project.ProjectService;
+
+/**
+ * Converts between the database and {@link ProjectDocument}, and replaces a project's content
+ * from a document (import, snapshot restore). Authorization is the caller's job.
+ */
+@Service
+@Transactional
+public class DocumentService {
+
+    private final ProjectRepository projects;
+    private final AthleteRepository athletes;
+    private final PieceRepository pieces;
+    private final ChoreographyRepository choreographies;
+    private final MovementRepository movements;
+    private final ProjectService projectService;
+    private final ContentService contentService;
+    private final Validator validator;
+    private final Clock clock;
+
+    public DocumentService(ProjectRepository projects, AthleteRepository athletes, PieceRepository pieces,
+            ChoreographyRepository choreographies, MovementRepository movements, ProjectService projectService,
+            ContentService contentService, Validator validator, Clock clock) {
+        this.projects = projects;
+        this.athletes = athletes;
+        this.pieces = pieces;
+        this.choreographies = choreographies;
+        this.movements = movements;
+        this.projectService = projectService;
+        this.contentService = contentService;
+        this.validator = validator;
+        this.clock = clock;
+    }
+
+    @Transactional(readOnly = true)
+    public ProjectDocument build(UUID projectId) {
+        Project project = projects.findById(projectId).orElseThrow(() -> ApiException.notFound("Project"));
+        List<AthleteDoc> athleteDocs = athletes.findAllByProjectIdOrderByCategoryAscSortOrderAscNameAsc(projectId)
+                .stream()
+                .map(a -> new AthleteDoc(a.getId(), a.getName(), a.getInitial(), a.getCategory(), a.getSortOrder()))
+                .toList();
+        List<Piece> pieceList = pieces.findAllByProjectIdOrderBySortOrderAsc(projectId);
+        Map<UUID, List<Choreography>> choreosByPiece = choreographies
+                .findAllByPieceIdIn(pieceList.stream().map(Piece::getId).toList()).stream()
+                .collect(Collectors.groupingBy(Choreography::getPieceId));
+        List<UUID> choreoIds = choreosByPiece.values().stream().flatMap(List::stream).map(Choreography::getId).toList();
+        Map<UUID, List<Movement>> movementsByChoreo = choreoIds.isEmpty() ? Map.of()
+                : movements.findAllByChoreographyIdIn(choreoIds).stream()
+                        .collect(Collectors.groupingBy(Movement::getChoreographyId));
+        List<PieceDoc> pieceDocs = pieceList.stream().map(p -> new PieceDoc(p.getId(), p.getName(), p.getSortOrder(),
+                p.getSection(), p.getBpm(), p.getDurationSeconds(), p.getMeritClassOverride(),
+                p.isFlagBearersInvolved(),
+                choreosByPiece.getOrDefault(p.getId(), List.of()).stream()
+                        .sorted(Comparator.comparingInt(Choreography::getStartStep).thenComparing(Choreography::getName))
+                        .map(c -> new ChoreographyDoc(c.getId(), c.getName(), c.getStartStep(), c.getLengthSteps(),
+                                c.getWindPace(), c.getPercussionPace(), c.getFlagBearerPace(),
+                                movementsByChoreo.getOrDefault(c.getId(), List.of()).stream()
+                                        .sorted(Comparator.comparing(Movement::getAthleteId))
+                                        .map(m -> new MovementDoc(m.getAthleteId(), contentService.read(m.getPositions())))
+                                        .toList()))
+                        .toList()))
+                .toList();
+        return new ProjectDocument(new ProjectInfo(project.getId(), project.getName(), project.getDescription(),
+                projectService.readSettings(project)), athleteDocs, pieceDocs);
+    }
+
+    /** Creates a brand-new project from a document (all ids regenerated). */
+    public Project createFrom(ProjectDocument document) {
+        validate(document);
+        Project project = new Project(UUID.randomUUID(), document.project().name().trim(),
+                document.project().description(), projectService.writeSettings(document.project().settings().normalized()),
+                Instant.now(clock));
+        projects.save(project);
+        insertContent(project.getId(), document, newIdMapper(), Set.of());
+        return project;
+    }
+
+    /**
+     * Replaces the content of an existing project. If the document comes from the same project
+     * (same project id: re-import or snapshot restore) ids are kept, so user-athlete mappings of
+     * athletes still present survive; otherwise every id is regenerated.
+     */
+    public void replace(UUID projectId, ProjectDocument document) {
+        validate(document);
+        Project project = projects.findById(projectId).orElseThrow(() -> ApiException.notFound("Project"));
+        boolean sameProject = document.project().id().equals(projectId);
+        project.setName(document.project().name().trim());
+        project.setDescription(document.project().description());
+        project.setSettings(projectService.writeSettings(document.project().settings().normalized()));
+        project.touch(Instant.now(clock));
+
+        pieces.deleteAllByProjectId(projectId);
+        Set<UUID> existingAthletes;
+        if (sameProject) {
+            Set<UUID> keep = document.athletes().stream().map(AthleteDoc::id).collect(Collectors.toSet());
+            if (keep.isEmpty()) {
+                athletes.deleteAllByProjectId(projectId);
+            } else {
+                athletes.deleteByProjectIdAndIdNotIn(projectId, keep);
+            }
+            existingAthletes = athletes.findAllByProjectIdOrderByCategoryAscSortOrderAscNameAsc(projectId).stream()
+                    .map(Athlete::getId).collect(Collectors.toSet());
+        } else {
+            athletes.deleteAllByProjectId(projectId);
+            existingAthletes = Set.of();
+        }
+        insertContent(projectId, document, sameProject ? Function.identity() : newIdMapper(), existingAthletes);
+    }
+
+    private void insertContent(UUID projectId, ProjectDocument document, Function<UUID, UUID> ids,
+            Set<UUID> existingAthletes) {
+        Map<UUID, Athlete> athleteByDocId = new HashMap<>();
+        for (AthleteDoc doc : document.athletes()) {
+            UUID id = ids.apply(doc.id());
+            Athlete athlete = existingAthletes.contains(id) ? athletes.findById(id).orElseThrow()
+                    : new Athlete(id, projectId);
+            athlete.setName(doc.name().trim());
+            athlete.setInitial(doc.initial().trim());
+            athlete.setCategory(doc.category());
+            athlete.setSortOrder(doc.sortOrder());
+            athleteByDocId.put(doc.id(), athletes.save(athlete));
+        }
+        athletes.flush();
+        for (PieceDoc pieceDoc : document.pieces()) {
+            Piece piece = new Piece(ids.apply(pieceDoc.id()), projectId);
+            piece.setName(pieceDoc.name().trim());
+            piece.setSortOrder(pieceDoc.sortOrder());
+            piece.setSection(pieceDoc.section());
+            piece.setBpm(pieceDoc.bpm());
+            piece.setDurationSeconds(pieceDoc.durationSeconds());
+            piece.setMeritClassOverride(pieceDoc.meritClassOverride());
+            piece.setFlagBearersInvolved(pieceDoc.flagBearersInvolved());
+            pieces.save(piece);
+            for (ChoreographyDoc choreoDoc : pieceDoc.choreographies()) {
+                Choreography choreography = new Choreography(ids.apply(choreoDoc.id()), piece.getId());
+                choreography.setName(choreoDoc.name().trim());
+                choreography.setStartStep(choreoDoc.startStep());
+                choreography.setLengthSteps(choreoDoc.lengthSteps());
+                choreography.setWindPace(choreoDoc.windPace());
+                choreography.setPercussionPace(choreoDoc.percussionPace());
+                choreography.setFlagBearerPace(choreoDoc.flagBearerPace());
+                choreographies.save(choreography);
+                for (MovementDoc movementDoc : choreoDoc.movements()) {
+                    Athlete athlete = athleteByDocId.get(movementDoc.athleteId());
+                    movements.save(new Movement(choreography.getId(), athlete.getId(),
+                            contentService.write(movementDoc.positions())));
+                }
+            }
+        }
+    }
+
+    /** Full validation of a document before it touches the database. */
+    public void validate(ProjectDocument document) {
+        Set<ConstraintViolation<ProjectDocument>> violations = validator.validate(document);
+        if (!violations.isEmpty()) {
+            ConstraintViolation<ProjectDocument> first = violations.iterator().next();
+            throw ApiException.badRequest("invalid_document",
+                    "Invalid project document: " + first.getPropertyPath() + " " + first.getMessage());
+        }
+        Set<UUID> allIds = new HashSet<>();
+        Map<UUID, Athlete> athleteById = new HashMap<>();
+        Set<String> initials = new HashSet<>();
+        for (AthleteDoc doc : document.athletes()) {
+            requireUnique(allIds, doc.id());
+            if (!initials.add(doc.category() + ":" + doc.initial().trim())) {
+                throw ApiException.badRequest("invalid_document",
+                        "Duplicate initial " + doc.initial() + " in category " + doc.category());
+            }
+            Athlete athlete = new Athlete(doc.id(), document.project().id());
+            athlete.setInitial(doc.initial().trim());
+            athlete.setCategory(doc.category());
+            athleteById.put(doc.id(), athlete);
+        }
+        for (PieceDoc pieceDoc : document.pieces()) {
+            requireUnique(allIds, pieceDoc.id());
+            Piece piece = new Piece(pieceDoc.id(), document.project().id());
+            piece.setFlagBearersInvolved(pieceDoc.flagBearersInvolved());
+            List<Choreography> timeline = new ArrayList<>();
+            Map<UUID, Set<UUID>> movingAthletes = new HashMap<>();
+            for (ChoreographyDoc choreoDoc : pieceDoc.choreographies()) {
+                requireUnique(allIds, choreoDoc.id());
+                Choreography choreography = new Choreography(choreoDoc.id(), pieceDoc.id());
+                choreography.setStartStep(choreoDoc.startStep());
+                choreography.setLengthSteps(choreoDoc.lengthSteps());
+                choreography.setWindPace(choreoDoc.windPace());
+                choreography.setPercussionPace(choreoDoc.percussionPace());
+                choreography.setFlagBearerPace(choreoDoc.flagBearerPace());
+                Set<UUID> moving = new HashSet<>();
+                for (MovementDoc movementDoc : choreoDoc.movements()) {
+                    Athlete athlete = athleteById.get(movementDoc.athleteId());
+                    if (athlete == null) {
+                        throw ApiException.badRequest("invalid_document",
+                                "Movement references unknown athlete " + movementDoc.athleteId());
+                    }
+                    if (!moving.add(athlete.getId())) {
+                        throw ApiException.badRequest("invalid_document", "Athlete " + athlete.getInitial()
+                                + " has two movements in the same choreography");
+                    }
+                    ContentService.validateMovement(piece, choreography, athlete, movementDoc.positions());
+                }
+                for (Choreography other : timeline) {
+                    if (choreography.overlaps(other)) {
+                        Set<UUID> common = new HashSet<>(moving);
+                        common.retainAll(movingAthletes.get(other.getId()));
+                        if (!common.isEmpty()) {
+                            throw ApiException.badRequest("invalid_document", "Athlete "
+                                    + athleteById.get(common.iterator().next()).getInitial()
+                                    + " moves in two overlapping choreographies");
+                        }
+                    }
+                }
+                timeline.add(choreography);
+                movingAthletes.put(choreography.getId(), moving);
+            }
+        }
+    }
+
+    private static void requireUnique(Set<UUID> ids, UUID id) {
+        if (!ids.add(id)) {
+            throw ApiException.badRequest("invalid_document", "Duplicate id " + id);
+        }
+    }
+
+    private static Function<UUID, UUID> newIdMapper() {
+        Map<UUID, UUID> mapping = new HashMap<>();
+        return old -> mapping.computeIfAbsent(old, k -> UUID.randomUUID());
+    }
+}
