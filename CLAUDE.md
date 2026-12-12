@@ -194,6 +194,10 @@ test slice in `org.springframework.boot.<modulo>.test.autoconfigure` (es. `webmv
     `playback/` riproduzione: `clock.ts` (funzioni pure sul tempo), `playbackStore` (play, battito,
     velocità, vista, atleta seguito), `usePlaybackClock` (requestAnimationFrame), `PlaybackBar`.
     In riproduzione solo il canvas si iscrive al battito corrente (`PlaybackField`), non la pagina
+  - `export/` esportazione video/GIF (D71): `frameRenderer` disegna un fotogramma su canvas 2D con le
+    stesse funzioni di `domain/` (va tenuto allineato a `FieldCanvas` quando cambia la grafica),
+    `plan` (fotogrammi per battito), `encoders` (`mediabunny` per MP4/WebM, `gifenc` per GIF),
+    `ExportDialog`. La codifica non gira in jsdom: si verifica in un browser vero
   - `auth/` sessione (Zustand); `app/` provider, tema MUI, router, guardie, `useApiMutation`
   - `pages/` login/recupero password/profilo, progetti, admin, `project/` (pagina progetto, pannelli,
     dialoghi, `projectUi` store della selezione, `useEditLock`)

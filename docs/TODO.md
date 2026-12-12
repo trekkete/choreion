@@ -76,6 +76,8 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
 | D67 | 2026-12-12 | Movimento "a scatti": l'atleta salta al passo successivo quando ne raggiunge il battito | Corrisponde al conteggio dei passi |
 | D68 | 2026-12-13 | ~~Lunghezza del brano = durata × BPM / 120~~ (superata da D69); nuova coreografia/modifica con opzione "fino a fine brano" che calcola la durata dal passo di partenza (valore salvato, non legato: cambiando poi la durata del brano la coreografia non si allunga da sola) | Richiesta 2026-12-13: non inserire i passi a mano |
 | D69 | 2026-12-13 | Il brano si definisce con **numero di passi lenti** e BPM; la **durata in secondi è calcolata** (passi × 120 / BPM, un passo lento = 2 battiti) e da essa la classe di merito. Migrazione `V2` (brani e versioni salvate: passi = round(durata × BPM / 120)), formato file schema 2 con conversione dei file schema 1 | Richiesta 2026-12-13: "la durata calcolata in base ai passi lenti e ai BPM" |
+| D70 | 2026-12-13 | Audio (da fare): il passo 1 della linea temporale è il primo passo dopo lo stacco, che resta fuori dalla linea temporale (nell'audio occupa la prima battuta); metro sempre 4/4; i cambi di tempo vanno gestiti tramite la mappa dei tempi del MIDI | Q27–Q29 |
+| D71 | 2026-12-13 | Esportazione video/GIF nel browser con rendering deterministico fotogramma per fotogramma (non registrazione in tempo reale) su canvas 2D dedicato: MP4 (H.264) e WebM (VP9) via WebCodecs/`mediabunny` se il browser li codifica, GIF via `gifenc` (palette unica, ritardi arrotondati in modo cumulativo); vista e opzioni di riproduzione correnti; dimensioni HD, Full HD, piccola, verticale; 30 fps video, 12 fps GIF; sovrimpressione con titolo e contatore; disponibile anche agli utenti base | Richiesta 2026-12-12 |
 
 ## Fase 0 — Fondamenta
 
@@ -193,13 +195,10 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
 
 ## Dopo la v1
 
-- [ ] **Esportazione delle coreografie come video o GIF** (richiesta 2026-12-12): una coreografia o
-      l'intero brano, nella vista scelta (giuria, atleta, libera), alla velocità reale dei BPM.
-      Ipotesi tecnica: tutto nel browser, riproducendo il canvas fuori schermo fotogramma per
-      fotogramma (senza dipendere dal tempo reale); video WebM/MP4 con `MediaRecorder` o WebCodecs,
-      GIF con un encoder JavaScript (dimensioni e fotogrammi ridotti). Da decidere: risoluzione,
-      sovrimpressioni (nome brano, contatore dei passi), audio del brano se verrà aggiunto.
-
+- [x] **Esportazione delle coreografie come video o GIF** (richiesta 2026-12-12, D71): coreografia o
+      brano intero, nella vista corrente, alla velocità reale dei BPM; MP4/WebM/GIF, quattro
+      dimensioni (anche verticale per telefono), sovrimpressione con titolo e contatore.
+      Da valutare in seguito: audio del brano nel video (dopo la voce sull'audio).
 - [ ] **Audio del brano** (richiesta 2026-12-13): caricare l'audio esportato da MuseScore e
       riprodurlo sincronizzato con la coreografia (play/pausa/stop, velocità, scorrimento).
       Contesto: ogni brano inizia con lo **stacco** ("cia cia bum", regolamento 8.2) e la musica
@@ -208,7 +207,7 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
       l'ascolto e il **MIDI** (o MusicXML) per la mappa dei tempi: metro, BPM ed eventuali cambi di
       tempo danno l'istante esatto di ogni battito, così coreografia e audio restano allineati anche
       con accelerando/rallentando (oggi il modello assume BPM costante). Dal MIDI si potrebbero anche
-      ricavare BPM e passi lenti del brano. Questioni aperte: Q27–Q29 in `OPEN_QUESTIONS.md`.
+      ricavare BPM e passi lenti del brano. Risposte Q27–Q29 → D70.
 
 ## Idee per dopo (non in scope v1)
 

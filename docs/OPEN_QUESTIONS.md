@@ -219,15 +219,15 @@ Lo stacco occupa la prima battuta (i primi 2 passi lenti) e la musica parte al 3
 numerazione delle coreografie, il "passo 1" è il primo passo dello stacco (quindi le coreografie
 partono di solito dal passo 3) oppure il primo passo dopo lo stacco (e lo stacco va considerato
 "fuori" dalla linea temporale)?
-Risposta:
+Risposta: il passo 1 è il primo passo dopo lo stacco (lo stacco è fuori dalla linea temporale).
 
 ### Q28 — Cambi di tempo
 I brani possono avere variazioni di velocità (accelerando/rallentando, cambi di BPM), che il
 regolamento riconosce come difficoltà aggiuntiva? Se sì, la mappa dei tempi del MIDI diventa
 necessaria e la durata in secondi non sarà più semplicemente passi × 120 / BPM.
-Risposta:
+Risposta: sì, possono esserci cambi di tempo, se gestibili.
 
 ### Q29 — Metro
 I brani sono sempre in 4/4 (un passo lento = 2 movimenti, una battuta = 2 passi lenti)? Ci sono
 brani in 2/4, 3/4 o 6/8?
-Risposta:
+Risposta: sempre 4/4.
