@@ -22,6 +22,7 @@ export default defineConfig({
         codeSplitting: {
           groups: [
             { name: 'mui', test: /node_modules[\\/](@mui|@emotion)/ },
+            { name: 'konva', test: /node_modules[\\/](konva|react-konva)/ },
             { name: 'vendor', test: /node_modules/ },
           ],
         },

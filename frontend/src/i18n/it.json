@@ -229,7 +229,8 @@
     },
     "importReplaceConfirm": "Sostituire tutto il contenuto del progetto con quello del file?",
     "replaced": "Contenuto sostituito dal file",
-    "needsEditMode": "Entra in modifica per usare questa funzione"
+    "needsEditMode": "Entra in modifica per usare questa funzione",
+    "timeline": "Linea temporale del brano"
   },
   "errors": {
     "generic": "Si è verificato un errore",
@@ -263,5 +264,86 @@
     "mail_failed": "Invio dell'email non riuscito",
     "encryption_key_missing": "Manca la chiave di cifratura sul server (CHOREION_ENCRYPTION_KEY)",
     "integrity_violation": "L'operazione è in conflitto con dati esistenti"
+  },
+  "editor": {
+    "tools": {
+      "select": "Seleziona",
+      "steps": "Passo per passo",
+      "freehand": "Mano libera",
+      "line": "Linea retta",
+      "curve": "Curva",
+      "clone": "Clona",
+      "mirror": "Specchia",
+      "rotate": "Ruota",
+      "formation": "Formazione"
+    },
+    "hints": {
+      "select": "clic su un atleta per selezionarlo, trascina i passi per spostarli, trascina il campo per muovere la vista",
+      "steps": "un clic per ogni passo; Invio termina restando fermo, Backspace annulla l'ultimo, Esc annulla tutto",
+      "freehand": "disegna la traiettoria tenendo premuto: verrà divisa in passi uguali",
+      "line": "clic sul punto di arrivo: passi uguali in linea retta",
+      "curve": "clic sul punto di arrivo, poi sul punto verso cui curvare",
+      "clone": "clic sul percorso di un altro atleta: viene copiato partendo dalla posizione dell'atleta selezionato",
+      "mirror": "clic sul percorso di un altro atleta: viene copiato specchiato rispetto all'asse centrale",
+      "rotate": "clic sul perno: gli atleti selezionati ruotano attorno ad esso dell'angolo indicato",
+      "formation": "clic sul centro: gli atleti selezionati raggiungono la formazione scelta"
+    },
+    "angle": "Angolo (°)",
+    "formation": "Formazione",
+    "spacing": "Distanza (m)",
+    "rotation": "Rotazione (°)",
+    "columns": "Colonne",
+    "sweep": "Apertura (°)",
+    "formations": {
+      "line": "Linea",
+      "block": "Blocco",
+      "arc": "Arco",
+      "circle": "Cerchio",
+      "v": "V"
+    },
+    "facing": "Orientamento al passo {{step}}",
+    "facings": {
+      "auto": "Direzione di marcia",
+      "0": "Verso la giuria",
+      "90": "Verso sinistra",
+      "180": "Spalle alla giuria",
+      "270": "Verso destra"
+    },
+    "snap": "Aggancia alla griglia",
+    "undo": "Annulla",
+    "redo": "Ripeti",
+    "standStill": "Resta fermo per tutta la coreografia",
+    "hold": "Pausa all'inizio o alla fine",
+    "holdStart_one": "Fermo {{count}} passo all'inizio",
+    "holdStart_other": "Fermo {{count}} passi all'inizio",
+    "holdEnd_one": "Fermo {{count}} passo alla fine",
+    "holdEnd_other": "Fermo {{count}} passi alla fine",
+    "copyFigure": "Arriva alla figura finale di un'altra coreografia",
+    "deleteMovement": "Elimina lo spostamento",
+    "group": "Gruppo di {{count}} atleti",
+    "selectAthlete": "Seleziona un atleta da disegnare (Maiusc+clic per aggiungere al gruppo)",
+    "selectChoreography": "Seleziona o crea una coreografia per disegnare gli spostamenti",
+    "saving": "Salvataggio in corso…",
+    "saved": "Tutto salvato",
+    "first": "Inizio",
+    "previous": "Passo precedente",
+    "next": "Passo successivo",
+    "last": "Fine",
+    "step": "Passo",
+    "startPositions": "Posizioni di partenza",
+    "stepLabel": "Lento {{slow}}/{{slowTotal}} · veloce {{fast}}/{{fastTotal}}",
+    "warnings": {
+      "none": "Nessun avviso di regolamento",
+      "summary_one": "{{count}} avviso di regolamento",
+      "summary_other": "{{count}} avvisi di regolamento",
+      "show": "Mostra",
+      "hide": "Nascondi",
+      "too_short": "Spostamento più corto di {{min}} passi lenti (8 veloci)",
+      "short_displacement": "Si spostano meno di {{min}} m: {{names}}",
+      "section_not_moving": "Non si spostano con la loro sezione: {{names}} (ammessi al massimo 2, ruotando di almeno 90°)",
+      "collision": "Troppo vicini (< {{min}} m) al passo {{step}}: {{names}}",
+      "out_of_field": "Escono dal campo: {{names}}",
+      "discontinuity": "Non partono da dove era finito lo spostamento precedente: {{names}}"
+    }
   }
 }

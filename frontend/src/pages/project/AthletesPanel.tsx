@@ -27,6 +27,7 @@ import {
 import { useApiMutation } from '../../app/hooks'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { isVisibleIn } from '../../domain/rules'
+import { useEditor } from '../../editor/editorStore'
 import { AthleteDialog } from './dialogs/AthleteDialog'
 import { useProjectUi } from './projectUi'
 
@@ -49,6 +50,9 @@ export function AthletesPanel({
 }: Props) {
   const { t } = useTranslation()
   const { athleteId, selectAthlete } = useProjectUi()
+  const group = useEditor((s) => s.group)
+  const toggleGroup = useEditor((s) => s.toggleGroup)
+  const setGroup = useEditor((s) => s.setGroup)
   const [dialog, setDialog] = useState<{
     athlete: Athlete | null
     category?: AthleteCategory
@@ -102,8 +106,25 @@ export function AthletesPanel({
               <ListItemButton
                 key={athlete.id}
                 selected={athlete.id === athleteId}
-                onClick={() => selectAthlete(athlete.id === athleteId ? null : athlete.id)}
-                sx={{ opacity: hidden ? 0.5 : 1 }}
+                onClick={(e) => {
+                  // Shift/Ctrl+click: add to or remove from the group edited together.
+                  if (
+                    (e.shiftKey || e.ctrlKey || e.metaKey) &&
+                    athleteId &&
+                    athlete.id !== athleteId
+                  ) {
+                    toggleGroup(athlete.id)
+                    return
+                  }
+                  setGroup([])
+                  selectAthlete(athlete.id === athleteId ? null : athlete.id)
+                }}
+                sx={{
+                  opacity: hidden ? 0.5 : 1,
+                  outline: group.includes(athlete.id) ? '2px dashed' : 'none',
+                  outlineColor: 'primary.main',
+                  outlineOffset: -2,
+                }}
               >
                 <ListItemAvatar sx={{ minWidth: 44 }}>
                   <Avatar
