@@ -231,3 +231,69 @@ Risposta: sì, possono esserci cambi di tempo, se gestibili.
 I brani sono sempre in 4/4 (un passo lento = 2 movimenti, una battuta = 2 passi lenti)? Ci sono
 brani in 2/4, 3/4 o 6/8?
 Risposta: sempre 4/4.
+
+---
+
+## Licenze a pagamento (2026-12-13, #42)
+
+### Q30 — Fornitore di pagamento
+Quale fornitore usare per carte, abbonamenti, trial e rinnovi (Stripe, PayPal, Paddle, Lemon Squeezy…)?
+Con un "merchant of record" (Paddle, Lemon Squeezy) IVA e fatture sono a carico del fornitore. Con
+Stripe sono a carico tuo, ma con commissioni più basse.
+**Proposta**: Stripe Billing (Checkout + Customer Portal per carte, disdette e fatture), salvo
+preferenze fiscali diverse.
+
+### Q31 — Prezzi e periodicità
+Prezzi di Silver e Gold? Abbonamento mensile, annuale o entrambi? Prezzi configurabili da
+interfaccia o solo dal fornitore di pagamento?
+**Proposta**: piani e prezzi definiti nel fornitore; nell'app solo durata della trial e N di Silver.
+
+### Q32 — Piano dopo la trial
+Alla fine della trial, se non c'è disdetta, si passa automaticamente a Silver o a Gold? La trial
+è "pro" = Gold (progetti illimitati) oppure dà un solo progetto?
+**Proposta**: la trial vale come Gold; alla scadenza scatta il piano scelto all'attivazione (Silver
+di default).
+
+### Q33 — Licenza scaduta o declassata
+Cosa succede ai progetti quando la licenza scade, viene disdetta, o si passa da Gold a Silver con
+più progetti di N?
+**Proposta**: nessuna cancellazione; i progetti oltre il limite (o tutti, se la licenza è scaduta)
+diventano in sola lettura per il proprietario, mentre gli atleti invitati continuano a consultarli.
+Esportazione  sempre consentita.
+
+### Q34 — Ruoli nei progetti
+Con l'auto-registrazione, i ruoli globali EDITOR/USER vanno sostituiti da ruoli per progetto
+(proprietario, editor, atleta)? Il proprietario può nominare altri editor del proprio progetto, e
+questi devono avere una licenza?
+**Proposta**: ruoli per progetto; il proprietario (con licenza) invita editor e atleti; gli editor
+non hanno bisogno di licenza (conta quella del proprietario); ADMIN resta un ruolo di piattaforma.
+
+### Q35 — Utenti e progetti esistenti
+Come si migrano gli utenti attuali? I progetti creati dall'admin a chi appartengono, e con quale
+licenza?
+**Proposta**: l'admin diventa proprietario dei progetti esistenti con una licenza Gold manuale
+illimitata; gli EDITOR esistenti diventano editor dei progetti a cui erano assegnati, gli USER atleti.
+
+### Q36 — Link di invito
+Il link vale per un solo uso o per più persone? Scade? Cosa succede se l'atleta è già collegato a un
+altro utente? Si può invitare anche come editor?
+**Proposta**: un link per atleta, monouso, con scadenza configurabile (default 14 giorni),
+revocabile e rigenerabile; se l'atleta è già collegato il link non è valido; invito come editor con
+un link separato senza atleta.
+
+### Q37 — Una trial per persona
+Come evitare trial ripetute con email diverse?
+**Proposta**: una trial per account e per carta (il fornitore espone l'impronta della carta);
+email verificata obbligatoria.
+
+### Q38 — Licenze manuali dell'admin
+Le licenze assegnate a mano dall'admin hanno una scadenza? Sono gratuite (es. per società
+sportive) e non passano dal fornitore di pagamento?
+**Proposta**: sì, licenze manuali gratuite con scadenza facoltativa, distinte da quelle pagate e
+modificabili solo dall'admin.
+
+### Q39 — Aspetti legali
+Chi è il titolare del trattamento e il venditore (persona fisica, associazione, società)? Servono
+termini d'uso, informativa privacy e cookie prima di aprire la registrazione. Le società FISB
+pagherebbero con fattura elettronica?
+**Proposta**: da chiarire prima di andare in produzione; la parte tecnica può procedere in parallelo.
