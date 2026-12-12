@@ -200,6 +200,16 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
       GIF con un encoder JavaScript (dimensioni e fotogrammi ridotti). Da decidere: risoluzione,
       sovrimpressioni (nome brano, contatore dei passi), audio del brano se verrà aggiunto.
 
+- [ ] **Audio del brano** (richiesta 2026-12-13): caricare l'audio esportato da MuseScore e
+      riprodurlo sincronizzato con la coreografia (play/pausa/stop, velocità, scorrimento).
+      Contesto: ogni brano inizia con lo **stacco** ("cia cia bum", regolamento 8.2) e la musica
+      effettiva, con il passo, parte al **3° passo lento** (seconda battuta in 4/4).
+      Ipotesi tecnica: due file esportati dalla stessa partitura MuseScore — l'audio (MP3/OGG) per
+      l'ascolto e il **MIDI** (o MusicXML) per la mappa dei tempi: metro, BPM ed eventuali cambi di
+      tempo danno l'istante esatto di ogni battito, così coreografia e audio restano allineati anche
+      con accelerando/rallentando (oggi il modello assume BPM costante). Dal MIDI si potrebbero anche
+      ricavare BPM e passi lenti del brano. Questioni aperte: Q27–Q29 in `OPEN_QUESTIONS.md`.
+
 ## Idee per dopo (non in scope v1)
 
 - Audio del brano sincronizzato al playback
