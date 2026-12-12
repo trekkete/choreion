@@ -52,8 +52,16 @@ export function meritClassOf(durationSeconds: number): MeritClass | null {
   return 'A'
 }
 
+/**
+ * Duration of a piece in seconds, derived from its slow steps and BPM (D69): a slow step lasts two
+ * beats, so seconds = slow steps × 120 / BPM (rounded to hundredths, like the backend).
+ */
+export function pieceDurationSeconds(piece: { lengthSteps: number; bpm: number }): number {
+  return Math.round(((piece.lengthSteps * 120) / piece.bpm) * 100) / 100
+}
+
 export function effectiveMeritClass(piece: PieceDoc): MeritClass | null {
-  return piece.meritClassOverride ?? meritClassOf(piece.durationSeconds)
+  return piece.meritClassOverride ?? meritClassOf(pieceDurationSeconds(piece))
 }
 
 /** Choreographies ordered by start step: the index + 1 is the "progressivo". */
@@ -65,6 +73,16 @@ export function orderedChoreographies(piece: PieceDoc): ChoreographyDoc[] {
 
 export function endStep(choreography: { startStep: number; lengthSteps: number }): number {
   return choreography.startStep + choreography.lengthSteps - 1
+}
+
+/** Length of the piece in slow steps (set by the editor, D69). */
+export function pieceSlowSteps(piece: { lengthSteps: number }): number {
+  return Math.max(1, piece.lengthSteps)
+}
+
+/** Slow steps from `startStep` (included) to the end of the piece; 0 if it starts after the end. */
+export function stepsToPieceEnd(piece: { lengthSteps: number }, startStep: number): number {
+  return Math.max(0, pieceSlowSteps(piece) - startStep + 1)
 }
 
 /** First slow step after the last choreography of the piece: default start for a new one. */

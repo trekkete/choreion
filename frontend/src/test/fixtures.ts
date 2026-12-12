@@ -39,7 +39,7 @@ export function piece(
     sortOrder,
     section: 'BOTH',
     bpm: 120,
-    durationSeconds: 30,
+    lengthSteps: 30,
     meritClassOverride: null,
     flagBearersInvolved,
     choreographies,

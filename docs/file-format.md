@@ -20,7 +20,7 @@ stesso contenuto (decisioni D6 e D22). Il file è un archivio **ZIP**, come un `
 ```json
 {
   "format": "choreion-project",
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "appVersion": "0.1.0",
   "exportedAt": "2026-12-12T10:00:00Z"
 }
@@ -32,7 +32,7 @@ stesso contenuto (decisioni D6 e D22). Il file è un archivio **ZIP**, come un `
   vanno migrate in lettura (`ProjectFileCodec.read`).
 - `appVersion` ed `exportedAt` sono solo informativi.
 
-### `project.json` (schema versione 1)
+### `project.json` (schema versione 2)
 
 ```jsonc
 {
@@ -59,7 +59,7 @@ stesso contenuto (decisioni D6 e D22). Il file è un archivio **ZIP**, come un `
       "sortOrder": 1,
       "section": "BOTH",                 // WINDS | PERCUSSION | BOTH
       "bpm": 112,                        // riferiti al passo veloce
-      "durationSeconds": 17.5,
+      "lengthSteps": 20,                 // lunghezza del brano in passi lenti; durata = 20 × 120 / 112 s
       "meritClassOverride": null,        // null = classe calcolata dalla durata (E..A)
       "flagBearersInvolved": false,
       "choreographies": [
@@ -84,6 +84,16 @@ stesso contenuto (decisioni D6 e D22). Il file è un archivio **ZIP**, come un `
 }
 ```
 
+## Versioni dello schema
+
+| Versione | App | Differenze |
+|---|---|---|
+| 1 | 1.0.0 | i brani hanno `durationSeconds` |
+| 2 | 1.1.0 | i brani hanno `lengthSteps` (passi lenti); la durata in secondi non è salvata ma calcolata (D69) |
+
+All'importazione un file versione 1 viene convertito: `lengthSteps = max(1, round(durationSeconds × bpm / 120))`.
+I file esportati con lo schema 2 non si aprono con Choreion 1.0.0.
+
 ## Regole e semantica
 
 - **Coordinate** in metri. Origine al centro del lato giuria; `x` cresce verso destra vista dalla
@@ -98,6 +108,8 @@ stesso contenuto (decisioni D6 e D22). Il file è un archivio **ZIP**, come un `
   iniziale). Lento: N + 1. Veloce: 2N.
 - Un atleta non può avere spostamenti in due coreografie dello stesso brano che si sovrappongono nel
   tempo. Gli sbandieratori possono avere spostamenti solo nei brani con `flagBearersInvolved`.
+- **Durata di un brano** = `lengthSteps × 120 / bpm` secondi (un passo lento dura due battiti); da
+  essa dipende la classe di merito, se `meritClassOverride` è `null`.
 - Iniziali: massimo 2 caratteri, uniche all'interno della categoria.
 - **Esclusi** dal file: utenti, assegnazioni ai progetti, mapping utente↔atleta, versioni salvate,
   password.

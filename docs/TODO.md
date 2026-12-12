@@ -25,7 +25,7 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
 | D16 | 2026-12-12 | Andatura configurabile dall'editor: tamburi sempre veloci, chiarine di norma lente se suonano, veloci nei brani di sole percussioni | Q4 (dettaglio: Q20) |
 | D17 | 2026-12-12 | Continuità automatica delle posizioni tra coreografie e tra brani; schieramento iniziale nella prima coreografia | Q5 |
 | D18 | 2026-12-12 | Iniziale: max 2 caratteri, unica all'interno della categoria (sbandieratori/fiati/tamburi) | Q6 |
-| D19 | 2026-12-12 | Categoria brano = classe di merito (E–A) calcolata dalla durata e sovrascrivibile; sezione fiati/percussioni/entrambi; durata unica | Q7 |
+| D19 | 2026-12-12 | Categoria brano = classe di merito (E–A) calcolata dalla durata e sovrascrivibile; sezione fiati/percussioni/entrambi; durata unica (dal 2026-12-13 calcolata dai passi lenti, D69) | Q7 |
 | D20 | 2026-12-12 | Sbandieratori: concorrono solo in alcuni brani (figurazioni d'insieme) | Q8 (visualizzazione: Q22) |
 | D21 | 2026-12-12 | Orientamento = direzione di marcia, ultimo orientamento da fermo, orientamento manuale per passo (marcia all'indietro, rotazione di 90° all'ultimo passo) | Q9 |
 | D22 | 2026-12-12 | Niente uso offline; il file `.choreion` contiene solo il contenuto (niente utenti, assegnazioni o mapping); import come nuovo progetto (admin) o sostituzione di uno assegnato (admin/editor, con conferma) | Q10 |
@@ -74,6 +74,8 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
 | D65 | 2026-12-12 | Vista libera: pan e zoom, rotazione a scatti di 15°, centratura sull'atleta scelto (lista, frecce o clic nella lista atleti) | Requisito "navigazione libera tra gli atleti ruotando la visuale" |
 | D66 | 2026-12-12 | Riproduzione del brano intero o della sola coreografia; durata del brano = massimo tra durata musicale e fine dell'ultima coreografia; velocità 0,5×–2×; fluido/a scatti ricordato nel browser; percorsi mostrabili a richiesta; Spazio e frecce da tastiera | Requisiti playback (play/pausa, stop, progressivo dei passi) |
 | D67 | 2026-12-12 | Movimento "a scatti": l'atleta salta al passo successivo quando ne raggiunge il battito | Corrisponde al conteggio dei passi |
+| D68 | 2026-12-13 | ~~Lunghezza del brano = durata × BPM / 120~~ (superata da D69); nuova coreografia/modifica con opzione "fino a fine brano" che calcola la durata dal passo di partenza (valore salvato, non legato: cambiando poi la durata del brano la coreografia non si allunga da sola) | Richiesta 2026-12-13: non inserire i passi a mano |
+| D69 | 2026-12-13 | Il brano si definisce con **numero di passi lenti** e BPM; la **durata in secondi è calcolata** (passi × 120 / BPM, un passo lento = 2 battiti) e da essa la classe di merito. Migrazione `V2` (brani e versioni salvate: passi = round(durata × BPM / 120)), formato file schema 2 con conversione dei file schema 1 | Richiesta 2026-12-13: "la durata calcolata in base ai passi lenti e ai BPM" |
 
 ## Fase 0 — Fondamenta
 
@@ -197,6 +199,16 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
       fotogramma (senza dipendere dal tempo reale); video WebM/MP4 con `MediaRecorder` o WebCodecs,
       GIF con un encoder JavaScript (dimensioni e fotogrammi ridotti). Da decidere: risoluzione,
       sovrimpressioni (nome brano, contatore dei passi), audio del brano se verrà aggiunto.
+
+- [ ] **Audio del brano** (richiesta 2026-12-13): caricare l'audio esportato da MuseScore e
+      riprodurlo sincronizzato con la coreografia (play/pausa/stop, velocità, scorrimento).
+      Contesto: ogni brano inizia con lo **stacco** ("cia cia bum", regolamento 8.2) e la musica
+      effettiva, con il passo, parte al **3° passo lento** (seconda battuta in 4/4).
+      Ipotesi tecnica: due file esportati dalla stessa partitura MuseScore — l'audio (MP3/OGG) per
+      l'ascolto e il **MIDI** (o MusicXML) per la mappa dei tempi: metro, BPM ed eventuali cambi di
+      tempo danno l'istante esatto di ogni battito, così coreografia e audio restano allineati anche
+      con accelerando/rallentando (oggi il modello assume BPM costante). Dal MIDI si potrebbero anche
+      ricavare BPM e passi lenti del brano. Questioni aperte: Q27–Q29 in `OPEN_QUESTIONS.md`.
 
 ## Idee per dopo (non in scope v1)
 

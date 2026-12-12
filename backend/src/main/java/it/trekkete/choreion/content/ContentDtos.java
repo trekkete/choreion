@@ -5,8 +5,6 @@ import java.util.List;
 import java.util.UUID;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.DecimalMax;
-import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -33,12 +31,13 @@ public final class ContentDtos {
             Integer sortOrder) {
     }
 
+    /** {@code durationSeconds} is derived from {@code lengthSteps} and {@code bpm} (D69). */
     public record PieceDto(UUID id, String name, int sortOrder, PieceSection section, int bpm,
-            BigDecimal durationSeconds, MeritClass meritClass, MeritClass computedMeritClass,
+            int lengthSteps, BigDecimal durationSeconds, MeritClass meritClass, MeritClass computedMeritClass,
             MeritClass meritClassOverride, boolean flagBearersInvolved) {
         public static PieceDto of(Piece p) {
             return new PieceDto(p.getId(), p.getName(), p.getSortOrder(), p.getSection(), p.getBpm(),
-                    p.getDurationSeconds(), p.getEffectiveMeritClass(), p.getComputedMeritClass(),
+                    p.getLengthSteps(), p.getDurationSeconds(), p.getEffectiveMeritClass(), p.getComputedMeritClass(),
                     p.getMeritClassOverride(), p.isFlagBearersInvolved());
         }
     }
@@ -47,7 +46,7 @@ public final class ContentDtos {
             @NotBlank @Size(max = 200) String name,
             @NotNull PieceSection section,
             @Min(20) @Max(400) int bpm,
-            @NotNull @DecimalMin("0") @DecimalMax("99999.99") BigDecimal durationSeconds,
+            @Min(1) @Max(10000) int lengthSteps,
             MeritClass meritClassOverride,
             boolean flagBearersInvolved) {
     }

@@ -86,7 +86,7 @@ public class DocumentService {
                 : movements.findAllByChoreographyIdIn(choreoIds).stream()
                         .collect(Collectors.groupingBy(Movement::getChoreographyId));
         List<PieceDoc> pieceDocs = pieceList.stream().map(p -> new PieceDoc(p.getId(), p.getName(), p.getSortOrder(),
-                p.getSection(), p.getBpm(), p.getDurationSeconds(), p.getMeritClassOverride(),
+                p.getSection(), p.getBpm(), p.getLengthSteps(), p.getMeritClassOverride(),
                 p.isFlagBearersInvolved(),
                 choreosByPiece.getOrDefault(p.getId(), List.of()).stream()
                         .sorted(Comparator.comparingInt(Choreography::getStartStep).thenComparing(Choreography::getName))
@@ -165,7 +165,7 @@ public class DocumentService {
             piece.setSortOrder(pieceDoc.sortOrder());
             piece.setSection(pieceDoc.section());
             piece.setBpm(pieceDoc.bpm());
-            piece.setDurationSeconds(pieceDoc.durationSeconds());
+            piece.setLengthSteps(pieceDoc.lengthSteps());
             piece.setMeritClassOverride(pieceDoc.meritClassOverride());
             piece.setFlagBearersInvolved(pieceDoc.flagBearersInvolved());
             pieces.save(piece);

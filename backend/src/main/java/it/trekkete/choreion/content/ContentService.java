@@ -172,7 +172,7 @@ public class ContentService {
         piece.setName(request.name().trim());
         piece.setSection(request.section());
         piece.setBpm(request.bpm());
-        piece.setDurationSeconds(request.durationSeconds());
+        piece.setLengthSteps(request.lengthSteps());
         piece.setMeritClassOverride(request.meritClassOverride());
         piece.setFlagBearersInvolved(request.flagBearersInvolved());
     }

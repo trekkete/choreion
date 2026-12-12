@@ -1,6 +1,7 @@
 package it.trekkete.choreion.content;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.UUID;
 
 import jakarta.persistence.Column;
@@ -34,8 +35,9 @@ public class Piece {
     @Column(nullable = false)
     private int bpm;
 
-    @Column(name = "duration_seconds", nullable = false, precision = 7, scale = 2)
-    private BigDecimal durationSeconds;
+    /** Length of the piece in slow steps (D69). */
+    @Column(name = "length_steps", nullable = false)
+    private int lengthSteps;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "merit_class_override")
@@ -62,15 +64,24 @@ public class Piece {
     public void setSection(PieceSection section) { this.section = section; }
     public int getBpm() { return bpm; }
     public void setBpm(int bpm) { this.bpm = bpm; }
-    public BigDecimal getDurationSeconds() { return durationSeconds; }
-    public void setDurationSeconds(BigDecimal durationSeconds) { this.durationSeconds = durationSeconds; }
+    public int getLengthSteps() { return lengthSteps; }
+    public void setLengthSteps(int lengthSteps) { this.lengthSteps = lengthSteps; }
+
+    /** Derived: slow steps × 120 / BPM (a slow step lasts two beats). */
+    public BigDecimal getDurationSeconds() {
+        return durationOf(lengthSteps, bpm);
+    }
+
+    public static BigDecimal durationOf(int lengthSteps, int bpm) {
+        return BigDecimal.valueOf(lengthSteps * 120L).divide(BigDecimal.valueOf(bpm), 2, RoundingMode.HALF_UP);
+    }
     public MeritClass getMeritClassOverride() { return meritClassOverride; }
     public void setMeritClassOverride(MeritClass meritClassOverride) { this.meritClassOverride = meritClassOverride; }
     public boolean isFlagBearersInvolved() { return flagBearersInvolved; }
     public void setFlagBearersInvolved(boolean flagBearersInvolved) { this.flagBearersInvolved = flagBearersInvolved; }
 
     public MeritClass getComputedMeritClass() {
-        return MeritClass.fromDuration(durationSeconds);
+        return MeritClass.fromDuration(getDurationSeconds());
     }
 
     public MeritClass getEffectiveMeritClass() {
