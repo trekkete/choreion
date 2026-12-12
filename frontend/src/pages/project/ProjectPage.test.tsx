@@ -97,6 +97,9 @@ describe('ProjectPage', () => {
     expect(screen.getByText('tu')).toBeInTheDocument()
     expect(screen.getByText('Sola lettura')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Modifica/ })).not.toBeInTheDocument()
+    // Base users start in the athlete view, following their own athlete.
+    expect(await screen.findByRole('button', { name: 'Atleta', pressed: true })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Riproduci' })).toBeInTheDocument()
   })
 
   it('acquires the edit lock when an editor enters edit mode', async () => {
@@ -115,6 +118,8 @@ describe('ProjectPage', () => {
       'DELETE /api/projects/p1/lock': undefined,
     })
     renderApp('/projects/p1', EDITOR)
+    // Editors start in the jury view.
+    expect(await screen.findByRole('button', { name: 'Giuria', pressed: true })).toBeInTheDocument()
     await userEvent.click(await screen.findByRole('button', { name: /Modifica/ }))
     await waitFor(() =>
       expect(calls.some((c) => c.method === 'POST' && c.path === '/api/projects/p1/lock')).toBe(

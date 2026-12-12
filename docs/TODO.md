@@ -69,6 +69,11 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
 | D60 | 2026-12-12 | Soglie degli avvisi: spostamento ≥ 1 m, coreografia ≥ 4 passi lenti, distanza minima tra atleti 0,6 m, max 2 atleti fermi per sezione; la sezione ferma mentre l'altra si muove è ammessa (figura parziale) | Regolamento 8.2.1, avvisi non bloccanti |
 | D61 | 2026-12-12 | Orientamento: 0° = verso la giuria, senso orario visto dall'alto; l'orientamento esplicito di un passo prevale sulla direzione di marcia e resta finché non cambia | D21 |
 | D62 | 2026-12-12 | Canvas Konva in metri, giuria in basso: pan trascinando lo sfondo (strumento Seleziona), col tasto centrale/destro o con Spazio; zoom con rotella o pinch; doppio clic per riadattare | Interazione fluida desktop e touch |
+| D63 | 2026-12-12 | Vista di default in riproduzione: utente base con atleta collegato → vista atleta su di lui; admin/editor (o utente senza atleta) → vista giuria; in modifica sempre vista giuria | Requisito sulle viste |
+| D64 | 2026-12-12 | Vista atleta: centrata sull'atleta (un po' sotto il centro, per vedere davanti), ruotata in modo che guardi verso l'alto, rotazione ammorbidita col movimento fluido; circa 16 m visibili, zoom sì, pan no | "Orientato come nella vita reale" (D21) |
+| D65 | 2026-12-12 | Vista libera: pan e zoom, rotazione a scatti di 15°, centratura sull'atleta scelto (lista, frecce o clic nella lista atleti) | Requisito "navigazione libera tra gli atleti ruotando la visuale" |
+| D66 | 2026-12-12 | Riproduzione del brano intero o della sola coreografia; durata del brano = massimo tra durata musicale e fine dell'ultima coreografia; velocità 0,5×–2×; fluido/a scatti ricordato nel browser; percorsi mostrabili a richiesta; Spazio e frecce da tastiera | Requisiti playback (play/pausa, stop, progressivo dei passi) |
+| D67 | 2026-12-12 | Movimento "a scatti": l'atleta salta al passo successivo quando ne raggiunge il battito | Corrisponde al conteggio dei passi |
 
 ## Fase 0 — Fondamenta
 
@@ -158,14 +163,16 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
 
 ## Fase 4 — Playback e viste
 
-- [ ] Motore di animazione (requestAnimationFrame) con tempo derivato da BPM e andatura (D35, D40)
-- [ ] Play/pausa, stop/reset, contatore passi, velocità (0.5×/1×/2×)
-- [ ] Movimento fluido (interpolato) e a scatti (impostazione)
-- [ ] Riproduzione dell'intero brano (timeline: coreografie per passo di partenza, pause nei vuoti, D36) oltre alla singola coreografia
-- [ ] Vista **giuria** (default admin/editor)
-- [ ] Vista **atleta**: centrata sull'atleta mappato, ruotata secondo l'orientamento (D21)
-- [ ] Vista **libera**: pan/zoom/rotazione, salto da un atleta all'altro
-- [ ] Layout mobile read-only (touch, schermo piccolo, orientamento)
+- [x] Motore di animazione (requestAnimationFrame) con tempo derivato da BPM e andatura (D35, D40)
+- [x] Play/pausa, stop/reset, contatore (passo lento, battito, tempo, coreografia in corso o pausa), velocità 0,5×–2× (D66)
+- [x] Movimento fluido (interpolato) e a scatti, preferenza ricordata (D67)
+- [x] Riproduzione dell'intero brano (coreografie e pause) o della sola coreografia selezionata
+- [x] Indicatore della posizione corrente sulla linea temporale del brano
+- [x] Vista **giuria** (default admin/editor) (D63)
+- [x] Vista **atleta**: centrata sull'atleta collegato e ruotata secondo il suo orientamento (D21, D64)
+- [x] Vista **libera**: pan/zoom/rotazione, passaggio da un atleta all'altro (D65)
+- [x] Layout mobile in sola lettura: campo in alto con altezza propria, controlli sotto, pinch-zoom
+- [x] Test: orologio di riproduzione, trasformazioni di vista (rotazione, orientamento → alto), barra di riproduzione, viste di default; prova end-to-end in Chromium (tempi reali, viste, mobile)
 
 ## Fase 5 — File di progetto
 

@@ -345,5 +345,31 @@
       "out_of_field": "Leaving the field: {{names}}",
       "discontinuity": "Not starting where the previous movement ended: {{names}}"
     }
+  },
+  "playback": {
+    "play": "Play",
+    "pause": "Pause",
+    "stop": "Stop (back to the start)",
+    "speed": "Speed",
+    "smooth": "Smooth movement",
+    "paths": "Paths",
+    "counter": "Slow step {{slow}} · beat {{fast}} · {{time}}",
+    "running": "choreography {{number}}: {{name}}",
+    "pauseLabel": "pause",
+    "scope": {
+      "piece": "Piece",
+      "choreography": "Choreography"
+    },
+    "views": {
+      "jury": "Jury",
+      "athlete": "Athlete",
+      "free": "Free"
+    },
+    "athlete": "Athlete",
+    "previousAthlete": "Previous athlete",
+    "nextAthlete": "Next athlete",
+    "rotateLeft": "Rotate the view left",
+    "rotateRight": "Rotate the view right",
+    "chooseAthlete": "Choose the athlete to follow"
   }
 }

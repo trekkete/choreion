@@ -1,18 +1,22 @@
 import { Box, Chip, Paper, Tooltip, Typography } from '@mui/material'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { PieceDoc, ProjectDocument } from '../../api/types'
+import type { ChoreographyDoc, PieceDoc, ProjectDocument } from '../../api/types'
 import {
   choreographySeconds,
   effectiveMeritClass,
   endStep,
   orderedChoreographies,
 } from '../../domain/rules'
+import { beatCount, startBeat } from '../../domain/timeline'
 import { EditorToolbar } from '../../editor/EditorToolbar'
 import { useEditor } from '../../editor/editorStore'
 import { FieldCanvas } from '../../editor/FieldCanvas'
 import { StepScrubber } from '../../editor/StepScrubber'
 import { WarningsPanel } from '../../editor/WarningsPanel'
+import { choreographyAt } from '../../playback/clock'
+import { PlaybackBar } from '../../playback/PlaybackBar'
+import { usePlayback } from '../../playback/playbackStore'
 import { useProjectUi } from './projectUi'
 
 interface Props {
@@ -22,24 +26,32 @@ interface Props {
   editing: boolean
   /** Regulation hints are shown to admins/editors. */
   showWarnings: boolean
+  /** The user's own athlete (highlighted in playback). */
+  myAthleteId: string | null
 }
 
-/** Centre of the project page: piece summary, timeline, editor toolbar, field and step scrubber. */
-export function PieceOverview({ doc, piece, editing, showWarnings }: Props) {
+/** Centre of the project page: piece summary, timeline, field with editor or playback controls. */
+export function PieceOverview({ doc, piece, editing, showWarnings, myAthleteId }: Props) {
   const { t } = useTranslation()
   const { choreographyId, selectChoreography } = useProjectUi()
-  const setBeat = useEditor((s) => s.setBeat)
+  const setEditorBeat = useEditor((s) => s.setBeat)
   const setStepIndex = useEditor((s) => s.setStepIndex)
-
-  useEffect(() => {
-    setBeat(0)
-    setStepIndex(null)
-  }, [choreographyId, setBeat, setStepIndex])
 
   const sortedPieces = [...doc.pieces].sort((a, b) => a.sortOrder - b.sortOrder)
   const pieceIndex = piece ? sortedPieces.findIndex((p) => p.id === piece.id) : 0
   const choreographies = piece ? orderedChoreographies(piece) : []
   const selected = choreographies.find((c) => c.id === choreographyId) ?? null
+
+  // Selecting a choreography moves the editor to its start and the playhead to its first beat.
+  const selectedStart = selected ? startBeat(selected) : null
+  useEffect(() => {
+    setEditorBeat(0)
+    setStepIndex(null)
+    if (selectedStart !== null) usePlayback.getState().stop(selectedStart)
+  }, [choreographyId, selectedStart, setEditorBeat, setStepIndex])
+  useEffect(() => {
+    usePlayback.getState().stop(0)
+  }, [piece?.id])
 
   return (
     <Box
@@ -78,18 +90,83 @@ export function PieceOverview({ doc, piece, editing, showWarnings }: Props) {
           {t('editor.selectChoreography')}
         </Typography>
       )}
-      <FieldCanvas
-        doc={doc}
-        piece={piece}
-        pieceIndex={pieceIndex}
-        choreography={selected}
-        editable={editing}
-      />
-      {selected && <StepScrubber choreography={selected} />}
+      {editing ? (
+        <EditingField doc={doc} piece={piece} pieceIndex={pieceIndex} choreography={selected} />
+      ) : (
+        <PlaybackField
+          doc={doc}
+          piece={piece}
+          pieceIndex={pieceIndex}
+          selected={selected}
+          myAthleteId={myAthleteId}
+        />
+      )}
+      {editing && selected && <StepScrubber choreography={selected} />}
+      {!editing && piece && (
+        <PlaybackBar piece={piece} choreography={selected} athletes={doc.athletes} />
+      )}
       {showWarnings && piece && selected && (
         <WarningsPanel doc={doc} pieceId={piece.id} choreographyId={selected.id} />
       )}
     </Box>
+  )
+}
+
+interface FieldProps {
+  doc: ProjectDocument
+  piece: PieceDoc | null
+  pieceIndex: number
+}
+
+/** Field while editing: jury view at the editor's step. */
+function EditingField({
+  doc,
+  piece,
+  pieceIndex,
+  choreography,
+}: FieldProps & { choreography: ChoreographyDoc | null }) {
+  const editorBeat = useEditor((s) => s.beat)
+  const beat = choreography
+    ? startBeat(choreography) + Math.min(editorBeat, beatCount(choreography))
+    : 0
+  return (
+    <FieldCanvas
+      doc={doc}
+      piece={piece}
+      pieceIndex={pieceIndex}
+      choreography={choreography}
+      editable
+      beat={beat}
+    />
+  )
+}
+
+/** Field in playback: subscribes to the playhead so only the canvas re-renders while playing. */
+function PlaybackField({
+  doc,
+  piece,
+  pieceIndex,
+  selected,
+  myAthleteId,
+}: FieldProps & { selected: ChoreographyDoc | null; myAthleteId: string | null }) {
+  const { beat, smooth, view, athleteId, freeRotation, focusRequest, showPaths } = usePlayback()
+  const running = piece ? (choreographyAt(piece, beat)?.choreography ?? selected) : null
+  return (
+    <FieldCanvas
+      doc={doc}
+      piece={piece}
+      pieceIndex={pieceIndex}
+      choreography={running}
+      editable={false}
+      beat={beat}
+      smooth={smooth}
+      viewMode={view}
+      followId={athleteId}
+      freeRotation={freeRotation}
+      focusRequest={focusRequest}
+      showPaths={showPaths}
+      highlightId={myAthleteId}
+    />
   )
 }
 
@@ -170,8 +247,29 @@ function PieceHeader({
               </Tooltip>
             )
           })}
+          <PlayheadMarker total={total} />
         </Box>
       </Paper>
     </>
+  )
+}
+
+/** Current playback position on the piece timeline. */
+function PlayheadMarker({ total }: { total: number }) {
+  const beat = usePlayback((s) => s.beat)
+  const slowPosition = Math.min(total, (beat + 1) / 2)
+  if (beat <= 0) return null
+  return (
+    <Box
+      sx={{
+        position: 'absolute',
+        top: -2,
+        bottom: -2,
+        width: 2,
+        bgcolor: 'secondary.main',
+        left: `${(slowPosition / total) * 100}%`,
+        pointerEvents: 'none',
+      }}
+    />
   )
 }

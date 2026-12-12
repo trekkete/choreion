@@ -39,6 +39,7 @@ import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { notify } from '../../components/notifyStore'
 import { effectiveDocument, useEditor } from '../../editor/editorStore'
 import { useAutosave } from '../../editor/useAutosave'
+import { usePlayback } from '../../playback/playbackStore'
 import { AthletesPanel } from './AthletesPanel'
 import { MembersDialog } from './dialogs/MembersDialog'
 import { RenameDialog } from './dialogs/RenameDialog'
@@ -83,6 +84,18 @@ export function ProjectPage() {
     queryKey: ['my-athlete', projectId],
     queryFn: () => projectApi.myAthlete(projectId),
   })
+
+  // Playback defaults (D63): base users follow their own athlete, admins/editors see the jury view.
+  const myAthleteId = myAthlete.data?.athleteId ?? null
+  const role = user?.role
+  const myAthleteLoaded = myAthlete.isSuccess
+  useEffect(() => {
+    if (!myAthleteLoaded) return
+    usePlayback.getState().init({
+      view: role === 'USER' && myAthleteId ? 'athlete' : 'jury',
+      athleteId: myAthleteId,
+    })
+  }, [projectId, myAthleteLoaded, myAthleteId, role])
 
   const canEdit = project.data?.access === 'EDIT'
   const editAllowed = canEdit && isDesktop
@@ -327,13 +340,18 @@ export function ProjectPage() {
           sx={{
             flex: { md: 1 },
             minWidth: 0,
-            height: { xs: '78vh', md: 'auto' },
             flexShrink: 0,
             display: 'flex',
             order: { xs: 1, md: 2 },
           }}
         >
-          <PieceOverview doc={doc} piece={piece} editing={editing} showWarnings={canEdit} />
+          <PieceOverview
+            doc={doc}
+            piece={piece}
+            editing={editing}
+            showWarnings={canEdit}
+            myAthleteId={myAthleteId}
+          />
         </Box>
         <Paper
           square
@@ -353,7 +371,7 @@ export function ProjectPage() {
             athletes={doc.athletes}
             settings={doc.project.settings}
             piece={piece}
-            myAthleteId={myAthlete.data?.athleteId ?? null}
+            myAthleteId={myAthleteId}
             editable={editing}
           />
         </Paper>

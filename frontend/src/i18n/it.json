@@ -345,5 +345,31 @@
       "out_of_field": "Escono dal campo: {{names}}",
       "discontinuity": "Non partono da dove era finito lo spostamento precedente: {{names}}"
     }
+  },
+  "playback": {
+    "play": "Riproduci",
+    "pause": "Pausa",
+    "stop": "Stop (torna all'inizio)",
+    "speed": "Velocità",
+    "smooth": "Movimento fluido",
+    "paths": "Percorsi",
+    "counter": "Passo lento {{slow}} · battito {{fast}} · {{time}}",
+    "running": "coreografia {{number}}: {{name}}",
+    "pauseLabel": "pausa",
+    "scope": {
+      "piece": "Brano",
+      "choreography": "Coreografia"
+    },
+    "views": {
+      "jury": "Giuria",
+      "athlete": "Atleta",
+      "free": "Libera"
+    },
+    "athlete": "Atleta",
+    "previousAthlete": "Atleta precedente",
+    "nextAthlete": "Atleta successivo",
+    "rotateLeft": "Ruota la vista a sinistra",
+    "rotateRight": "Ruota la vista a destra",
+    "chooseAthlete": "Scegli l'atleta da seguire"
   }
 }

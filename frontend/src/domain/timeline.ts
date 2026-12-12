@@ -38,7 +38,8 @@ export function beatOfIndex(pace: Pace, index: number): number {
 /** Position along a path at a fractional index; `smooth` false = jumps from step to step. */
 export function positionOnPath(positions: Position[], index: number, smooth = true): Position {
   const clamped = Math.max(0, Math.min(index, positions.length - 1))
-  const i = smooth ? Math.floor(clamped) : Math.round(clamped)
+  // Step by step ("a scatti"): the athlete jumps to a step when its beat is reached.
+  const i = Math.floor(clamped + 1e-9)
   if (!smooth || i >= positions.length - 1) return positions[Math.min(i, positions.length - 1)]
   const t = clamped - i
   const p = lerp(positions[i], positions[i + 1], t)

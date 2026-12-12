@@ -1,0 +1,259 @@
+import ChevronLeftIcon from '@mui/icons-material/ChevronLeft'
+import ChevronRightIcon from '@mui/icons-material/ChevronRight'
+import PauseIcon from '@mui/icons-material/Pause'
+import PlayArrowIcon from '@mui/icons-material/PlayArrow'
+import RotateLeftIcon from '@mui/icons-material/RotateLeft'
+import RotateRightIcon from '@mui/icons-material/RotateRight'
+import StopIcon from '@mui/icons-material/Stop'
+import {
+  Box,
+  FormControlLabel,
+  IconButton,
+  MenuItem,
+  Slider,
+  Switch,
+  TextField,
+  ToggleButton,
+  ToggleButtonGroup,
+  Tooltip,
+  Typography,
+} from '@mui/material'
+import { useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { Athlete, ChoreographyDoc, PieceDoc } from '../api/types'
+import { isVisibleIn } from '../domain/rules'
+import { choreographyAt, formatTime, scopeRange, slowStepAt, type Scope } from './clock'
+import { usePlayback, type ViewMode } from './playbackStore'
+import { usePlaybackClock } from './usePlaybackClock'
+
+interface Props {
+  piece: PieceDoc
+  choreography: ChoreographyDoc | null
+  athletes: Athlete[]
+}
+
+const SPEEDS = [0.5, 0.75, 1, 1.5, 2]
+
+/** Play/pause, stop, step counter, speed, fluid/step-by-step, scope and view controls. */
+export function PlaybackBar({ piece, choreography, athletes }: Props) {
+  const { t } = useTranslation()
+  const pb = usePlayback()
+  const [start, end] = scopeRange(piece, choreography, pb.scope)
+  usePlaybackClock(piece.bpm, end)
+  const beat = Math.min(Math.max(pb.beat, start), end)
+  const running = choreographyAt(piece, beat)
+  const visible = athletes
+    .filter((a) => isVisibleIn(a.category, piece))
+    .sort((a, b) => a.category.localeCompare(b.category) || a.sortOrder - b.sortOrder)
+
+  const togglePlay = () => {
+    if (pb.playing) {
+      pb.pause()
+      return
+    }
+    // Restart from the beginning of the scope when outside it or at its end.
+    if (pb.beat >= end || pb.beat < start) pb.setBeat(start)
+    pb.play()
+  }
+  const step = (delta: number) => {
+    pb.pause()
+    pb.setBeat(Math.min(end, Math.max(start, Math.round(beat) + delta)))
+  }
+  const cycleAthlete = (delta: number) => {
+    if (visible.length === 0) return
+    const index = visible.findIndex((a) => a.id === pb.athleteId)
+    pb.setAthlete(visible[(index + delta + visible.length) % visible.length].id)
+  }
+
+  // Keyboard: Space play/pause, arrows step by step.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null
+      if (target && ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON'].includes(target.tagName)) return
+      if (event.key === ' ') {
+        event.preventDefault()
+        togglePlay()
+      } else if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+        event.preventDefault()
+        step(event.key === 'ArrowRight' ? 1 : -1)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  })
+
+  const seconds = (beat * 60) / piece.bpm
+  return (
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+        <Tooltip title={pb.playing ? t('playback.pause') : t('playback.play')}>
+          <IconButton
+            color="primary"
+            onClick={togglePlay}
+            aria-label={pb.playing ? t('playback.pause') : t('playback.play')}
+          >
+            {pb.playing ? <PauseIcon /> : <PlayArrowIcon />}
+          </IconButton>
+        </Tooltip>
+        <Tooltip title={t('playback.stop')}>
+          <IconButton onClick={() => pb.stop(start)} aria-label={t('playback.stop')}>
+            <StopIcon />
+          </IconButton>
+        </Tooltip>
+        <IconButton size="small" onClick={() => step(-1)} aria-label={t('editor.previous')}>
+          <ChevronLeftIcon fontSize="small" />
+        </IconButton>
+        <Slider
+          size="small"
+          min={start}
+          max={end}
+          step={1}
+          value={beat}
+          onChange={(_, v) => {
+            pb.pause()
+            pb.setBeat(v as number)
+          }}
+          sx={{ flex: 1, mx: 1, minWidth: 100 }}
+          aria-label={t('editor.step')}
+        />
+        <IconButton size="small" onClick={() => step(1)} aria-label={t('editor.next')}>
+          <ChevronRightIcon fontSize="small" />
+        </IconButton>
+      </Box>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+        <Typography
+          variant="body2"
+          sx={{ fontVariantNumeric: 'tabular-nums', minWidth: 230 }}
+          data-testid="playback-counter"
+        >
+          {t('playback.counter', {
+            slow: slowStepAt(beat),
+            fast: Math.floor(beat),
+            time: formatTime(seconds),
+          })}{' '}
+          ·{' '}
+          {running
+            ? t('playback.running', { number: running.number, name: running.choreography.name })
+            : t('playback.pauseLabel')}
+        </Typography>
+        <Box sx={{ flex: 1 }} />
+        <ToggleButtonGroup
+          size="small"
+          exclusive
+          value={pb.scope}
+          onChange={(_, v: Scope | null) => v && pb.setScope(v)}
+        >
+          <ToggleButton value="piece">{t('playback.scope.piece')}</ToggleButton>
+          <ToggleButton value="choreography" disabled={!choreography}>
+            {t('playback.scope.choreography')}
+          </ToggleButton>
+        </ToggleButtonGroup>
+        <TextField
+          select
+          size="small"
+          margin="none"
+          label={t('playback.speed')}
+          value={pb.speed}
+          onChange={(e) => pb.setSpeed(Number(e.target.value))}
+          sx={{ width: 90 }}
+        >
+          {SPEEDS.map((s) => (
+            <MenuItem key={s} value={s}>
+              {s}×
+            </MenuItem>
+          ))}
+        </TextField>
+        <FormControlLabel
+          control={
+            <Switch
+              size="small"
+              checked={pb.smooth}
+              onChange={(e) => pb.setSmooth(e.target.checked)}
+            />
+          }
+          label={t('playback.smooth')}
+        />
+        <FormControlLabel
+          control={
+            <Switch
+              size="small"
+              checked={pb.showPaths}
+              onChange={(e) => pb.setShowPaths(e.target.checked)}
+            />
+          }
+          label={t('playback.paths')}
+        />
+      </Box>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+        <ToggleButtonGroup
+          size="small"
+          exclusive
+          value={pb.view}
+          onChange={(_, v: ViewMode | null) => v && pb.setView(v)}
+        >
+          <ToggleButton value="jury">{t('playback.views.jury')}</ToggleButton>
+          <ToggleButton value="athlete" disabled={visible.length === 0}>
+            {t('playback.views.athlete')}
+          </ToggleButton>
+          <ToggleButton value="free">{t('playback.views.free')}</ToggleButton>
+        </ToggleButtonGroup>
+        {pb.view !== 'jury' && (
+          <>
+            <IconButton
+              size="small"
+              onClick={() => cycleAthlete(-1)}
+              aria-label={t('playback.previousAthlete')}
+            >
+              <ChevronLeftIcon fontSize="small" />
+            </IconButton>
+            <TextField
+              select
+              size="small"
+              margin="none"
+              label={t('playback.athlete')}
+              value={visible.some((a) => a.id === pb.athleteId) ? pb.athleteId : ''}
+              onChange={(e) => pb.setAthlete(e.target.value || null)}
+              sx={{ width: 200 }}
+            >
+              {pb.view === 'free' && <MenuItem value="">{t('common.none')}</MenuItem>}
+              {visible.map((a) => (
+                <MenuItem key={a.id} value={a.id}>
+                  {a.initial} · {a.name}
+                </MenuItem>
+              ))}
+            </TextField>
+            <IconButton
+              size="small"
+              onClick={() => cycleAthlete(1)}
+              aria-label={t('playback.nextAthlete')}
+            >
+              <ChevronRightIcon fontSize="small" />
+            </IconButton>
+          </>
+        )}
+        {pb.view === 'free' && (
+          <>
+            <Tooltip title={t('playback.rotateLeft')}>
+              <IconButton size="small" onClick={() => pb.rotate(15)}>
+                <RotateLeftIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
+            <Typography variant="caption" sx={{ minWidth: 32, textAlign: 'center' }}>
+              {pb.freeRotation}°
+            </Typography>
+            <Tooltip title={t('playback.rotateRight')}>
+              <IconButton size="small" onClick={() => pb.rotate(-15)}>
+                <RotateRightIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          </>
+        )}
+        {pb.view === 'athlete' && !pb.athleteId && (
+          <Typography variant="caption" color="text.secondary">
+            {t('playback.chooseAthlete')}
+          </Typography>
+        )}
+      </Box>
+    </Box>
+  )
+}

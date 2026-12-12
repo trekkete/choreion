@@ -3,8 +3,8 @@
 Guida per Claude Code (claude.ai/code) su questo repository.
 
 > **Stato**: riscrittura completa in corso (il prototipo precedente è stato rimosso, resta nella
-> storia git). Fasi 0–3 completate (fondamenta, backend, frontend base, campo di gara e disegno);
-> prossima: fase 4 (riproduzione animata e viste).
+> storia git). Fasi 0–4 completate (fondamenta, backend, frontend base, campo di gara e disegno,
+> riproduzione e viste); restano file di progetto (rifiniture) e rilascio, vedi `docs/TODO.md`.
 > Lavoro da fare e **registro delle decisioni** (D1, D2, …): `docs/TODO.md`.
 > Domande aperte e risposte dell'utente: `docs/OPEN_QUESTIONS.md`.
 > Prima di prendere una decisione di design non banale, controlla se è già stata presa o se è aperta;
@@ -190,6 +190,10 @@ test slice in `org.springframework.boot.<modulo>.test.autoconfigure` (es. `webmv
     undo/redo, strumento e passo correnti), `operations` (ogni azione → `Command` annullabile che
     mantiene la continuità), `autosave`, `FieldCanvas` (Konva), barra strumenti, cursore, avvisi.
     Il documento mostrato è sempre `effectiveDocument(serverDoc, pending)`
+  - `domain/view.ts` trasformazione campo↔schermo (centro, scala, rotazione) usata da tutte le viste;
+    `playback/` riproduzione: `clock.ts` (funzioni pure sul tempo), `playbackStore` (play, battito,
+    velocità, vista, atleta seguito), `usePlaybackClock` (requestAnimationFrame), `PlaybackBar`.
+    In riproduzione solo il canvas si iscrive al battito corrente (`PlaybackField`), non la pagina
   - `auth/` sessione (Zustand); `app/` provider, tema MUI, router, guardie, `useApiMutation`
   - `pages/` login/recupero password/profilo, progetti, admin, `project/` (pagina progetto, pannelli,
     dialoghi, `projectUi` store della selezione, `useEditLock`)
