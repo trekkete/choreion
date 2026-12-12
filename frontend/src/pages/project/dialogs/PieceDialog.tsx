@@ -1,4 +1,5 @@
 import AddIcon from '@mui/icons-material/Add'
+import AudioFileIcon from '@mui/icons-material/AudioFile'
 import DeleteIcon from '@mui/icons-material/Delete'
 import UploadFileIcon from '@mui/icons-material/UploadFile'
 import {
@@ -49,6 +50,7 @@ export function PieceDialog({ projectId, piece, onClose }: Props) {
           bpm: piece.bpm,
           lengthSteps: piece.lengthSteps,
           tempoChanges: piece.tempoChanges ?? [],
+          audioOffsetMs: piece.audioOffsetMs ?? 0,
           meritClassOverride: piece.meritClassOverride,
           flagBearersInvolved: piece.flagBearersInvolved,
         }
@@ -58,6 +60,7 @@ export function PieceDialog({ projectId, piece, onClose }: Props) {
           bpm: 120,
           lengthSteps: 16,
           tempoChanges: [],
+          audioOffsetMs: 0,
           meritClassOverride: null,
           flagBearersInvolved: false,
         },
@@ -70,6 +73,21 @@ export function PieceDialog({ projectId, piece, onClose }: Props) {
     { invalidate: [['document', projectId]], onSuccess: onClose },
   )
   const midiInput = useRef<HTMLInputElement>(null)
+  const audioInput = useRef<HTMLInputElement>(null)
+  // Audio changes are saved immediately (separate endpoint), the offset with the piece.
+  const [audioName, setAudioName] = useState<string | null>(piece?.audio?.fileName ?? null)
+  const uploadAudio = useApiMutation(
+    (file: File) => contentApi.uploadAudio(projectId, piece!.id, file),
+    {
+      invalidate: [['document', projectId]],
+      success: t('project.audio.uploaded'),
+      onSuccess: (info) => setAudioName(info.fileName),
+    },
+  )
+  const removeAudio = useApiMutation(() => contentApi.deleteAudio(projectId, piece!.id), {
+    invalidate: [['document', projectId]],
+    onSuccess: () => setAudioName(null),
+  })
   const [midiResult, setMidiResult] = useState<{ ok: boolean; warnings: MidiWarning[] } | null>(
     null,
   )
@@ -128,7 +146,8 @@ export function PieceDialog({ projectId, piece, onClose }: Props) {
     form.bpm <= 400 &&
     Number.isInteger(form.lengthSteps) &&
     form.lengthSteps >= 1 &&
-    changesValid
+    changesValid &&
+    Math.abs(form.audioOffsetMs ?? 0) <= 10000
 
   return (
     <Dialog open onClose={onClose}>
@@ -266,6 +285,60 @@ export function PieceDialog({ projectId, piece, onClose }: Props) {
         <Button size="small" startIcon={<AddIcon />} onClick={addChange}>
           {t('project.tempo.add')}
         </Button>
+        <Typography variant="subtitle2" sx={{ mt: 2 }}>
+          {t('project.audio.title')}
+        </Typography>
+        {!piece ? (
+          <Typography variant="body2" color="text.secondary">
+            {t('project.audio.saveFirst')}
+          </Typography>
+        ) : (
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+            <AudioFileIcon color={audioName ? 'primary' : 'disabled'} />
+            <Typography variant="body2" sx={{ flex: 1, minWidth: 120 }} data-testid="audio-name">
+              {audioName ?? t('project.audio.none')}
+            </Typography>
+            <Button
+              size="small"
+              disabled={uploadAudio.isPending}
+              onClick={() => audioInput.current?.click()}
+            >
+              {audioName ? t('project.audio.replace') : t('project.audio.upload')}
+            </Button>
+            {audioName && (
+              <Button
+                size="small"
+                color="error"
+                disabled={removeAudio.isPending}
+                onClick={() => removeAudio.mutate(undefined)}
+              >
+                {t('common.remove')}
+              </Button>
+            )}
+            <input
+              ref={audioInput}
+              type="file"
+              accept="audio/*,.mp3,.ogg,.wav,.flac,.m4a"
+              hidden
+              data-testid="audio-input"
+              onChange={(e) => {
+                const file = e.target.files?.[0]
+                if (file) uploadAudio.mutate(file)
+                e.target.value = ''
+              }}
+            />
+          </Box>
+        )}
+        {piece && audioName && (
+          <TextField
+            label={t('project.audio.offset')}
+            type="number"
+            value={form.audioOffsetMs ?? 0}
+            onChange={(e) => setForm({ ...form, audioOffsetMs: Number(e.target.value) })}
+            helperText={t('project.audio.offsetHint')}
+            slotProps={{ htmlInput: { min: -10000, max: 10000, step: 10 } }}
+          />
+        )}
         <FormControlLabel
           control={
             <Switch

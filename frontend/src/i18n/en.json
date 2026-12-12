@@ -249,6 +249,16 @@
       "constant": "Constant tempo at {{bpm}} BPM.",
       "fromStep": "From slow step",
       "add": "Add tempo change"
+    },
+    "audio": {
+      "title": "Piece audio",
+      "none": "No audio uploaded",
+      "upload": "Upload audio",
+      "replace": "Replace",
+      "uploaded": "Audio uploaded",
+      "saveFirst": "Save the piece to upload its audio.",
+      "offset": "Audio offset (ms)",
+      "offsetHint": "Fine correction if the audio is early (negative values) or late (positive) against the steps; MP3 files usually need ~50 ms."
     }
   },
   "errors": {
@@ -284,7 +294,9 @@
     "encryption_key_missing": "The server encryption key is missing (CHOREION_ENCRYPTION_KEY)",
     "integrity_violation": "The operation conflicts with existing data",
     "too_many_attempts": "Too many attempts: try again in {{retryAfterSeconds}} seconds",
-    "invalid_tempo_changes": "Tempo changes need increasing steps and BPM between 20 and 400"
+    "invalid_tempo_changes": "Tempo changes need increasing steps and BPM between 20 and 400",
+    "unsupported_audio": "Unsupported audio format (mp3, ogg, wav, flac, m4a, aac, webm)",
+    "audio_too_large": "The audio file exceeds 20 MB"
   },
   "editor": {
     "tools": {
@@ -391,7 +403,10 @@
     "nextAthlete": "Next athlete",
     "rotateLeft": "Rotate the view left",
     "rotateRight": "Rotate the view right",
-    "chooseAthlete": "Choose the athlete to follow"
+    "chooseAthlete": "Choose the athlete to follow",
+    "staccoLabel": "stacco",
+    "audio": "Audio",
+    "audioLoading": "Audio (loading…)"
   },
   "export": {
     "button": "Export video/GIF",

@@ -13,7 +13,8 @@ stesso contenuto (decisioni D6 e D22). Il file è un archivio **ZIP**, come un `
 |---|---|---|
 | `manifest.json` | sì | formato e versione dello schema |
 | `project.json` | sì | il documento di progetto |
-| altre voci | no | ignorate in lettura: riservate a estensioni future (es. audio dei brani) |
+| `audio/<idBrano>.<estensione>` | no | audio di un brano (D73), indicato da `pieces[].audio.path` |
+| altre voci | no | ignorate in lettura: riservate a estensioni future |
 
 ### `manifest.json`
 
@@ -63,6 +64,10 @@ stesso contenuto (decisioni D6 e D22). Il file è un archivio **ZIP**, come un `
       "tempoChanges": [                  // cambi di tempo (D72), per battito crescente; [] = tempo costante
         { "beat": 31, "bpm": 80 }        // dal battito 31 (passo lento 16) a 80 BPM
       ],
+      "audioOffsetMs": 50,               // scostamento fine dell'audio (ms), facoltativo
+      "audio": {                         // facoltativo: audio del brano nell'archivio
+        "path": "audio/<idBrano>.mp3", "fileName": "Sepol.mp3", "mime": "audio/mpeg"
+      },
       "meritClassOverride": null,        // null = classe calcolata dalla durata (E..A)
       "flagBearersInvolved": false,
       "choreographies": [
@@ -93,7 +98,7 @@ stesso contenuto (decisioni D6 e D22). Il file è un archivio **ZIP**, come un `
 |---|---|---|
 | 1 | 1.0.0 | i brani hanno `durationSeconds` |
 | 2 | 1.1.0 | i brani hanno `lengthSteps` (passi lenti); la durata in secondi non è salvata ma calcolata (D69) |
-| 3 | 1.3.0 | i brani hanno `tempoChanges` (D72); i file con schema 1–2 si importano con `tempoChanges` vuoto |
+| 3 | 1.3.0 | i brani hanno `tempoChanges` (D72), `audioOffsetMs` e `audio` (D73); i file con schema 1–2 si importano senza |
 
 All'importazione un file versione 1 viene convertito: `lengthSteps = max(1, round(durationSeconds × bpm / 120))`.
 I file esportati con uno schema non si aprono con le versioni dell'app precedenti a quello schema.
@@ -115,6 +120,9 @@ I file esportati con uno schema non si aprono con le versioni dell'app precedent
 - **Tempo**: `bpm` vale dal battito 0 (e per lo stacco che lo precede) fino al primo elemento di
   `tempoChanges`; ogni cambio vale da `beat` in poi. `beat` è sulla linea temporale (0 = posizione di
   partenza, passo lento k sul battito 2k − 1), anche frazionario.
+- **Audio**: il file inizia con lo stacco (prima battuta 4/4); il tempo nell'audio del battito `b` è
+  `secondi(b) + 3 movimenti al BPM iniziale + audioOffsetMs/1000`, dove `secondi` segue la mappa dei
+  tempi. Formati: mp3, ogg, wav, flac, m4a, aac, webm (max 20 MB).
 - **Durata di un brano** = tempo dei primi `2 × lengthSteps` battiti secondo la mappa dei tempi
   (`lengthSteps × 120 / bpm` a tempo costante); da essa dipende la classe di merito, se
   `meritClassOverride` è `null`.

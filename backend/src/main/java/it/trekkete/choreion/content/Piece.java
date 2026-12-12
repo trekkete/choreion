@@ -54,6 +54,10 @@ public class Piece {
     @Column(name = "merit_class_override")
     private MeritClass meritClassOverride;
 
+    /** Fine offset of the audio against the tempo map, in milliseconds (D73). */
+    @Column(name = "audio_offset_ms", nullable = false)
+    private int audioOffsetMs;
+
     @Column(name = "flag_bearers_involved", nullable = false)
     private boolean flagBearersInvolved;
 
@@ -78,6 +82,8 @@ public class Piece {
     public int getLengthSteps() { return lengthSteps; }
     public void setLengthSteps(int lengthSteps) { this.lengthSteps = lengthSteps; }
 
+    public int getAudioOffsetMs() { return audioOffsetMs; }
+    public void setAudioOffsetMs(int audioOffsetMs) { this.audioOffsetMs = audioOffsetMs; }
     public List<TempoChange> getTempoChanges() { return tempoChanges; }
     public void setTempoChanges(List<TempoChange> tempoChanges) {
         this.tempoChanges = tempoChanges == null ? List.of() : List.copyOf(tempoChanges);

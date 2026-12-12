@@ -70,6 +70,10 @@ Un brano si crea/modifica con `{name, section, bpm, lengthSteps, tempoChanges, m
 `lengthSteps` è la lunghezza in passi lenti; nelle risposte `durationSeconds` (tempo dei `2 × lengthSteps` battiti con la mappa dei tempi)
 e `meritClass` sono calcolati.
 
+Audio del brano (D73): `GET /projects/{id}/pieces/{pieceId}/audio` (VIEW, restituisce il file),
+`PUT` multipart `file` (EDIT + lock; mp3, ogg, wav, flac, m4a, aac, webm, max 20 MB), `DELETE` (EDIT + lock).
+Nei brani: `audio` (`{fileName, mime, sizeBytes}` o `null`) e `audioOffsetMs` (modificabile col brano).
+
 Cambiando durata o andatura di una coreografia, gli spostamenti esistenti vengono ricampionati sul
 nuovo numero di passi mantenendo i punti di partenza e di arrivo.
 

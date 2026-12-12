@@ -75,7 +75,7 @@ Identificatori nel codice in inglese, UI in italiano (i18n predisposta).
 | Concetto | Entità | Note |
 |---|---|---|
 | Progetto | `Project` | contenitore di tutto; ha impostazioni del campo (dimensioni, griglia, zone) |
-| Brano | `Piece` | nome, sezione (`WINDS`, `PERCUSSION`, `BOTH`), BPM, **lunghezza in passi lenti**, **cambi di tempo** (`tempoChanges`, importabili dal MIDI di MuseScore), ordine, sbandieratori in coreografia sì/no; **durata (s) calcolata** con la mappa dei tempi (passi lenti × 120 / BPM a tempo costante), da cui la classe di merito E–A (sovrascrivibile) |
+| Brano | `Piece` | nome, sezione (`WINDS`, `PERCUSSION`, `BOTH`), BPM, **lunghezza in passi lenti**, **cambi di tempo** (`tempoChanges`, importabili dal MIDI di MuseScore), **audio** facoltativo con scostamento fine (`audioOffsetMs`), ordine, sbandieratori in coreografia sì/no; **durata (s) calcolata** con la mappa dei tempi (passi lenti × 120 / BPM a tempo costante), da cui la classe di merito E–A (sovrascrivibile) |
 | Coreografia | `Choreography` | appartiene a un brano; nome, progressivo, passo lento di partenza nel brano, durata in passi lenti, andatura per sezione |
 | Atleta | `Athlete` | nome, iniziale (max 2 caratteri, unica nella categoria), categoria |
 | Categoria atleta | `AthleteCategory` | `FLAG_BEARER` (sbandieratori), `WIND` (fiati/chiarine), `PERCUSSION` (tamburi) |
@@ -195,7 +195,10 @@ test slice in `org.springframework.boot.<modulo>.test.autoconfigure` (es. `webmv
   - `domain/view.ts` trasformazione campo↔schermo (centro, scala, rotazione) usata da tutte le viste;
     `playback/` riproduzione: `clock.ts` (funzioni pure sul tempo), `playbackStore` (play, battito,
     velocità, vista, atleta seguito), `usePlaybackClock` (requestAnimationFrame), `PlaybackBar`.
-    In riproduzione solo il canvas si iscrive al battito corrente (`PlaybackField`), non la pagina
+    In riproduzione solo il canvas si iscrive al battito corrente (`PlaybackField`), non la pagina.
+    Audio (D73): `usePieceAudio` scarica il file e lo tiene sincronizzato; mentre suona è l'orologio
+    di riferimento (`usePlaybackClock`); `domain/audioSync.ts` converte battito ↔ tempo dell'audio
+    (stacco = 3 movimenti prima del battito 0); con l'audio il brano parte dallo stacco (battiti negativi)
   - `export/` esportazione video/GIF (D71): `frameRenderer` disegna un fotogramma su canvas 2D con le
     stesse funzioni di `domain/` (va tenuto allineato a `FieldCanvas` quando cambia la grafica),
     `plan` (fotogrammi per battito), `encoders` (`mediabunny` per MP4/WebM, `gifenc` per GIF),

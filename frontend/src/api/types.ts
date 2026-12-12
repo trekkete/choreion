@@ -96,6 +96,23 @@ export interface PieceDoc {
   meritClassOverride: MeritClass | null
   flagBearersInvolved: boolean
   choreographies: ChoreographyDoc[]
+  /** Fine offset of the audio against the tempo map, in milliseconds (D73). */
+  audioOffsetMs?: number
+  /** Audio of the piece, if uploaded. */
+  audio?: AudioRef | null
+}
+
+export interface AudioRef {
+  path: string
+  fileName: string
+  mime: string
+}
+
+export interface AudioInfo {
+  pieceId: string
+  fileName: string
+  mime: string
+  sizeBytes: number
 }
 
 export interface ProjectDocument {
@@ -112,6 +129,7 @@ export interface PieceRequest {
   tempoChanges: TempoChange[]
   meritClassOverride: MeritClass | null
   flagBearersInvolved: boolean
+  audioOffsetMs?: number
 }
 
 export interface ChoreographyRequest {
