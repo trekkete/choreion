@@ -1,5 +1,7 @@
 # TODO e registro decisioni
 
+Il lavoro è tracciato anche su GitHub: issue e milestone in https://github.com/trekkete/choreion/milestones
+
 Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una questione aperta
 (numero `Qn` in `OPEN_QUESTIONS.md`).
 
@@ -91,7 +93,7 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
 - [x] Versione unica nel file `VERSION` (Maven `-Drevision`, Vite `__APP_VERSION__`)
 - [x] CI GitHub Actions (`ci.yml`) e release su tag (`release.yml`: verifica tag = VERSION e commit su master, push su GHCR)
 - [x] README con avvio rapido
-- [ ] Prima esecuzione reale della CI su GitHub (dopo il push)
+- [x] Prima esecuzione reale della CI su GitHub (dopo il push)
 
 ## Fase 1 — Backend
 
@@ -133,7 +135,7 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
 - [x] Esporta su file (File System Access API + fallback) e sostituisci da file (D22, D54)
 - [x] Anteprima statica del campo (asse centrale, linea dei 6 m, griglia, giuria) in attesa del canvas
 - [x] Test: 16 (regole di dominio, client API, login, progetti, pagina progetto con lock e mobile)
-- [ ] Verifica visiva su browser reale (desktop e mobile)
+- [x] Verifica visiva su browser reale (desktop e mobile): Chromium headless e prova dell'utente
 
 ## Fase 3 — Campo di gara e disegno
 
@@ -150,7 +152,7 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
 - [x] Continuità automatica tra spostamenti (D56) e schieramento iniziale (D57)
 - [x] Undo/redo e salvataggio automatico con indicatore (D58)
 - [x] Test: unitari di geometria, linea temporale, orientamento, formazioni, avvisi, store e operazioni; prova end-to-end in Chromium headless (tutti gli strumenti, salvataggio, lock, mobile)
-- [ ] Prova end-to-end automatizzata nel repository e in CI (oggi è uno script locale)
+- [ ] Prova end-to-end automatizzata nel repository e in CI (oggi è uno script locale) → #15
 
 ### Strumenti aggiuntivi (tutti in v1, D25)
 
@@ -181,7 +183,7 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
 ## Fase 5 — File di progetto
 
 - [x] Specifica `docs/file-format.md` (manifest, schema JSON, versioning, migrazioni)
-- [ ] Serializzazione/deserializzazione nel frontend (round-trip testato: apri → salva = identico)
+- [x] ~~Serializzazione/deserializzazione nel frontend~~: non serve, import/export sono lato server (round-trip testato nel backend)
 - [x] Esporta su file locale (File System Access API + fallback download)
 - [x] UI di importazione: nuovo progetto (admin) o sostituzione di un progetto assegnato (admin/editor) (D22)
 
@@ -191,15 +193,15 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
 - [x] Procedura di rilascio documentata (`docs/RELEASE.md`), `CHANGELOG.md`
 - [x] Backup/restore del DB documentato (`docs/OPERATIONS.md`)
 - [x] `v1.0.0`
-- [ ] Prova end-to-end automatizzata nel repository e in CI (oggi è uno script locale con Chromium headless)
+- [ ] Prova end-to-end automatizzata nel repository e in CI (oggi è uno script locale con Chromium headless) → #15
 
 ## Dopo la v1
 
-- [x] **Esportazione delle coreografie come video o GIF** (richiesta 2026-12-12, D71): coreografia o
+- [x] **Esportazione delle coreografie come video o GIF** (#12, PR #11, v1.2.0; richiesta 2026-12-12, D71): coreografia o
       brano intero, nella vista corrente, alla velocità reale dei BPM; MP4/WebM/GIF, quattro
       dimensioni (anche verticale per telefono), sovrimpressione con titolo e contatore.
       Da valutare in seguito: audio del brano nel video (dopo la voce sull'audio).
-- [ ] **Audio del brano** (richiesta 2026-12-13): caricare l'audio esportato da MuseScore e
+- [ ] **Audio del brano** (#13, con mappa dei tempi #14, v1.3.0; richiesta 2026-12-13): caricare l'audio esportato da MuseScore e
       riprodurlo sincronizzato con la coreografia (play/pausa/stop, velocità, scorrimento).
       Contesto: ogni brano inizia con lo **stacco** ("cia cia bum", regolamento 8.2) e la musica
       effettiva, con il passo, parte al **3° passo lento** (seconda battuta in 4/4).
@@ -208,6 +210,9 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
       tempo danno l'istante esatto di ogni battito, così coreografia e audio restano allineati anche
       con accelerando/rallentando (oggi il modello assume BPM costante). Dal MIDI si potrebbero anche
       ricavare BPM e passi lenti del brano. Risposte Q27–Q29 → D70.
+
+- [ ] **Vista 3D delle coreografie** (#16, Backlog; dalla issue #1): da definire se solo vista in
+      prospettiva in riproduzione o anche disegno.
 
 ## Idee per dopo (non in scope v1)
 

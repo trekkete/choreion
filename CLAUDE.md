@@ -257,4 +257,18 @@ in `.gitignore`, `.env.example` è versionato.
   (Semantic Versioning). Il workflow `release.yml` verifica che il tag coincida con `VERSION` e
   pubblica le immagini `ghcr.io/trekkete/choreion-backend` e `choreion-frontend`.
 - **Mai committare PDF.**
+
+### Tracciamento su GitHub (issue e milestone)
+
+Il lavoro va annotato su GitHub **mentre si sviluppa** (richiesta dell'utente):
+- **Milestone = versione** (`v1.2.0`, `v1.3.0`, …) più `Backlog` per ciò che non è pianificato. Le
+  milestone delle versioni rilasciate sono chiuse e contengono le loro PR.
+- **Una issue per ogni funzionalità, bug o lavoro tecnico** prima (o all'inizio) dello sviluppo, con
+  milestone e label (`enhancement`/`bug`/`documentation` + `area: backend`/`area: frontend`/`area: ci`).
+  Decisioni e dettagli emersi durante il lavoro vanno anche nei commenti della issue.
+- **Ogni PR** ha milestone e label e cita la issue (`Closes #n`). Le PR vanno in `develop`, che non è
+  il branch di default: GitHub **non** chiude la issue da solo, quindi al merge in `develop` si chiude
+  la issue a mano con un commento che rimanda alla PR.
+- Al rilascio: la PR `develop` → `master` elenca le issue incluse; dopo il tag si chiude la milestone.
+- `docs/TODO.md` resta il registro delle decisioni e il piano; le voci aperte rimandano alla loro issue.
 - Aggiornare `docs/TODO.md` quando si completa un task o si prende una decisione.
