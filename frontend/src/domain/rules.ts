@@ -1,4 +1,5 @@
 // Domain rules shared with the backend (see CLAUDE.md, decisions D35, D36, D40).
+import { beatToSeconds, type TempoSource } from './tempo'
 import type {
   AthleteCategory,
   ChoreographyDoc,
@@ -53,11 +54,11 @@ export function meritClassOf(durationSeconds: number): MeritClass | null {
 }
 
 /**
- * Duration of a piece in seconds, derived from its slow steps and BPM (D69): a slow step lasts two
- * beats, so seconds = slow steps × 120 / BPM (rounded to hundredths, like the backend).
+ * Duration of a piece in seconds, derived from its slow steps and tempo (D69, D72): the time of
+ * 2 × slow steps beats, i.e. slow steps × 120 / BPM at constant tempo (rounded like the backend).
  */
-export function pieceDurationSeconds(piece: { lengthSteps: number; bpm: number }): number {
-  return Math.round(((piece.lengthSteps * 120) / piece.bpm) * 100) / 100
+export function pieceDurationSeconds(piece: { lengthSteps: number } & TempoSource): number {
+  return Math.round(beatToSeconds(piece, 2 * piece.lengthSteps) * 100) / 100
 }
 
 export function effectiveMeritClass(piece: PieceDoc): MeritClass | null {
@@ -88,16 +89,6 @@ export function stepsToPieceEnd(piece: { lengthSteps: number }, startStep: numbe
 /** First slow step after the last choreography of the piece: default start for a new one. */
 export function nextFreeStep(piece: PieceDoc): number {
   return piece.choreographies.reduce((max, c) => Math.max(max, endStep(c) + 1), 1)
-}
-
-/** Duration of one fast step in seconds: BPM refer to the fast step (D40). */
-export function fastStepSeconds(bpm: number): number {
-  return 60 / bpm
-}
-
-/** Wall-clock duration of a choreography (N slow steps = 2N - 1 fast steps). */
-export function choreographySeconds(lengthSteps: number, bpm: number): number {
-  return (2 * lengthSteps - 1) * fastStepSeconds(bpm)
 }
 
 /** Whether athletes of the category appear in the piece (D37: hidden flag bearers). */

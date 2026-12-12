@@ -77,6 +77,12 @@ export interface ChoreographyDoc {
   movements: Movement[]
 }
 
+/** From timeline `beat` the piece goes at `bpm` (D72). */
+export interface TempoChange {
+  beat: number
+  bpm: number
+}
+
 export interface PieceDoc {
   id: string
   name: string
@@ -85,6 +91,8 @@ export interface PieceDoc {
   bpm: number
   /** Length of the piece in slow steps; the duration in seconds is derived (D69). */
   lengthSteps: number
+  /** Tempo changes after the piece BPM, ascending by beat. */
+  tempoChanges: TempoChange[]
   meritClassOverride: MeritClass | null
   flagBearersInvolved: boolean
   choreographies: ChoreographyDoc[]
@@ -101,6 +109,7 @@ export interface PieceRequest {
   section: PieceSection
   bpm: number
   lengthSteps: number
+  tempoChanges: TempoChange[]
   meritClassOverride: MeritClass | null
   flagBearersInvolved: boolean
 }

@@ -1,4 +1,8 @@
+import AddIcon from '@mui/icons-material/Add'
+import DeleteIcon from '@mui/icons-material/Delete'
+import UploadFileIcon from '@mui/icons-material/UploadFile'
 import {
+  Alert,
   Box,
   Button,
   Dialog,
@@ -6,11 +10,14 @@ import {
   DialogContent,
   DialogTitle,
   FormControlLabel,
+  IconButton,
   MenuItem,
   Switch,
   TextField,
+  Tooltip,
+  Typography,
 } from '@mui/material'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { contentApi } from '../../../api/endpoints'
 import {
@@ -22,6 +29,7 @@ import {
   type PieceSection,
 } from '../../../api/types'
 import { useApiMutation } from '../../../app/hooks'
+import { MidiError, parseMidi, pieceTempoFromMidi, type MidiWarning } from '../../../domain/midi'
 import { meritClassOf, pieceDurationSeconds } from '../../../domain/rules'
 
 interface Props {
@@ -40,6 +48,7 @@ export function PieceDialog({ projectId, piece, onClose }: Props) {
           section: piece.section,
           bpm: piece.bpm,
           lengthSteps: piece.lengthSteps,
+          tempoChanges: piece.tempoChanges ?? [],
           meritClassOverride: piece.meritClassOverride,
           flagBearersInvolved: piece.flagBearersInvolved,
         }
@@ -48,6 +57,7 @@ export function PieceDialog({ projectId, piece, onClose }: Props) {
           section: 'BOTH',
           bpm: 120,
           lengthSteps: 16,
+          tempoChanges: [],
           meritClassOverride: null,
           flagBearersInvolved: false,
         },
@@ -59,6 +69,57 @@ export function PieceDialog({ projectId, piece, onClose }: Props) {
         : contentApi.createPiece(projectId, form),
     { invalidate: [['document', projectId]], onSuccess: onClose },
   )
+  const midiInput = useRef<HTMLInputElement>(null)
+  const [midiResult, setMidiResult] = useState<{ ok: boolean; warnings: MidiWarning[] } | null>(
+    null,
+  )
+
+  /** Fills BPM, slow steps and tempo changes from a MuseScore MIDI export (D72). */
+  const importMidi = async (file: File) => {
+    try {
+      const tempo = pieceTempoFromMidi(parseMidi(await file.arrayBuffer()))
+      setForm((f) => ({
+        ...f,
+        bpm: tempo.bpm,
+        lengthSteps: tempo.lengthSteps,
+        tempoChanges: tempo.tempoChanges,
+      }))
+      setMidiResult({ ok: true, warnings: tempo.warnings })
+    } catch (error) {
+      if (!(error instanceof MidiError)) console.error(error)
+      setMidiResult({ ok: false, warnings: [] })
+    }
+  }
+
+  // Tempo changes are edited in slow steps (beat 2k − 1 = slow step k).
+  const setChange = (index: number, patch: { step?: number; bpm?: number }) =>
+    setForm((f) => ({
+      ...f,
+      tempoChanges: f.tempoChanges.map((c, i) =>
+        i !== index
+          ? c
+          : {
+              beat: patch.step !== undefined ? 2 * patch.step - 1 : c.beat,
+              bpm: patch.bpm ?? c.bpm,
+            },
+      ),
+    }))
+  const addChange = () =>
+    setForm((f) => {
+      const last = f.tempoChanges.at(-1)
+      const step = last ? (last.beat + 1) / 2 + 1 : Math.max(2, Math.floor(f.lengthSteps / 2))
+      return {
+        ...f,
+        tempoChanges: [...f.tempoChanges, { beat: 2 * step - 1, bpm: last?.bpm ?? f.bpm }],
+      }
+    })
+  const removeChange = (index: number) =>
+    setForm((f) => ({ ...f, tempoChanges: f.tempoChanges.filter((_, i) => i !== index) }))
+  const changesValid = form.tempoChanges.every(
+    (c, i, all) =>
+      c.beat > 0 && c.bpm >= 20 && c.bpm <= 400 && (i === 0 || c.beat > all[i - 1].beat),
+  )
+
   const duration = pieceDurationSeconds(form)
   const computed = meritClassOf(duration)
   const valid =
@@ -66,7 +127,8 @@ export function PieceDialog({ projectId, piece, onClose }: Props) {
     form.bpm >= 20 &&
     form.bpm <= 400 &&
     Number.isInteger(form.lengthSteps) &&
-    form.lengthSteps >= 1
+    form.lengthSteps >= 1 &&
+    changesValid
 
   return (
     <Dialog open onClose={onClose}>
@@ -128,6 +190,82 @@ export function PieceDialog({ projectId, piece, onClose }: Props) {
             </MenuItem>
           ))}
         </TextField>
+        <Box sx={{ mt: 2, display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+          <Typography variant="subtitle2" sx={{ flex: 1 }}>
+            {t('project.tempo.title')}
+          </Typography>
+          <Button
+            size="small"
+            startIcon={<UploadFileIcon />}
+            onClick={() => midiInput.current?.click()}
+          >
+            {t('project.tempo.importMidi')}
+          </Button>
+          <input
+            ref={midiInput}
+            type="file"
+            accept=".mid,.midi,audio/midi"
+            hidden
+            data-testid="midi-input"
+            onChange={(e) => {
+              const file = e.target.files?.[0]
+              if (file) void importMidi(file)
+              e.target.value = ''
+            }}
+          />
+        </Box>
+        {midiResult && (
+          <Alert
+            severity={!midiResult.ok ? 'error' : midiResult.warnings.length ? 'warning' : 'success'}
+            sx={{ my: 1 }}
+          >
+            {!midiResult.ok
+              ? t('project.tempo.midiInvalid')
+              : [
+                  t('project.tempo.midiImported', {
+                    bpm: form.bpm,
+                    steps: form.lengthSteps,
+                    count: form.tempoChanges.length,
+                  }),
+                  ...midiResult.warnings.map((w) => t(`project.tempo.warnings.${w}`)),
+                ].join(' ')}
+          </Alert>
+        )}
+        {form.tempoChanges.length === 0 && (
+          <Typography variant="body2" color="text.secondary">
+            {t('project.tempo.constant', { bpm: form.bpm })}
+          </Typography>
+        )}
+        {form.tempoChanges.map((change, index) => (
+          <Box key={index} sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+            <TextField
+              label={t('project.tempo.fromStep')}
+              type="number"
+              value={(change.beat + 1) / 2}
+              onChange={(e) => setChange(index, { step: Number(e.target.value) })}
+              slotProps={{ htmlInput: { min: 1, step: 0.5 } }}
+              error={
+                change.beat <= 0 || (index > 0 && change.beat <= form.tempoChanges[index - 1].beat)
+              }
+            />
+            <TextField
+              label={t('project.bpm')}
+              type="number"
+              value={change.bpm}
+              onChange={(e) => setChange(index, { bpm: Number(e.target.value) })}
+              slotProps={{ htmlInput: { min: 20, max: 400 } }}
+              error={change.bpm < 20 || change.bpm > 400}
+            />
+            <Tooltip title={t('common.remove')}>
+              <IconButton onClick={() => removeChange(index)} aria-label={t('common.remove')}>
+                <DeleteIcon fontSize="small" />
+              </IconButton>
+            </Tooltip>
+          </Box>
+        ))}
+        <Button size="small" startIcon={<AddIcon />} onClick={addChange}>
+          {t('project.tempo.add')}
+        </Button>
         <FormControlLabel
           control={
             <Switch

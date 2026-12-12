@@ -40,6 +40,7 @@ export function piece(
     section: 'BOTH',
     bpm: 120,
     lengthSteps: 30,
+    tempoChanges: [],
     meritClassOverride: null,
     flagBearersInvolved,
     choreographies,

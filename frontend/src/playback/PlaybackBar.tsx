@@ -25,6 +25,7 @@ import { useTranslation } from 'react-i18next'
 import type { Athlete, ChoreographyDoc, PieceDoc, ProjectDocument } from '../api/types'
 import { ExportDialog } from '../export/ExportDialog'
 import { isVisibleIn } from '../domain/rules'
+import { beatToSeconds } from '../domain/tempo'
 import { choreographyAt, formatTime, scopeRange, slowStepAt, type Scope } from './clock'
 import { usePlayback, type ViewMode } from './playbackStore'
 import { usePlaybackClock } from './usePlaybackClock'
@@ -54,7 +55,7 @@ export function PlaybackBar({
   const [exporting, setExporting] = useState(false)
   const pb = usePlayback()
   const [start, end] = scopeRange(piece, choreography, pb.scope)
-  usePlaybackClock(piece.bpm, end)
+  usePlaybackClock(piece, end)
   const beat = Math.min(Math.max(pb.beat, start), end)
   const running = choreographyAt(piece, beat)
   const visible = athletes
@@ -97,7 +98,7 @@ export function PlaybackBar({
     return () => window.removeEventListener('keydown', onKeyDown)
   })
 
-  const seconds = (beat * 60) / piece.bpm
+  const seconds = beatToSeconds(piece, beat)
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
