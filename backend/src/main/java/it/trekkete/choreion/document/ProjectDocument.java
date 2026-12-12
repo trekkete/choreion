@@ -15,6 +15,7 @@ import it.trekkete.choreion.content.MeritClass;
 import it.trekkete.choreion.content.Pace;
 import it.trekkete.choreion.content.PieceSection;
 import it.trekkete.choreion.content.Position;
+import it.trekkete.choreion.content.TempoChange;
 import it.trekkete.choreion.project.ProjectSettings;
 
 /**
@@ -27,8 +28,11 @@ public record ProjectDocument(
         @NotNull List<@NotNull @Valid AthleteDoc> athletes,
         @NotNull List<@NotNull @Valid PieceDoc> pieces) {
 
-    /** 2: pieces have {@code lengthSteps} instead of {@code durationSeconds} (D69). */
-    public static final int SCHEMA_VERSION = 2;
+    /**
+     * 2: pieces have {@code lengthSteps} instead of {@code durationSeconds} (D69).
+     * 3: pieces have {@code tempoChanges} (D72), {@code audioOffsetMs} and {@code audio} (D73).
+     */
+    public static final int SCHEMA_VERSION = 3;
 
     public record ProjectInfo(
             @NotNull UUID id,
@@ -52,9 +56,24 @@ public record ProjectDocument(
             @NotNull PieceSection section,
             @Min(20) @Max(400) int bpm,
             @Min(1) @Max(10000) int lengthSteps,
+            List<@NotNull TempoChange> tempoChanges,
             MeritClass meritClassOverride,
             boolean flagBearersInvolved,
-            @NotNull List<@NotNull @Valid ChoreographyDoc> choreographies) {
+            @NotNull List<@NotNull @Valid ChoreographyDoc> choreographies,
+            @Min(-10000) @Max(10000) int audioOffsetMs,
+            @Valid AudioRef audio) {
+
+        /** Documents saved before schema 3 (named versions) have no tempo changes. */
+        public PieceDoc {
+            tempoChanges = tempoChanges == null ? List.of() : tempoChanges;
+        }
+    }
+
+    /** Audio of a piece: the bytes are the archive entry {@code path} (D73). */
+    public record AudioRef(
+            @NotBlank @Size(max = 300) String path,
+            @NotBlank @Size(max = 255) String fileName,
+            @NotBlank @Size(max = 100) String mime) {
     }
 
     public record ChoreographyDoc(

@@ -17,6 +17,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ChoreographyDoc, PieceDoc, ProjectDocument } from '../api/types'
 import { orderedChoreographies } from '../domain/rules'
+import { beatToSeconds } from '../domain/tempo'
 import { notify } from '../components/notifyStore'
 import { saveFile } from '../pages/project/fileSave'
 import { choreographyAt, formatTime, scopeRange, slowStepAt, type Scope } from '../playback/clock'
@@ -79,7 +80,7 @@ export function ExportDialog({
 
   const choreographies = orderedChoreographies(piece)
   const [start, end] = scopeRange(piece, choreography, scope)
-  const seconds = ((end - start) * 60) / piece.bpm
+  const seconds = beatToSeconds(piece, end) - beatToSeconds(piece, start)
 
   const run = async () => {
     const { width, height } = SIZES[size]
@@ -105,7 +106,7 @@ export function ExportDialog({
           subtitle: `${t('playback.counter', {
             slow: slowStepAt(beat),
             fast: Math.floor(beat),
-            time: formatTime((beat * 60) / piece.bpm),
+            time: formatTime(beatToSeconds(piece, beat)),
           })} · ${
             running
               ? t('playback.running', { number: running.number, name: running.choreography.name })
@@ -120,7 +121,7 @@ export function ExportDialog({
         width,
         height,
         fps: FPS[format],
-        plan: planFrames(start, end, piece.bpm, FPS[format]),
+        plan: planFrames(start, end, piece, FPS[format]),
         render,
         onProgress: setProgress,
         signal: controller.signal,

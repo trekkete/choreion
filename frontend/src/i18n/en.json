@@ -234,7 +234,32 @@
     "untilEndUnavailable": "Until the end of the piece: the start is past the last step ({{end}})",
     "pieceSteps": "Length in slow steps",
     "stepsShort": "{{steps}} slow steps",
-    "durationComputed": "Resulting duration: {{seconds}} s (steps × 120 / BPM)"
+    "durationComputed": "Resulting duration: {{seconds}} s",
+    "tempo": {
+      "title": "Tempo",
+      "importMidi": "Import from MIDI (MuseScore)",
+      "midiInvalid": "The file is not a valid MIDI file.",
+      "midiImported_one": "From MIDI: {{bpm}} BPM, {{steps}} slow steps, {{count}} tempo change. Check and save.",
+      "midiImported_other": "From MIDI: {{bpm}} BPM, {{steps}} slow steps, {{count}} tempo changes. Check and save.",
+      "warnings": {
+        "not_4_4": "Warning: the meter is not always 4/4.",
+        "no_notes": "Warning: the MIDI file has no notes.",
+        "no_stacco": "Warning: the first bar does not look like a stacco."
+      },
+      "constant": "Constant tempo at {{bpm}} BPM.",
+      "fromStep": "From slow step",
+      "add": "Add tempo change"
+    },
+    "audio": {
+      "title": "Piece audio",
+      "none": "No audio uploaded",
+      "upload": "Upload audio",
+      "replace": "Replace",
+      "uploaded": "Audio uploaded",
+      "saveFirst": "Save the piece to upload its audio.",
+      "offset": "Audio offset (ms)",
+      "offsetHint": "Fine correction if the audio is early (negative values) or late (positive) against the steps; MP3 files usually need ~50 ms."
+    }
   },
   "errors": {
     "generic": "Something went wrong",
@@ -268,7 +293,10 @@
     "mail_failed": "Sending the email failed",
     "encryption_key_missing": "The server encryption key is missing (CHOREION_ENCRYPTION_KEY)",
     "integrity_violation": "The operation conflicts with existing data",
-    "too_many_attempts": "Too many attempts: try again in {{retryAfterSeconds}} seconds"
+    "too_many_attempts": "Too many attempts: try again in {{retryAfterSeconds}} seconds",
+    "invalid_tempo_changes": "Tempo changes need increasing steps and BPM between 20 and 400",
+    "unsupported_audio": "Unsupported audio format (mp3, ogg, wav, flac, m4a, aac, webm)",
+    "audio_too_large": "The audio file exceeds 20 MB"
   },
   "editor": {
     "tools": {
@@ -375,7 +403,10 @@
     "nextAthlete": "Next athlete",
     "rotateLeft": "Rotate the view left",
     "rotateRight": "Rotate the view right",
-    "chooseAthlete": "Choose the athlete to follow"
+    "chooseAthlete": "Choose the athlete to follow",
+    "staccoLabel": "stacco",
+    "audio": "Audio",
+    "audioLoading": "Audio (loading…)"
   },
   "export": {
     "button": "Export video/GIF",

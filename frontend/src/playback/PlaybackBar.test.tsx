@@ -22,6 +22,9 @@ describe('PlaybackBar', () => {
     expect(counter).toHaveTextContent('Passo lento 2 · battito 3 · 0:01.5')
     act(() => usePlayback.getState().setBeat(22))
     expect(counter).toHaveTextContent('pausa')
+    // Beats before the start position are the stacco (audio lead-in).
+    act(() => usePlayback.getState().setBeat(-2))
+    expect(usePlayback.getState().beat).toBe(-2)
   })
 
   it('plays only the selected choreography in choreography scope', async () => {

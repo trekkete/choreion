@@ -31,14 +31,23 @@ public final class ContentDtos {
             Integer sortOrder) {
     }
 
-    /** {@code durationSeconds} is derived from {@code lengthSteps} and {@code bpm} (D69). */
+    /** Metadata of the audio of a piece (the bytes are served by the audio endpoint). */
+    public record AudioDto(String fileName, String mime, int sizeBytes) {
+        public static AudioDto of(PieceAudio.Info info) {
+            return info == null ? null : new AudioDto(info.fileName(), info.mime(), info.sizeBytes());
+        }
+    }
+
+    /** {@code durationSeconds} is derived from {@code lengthSteps}, {@code bpm} and the tempo changes (D69, D72). */
     public record PieceDto(UUID id, String name, int sortOrder, PieceSection section, int bpm,
-            int lengthSteps, BigDecimal durationSeconds, MeritClass meritClass, MeritClass computedMeritClass,
-            MeritClass meritClassOverride, boolean flagBearersInvolved) {
-        public static PieceDto of(Piece p) {
+            int lengthSteps, List<TempoChange> tempoChanges, BigDecimal durationSeconds, MeritClass meritClass,
+            MeritClass computedMeritClass, MeritClass meritClassOverride, boolean flagBearersInvolved,
+            int audioOffsetMs, AudioDto audio) {
+        public static PieceDto of(Piece p, PieceAudio.Info audio) {
             return new PieceDto(p.getId(), p.getName(), p.getSortOrder(), p.getSection(), p.getBpm(),
-                    p.getLengthSteps(), p.getDurationSeconds(), p.getEffectiveMeritClass(), p.getComputedMeritClass(),
-                    p.getMeritClassOverride(), p.isFlagBearersInvolved());
+                    p.getLengthSteps(), p.getTempoChanges(), p.getDurationSeconds(), p.getEffectiveMeritClass(),
+                    p.getComputedMeritClass(), p.getMeritClassOverride(), p.isFlagBearersInvolved(),
+                    p.getAudioOffsetMs(), AudioDto.of(audio));
         }
     }
 
@@ -47,8 +56,10 @@ public final class ContentDtos {
             @NotNull PieceSection section,
             @Min(20) @Max(400) int bpm,
             @Min(1) @Max(10000) int lengthSteps,
+            List<@NotNull TempoChange> tempoChanges,
             MeritClass meritClassOverride,
-            boolean flagBearersInvolved) {
+            boolean flagBearersInvolved,
+            @Min(-10000) @Max(10000) Integer audioOffsetMs) {
     }
 
     public record ReorderRequest(@NotEmpty List<@NotNull UUID> ids) {

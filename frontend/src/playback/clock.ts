@@ -1,6 +1,7 @@
 // Playback time: absolute fast beats inside a piece (see domain/timeline.ts).
 import type { ChoreographyDoc, PieceDoc } from '../api/types'
 import { orderedChoreographies, pieceSlowSteps } from '../domain/rules'
+import { beatToSeconds, secondsToBeat, type TempoSource } from '../domain/tempo'
 import { endBeat, startBeat } from '../domain/timeline'
 
 export type Scope = 'piece' | 'choreography'
@@ -25,15 +26,15 @@ export function scopeRange(
   return [0, pieceEndBeat(piece)]
 }
 
-/** Advances the playhead by `seconds` of wall-clock time. BPM refer to the fast step (D40). */
+/** Advances the playhead by `seconds` of wall-clock time, following the tempo map (D40, D72). */
 export function advance(
   beat: number,
   seconds: number,
-  bpm: number,
+  piece: TempoSource,
   speed: number,
   end: number,
 ): { beat: number; finished: boolean } {
-  const next = beat + (seconds * bpm * speed) / 60
+  const next = secondsToBeat(piece, beatToSeconds(piece, beat) + seconds * speed)
   return next >= end ? { beat: end, finished: true } : { beat: next, finished: false }
 }
 

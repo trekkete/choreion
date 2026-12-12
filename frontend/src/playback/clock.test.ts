@@ -13,9 +13,14 @@ describe('playback clock', () => {
   })
 
   it('advances with BPM and speed and stops at the end', () => {
-    expect(advance(0, 1, 120, 1, 100)).toEqual({ beat: 2, finished: false })
-    expect(advance(0, 1, 120, 0.5, 100).beat).toBe(1)
-    expect(advance(99, 1, 120, 1, 100)).toEqual({ beat: 100, finished: true })
+    const p120 = { bpm: 120, tempoChanges: [] }
+    expect(advance(0, 1, p120, 1, 100)).toEqual({ beat: 2, finished: false })
+    expect(advance(0, 1, p120, 0.5, 100).beat).toBe(1)
+    expect(advance(99, 1, p120, 1, 100)).toEqual({ beat: 100, finished: true })
+    // Across a tempo change: from beat 1 at 120 BPM, 60 BPM from beat 2; 1 s -> beat 2.5.
+    expect(
+      advance(1, 1, { bpm: 120, tempoChanges: [{ beat: 2, bpm: 60 }] }, 1, 100).beat,
+    ).toBeCloseTo(2.5)
   })
 
   it('knows which choreography is running and the slow step', () => {

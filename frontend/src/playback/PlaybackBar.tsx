@@ -24,9 +24,12 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Athlete, ChoreographyDoc, PieceDoc, ProjectDocument } from '../api/types'
 import { ExportDialog } from '../export/ExportDialog'
+import { STACCO_LEAD_BEATS } from '../domain/audioSync'
 import { isVisibleIn } from '../domain/rules'
+import { beatToSeconds } from '../domain/tempo'
 import { choreographyAt, formatTime, scopeRange, slowStepAt, type Scope } from './clock'
 import { usePlayback, type ViewMode } from './playbackStore'
+import { usePieceAudio } from './usePieceAudio'
 import { usePlaybackClock } from './usePlaybackClock'
 
 interface Props {
@@ -53,8 +56,14 @@ export function PlaybackBar({
   const { t } = useTranslation()
   const [exporting, setExporting] = useState(false)
   const pb = usePlayback()
-  const [start, end] = scopeRange(piece, choreography, pb.scope)
-  usePlaybackClock(piece.bpm, end)
+  const hasAudio = !!piece.audio && !!doc
+  const [audioOn, setAudioOn] = useState(true)
+  const audio = usePieceAudio(doc?.project.id, piece, hasAudio && audioOn, pb.playing, pb.speed)
+  const [scopeStart, end] = scopeRange(piece, choreography, pb.scope)
+  // With the audio, the whole piece starts with the stacco: athletes still until slow step 1.
+  const start = audio && pb.scope === 'piece' ? scopeStart - STACCO_LEAD_BEATS : scopeStart
+  usePlaybackClock(piece, end, audio)
+
   const beat = Math.min(Math.max(pb.beat, start), end)
   const running = choreographyAt(piece, beat)
   const visible = athletes
@@ -97,7 +106,7 @@ export function PlaybackBar({
     return () => window.removeEventListener('keydown', onKeyDown)
   })
 
-  const seconds = (beat * 60) / piece.bpm
+  const seconds = Math.max(0, beatToSeconds(piece, beat))
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
@@ -147,9 +156,11 @@ export function PlaybackBar({
             time: formatTime(seconds),
           })}{' '}
           ·{' '}
-          {running
-            ? t('playback.running', { number: running.number, name: running.choreography.name })
-            : t('playback.pauseLabel')}
+          {beat < 0
+            ? t('playback.staccoLabel')
+            : running
+              ? t('playback.running', { number: running.number, name: running.choreography.name })
+              : t('playback.pauseLabel')}
         </Typography>
         <Box sx={{ flex: 1 }} />
         <ToggleButtonGroup
@@ -188,6 +199,18 @@ export function PlaybackBar({
           }
           label={t('playback.smooth')}
         />
+        {hasAudio && (
+          <FormControlLabel
+            control={
+              <Switch
+                size="small"
+                checked={audioOn}
+                onChange={(e) => setAudioOn(e.target.checked)}
+              />
+            }
+            label={audioOn && !audio ? t('playback.audioLoading') : t('playback.audio')}
+          />
+        )}
         <FormControlLabel
           control={
             <Switch

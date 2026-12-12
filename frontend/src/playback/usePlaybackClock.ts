@@ -1,9 +1,17 @@
 import { useEffect } from 'react'
+import { beatOfAudioTime, type AudioAligned } from '../domain/audioSync'
 import { advance } from './clock'
 import { usePlayback } from './playbackStore'
 
-/** Moves the playhead with requestAnimationFrame while playing, stopping at `end`. */
-export function usePlaybackClock(bpm: number, end: number) {
+/**
+ * Moves the playhead with requestAnimationFrame while playing, stopping at `end`. While the piece
+ * audio plays it is the reference clock (no drift between music and movements, D73).
+ */
+export function usePlaybackClock(
+  piece: AudioAligned,
+  end: number,
+  audio: HTMLAudioElement | null = null,
+) {
   const playing = usePlayback((s) => s.playing)
   useEffect(() => {
     if (!playing) return
@@ -14,7 +22,13 @@ export function usePlaybackClock(bpm: number, end: number) {
       const seconds = Math.min(0.1, Math.max(0, (now - last) / 1000))
       last = now
       const { beat, speed, setBeat, pause } = usePlayback.getState()
-      const next = advance(beat, seconds, bpm, speed, end)
+      const next =
+        audio && !audio.paused && !audio.ended
+          ? (() => {
+              const heard = beatOfAudioTime(piece, audio.currentTime)
+              return heard >= end ? { beat: end, finished: true } : { beat: heard, finished: false }
+            })()
+          : advance(beat, seconds, piece, speed, end)
       setBeat(next.beat)
       if (next.finished) {
         pause()
@@ -24,5 +38,5 @@ export function usePlaybackClock(bpm: number, end: number) {
     }
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
-  }, [playing, bpm, end])
+  }, [playing, piece, end, audio])
 }

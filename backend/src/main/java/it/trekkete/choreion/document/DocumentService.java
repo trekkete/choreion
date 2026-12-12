@@ -29,7 +29,12 @@ import it.trekkete.choreion.content.Movement;
 import it.trekkete.choreion.content.MovementRepository;
 import it.trekkete.choreion.content.Piece;
 import it.trekkete.choreion.content.PieceRepository;
+import it.trekkete.choreion.content.AudioFiles;
+import it.trekkete.choreion.content.PieceAudio;
+import it.trekkete.choreion.content.PieceAudioRepository;
+import it.trekkete.choreion.content.TempoMap;
 import it.trekkete.choreion.document.ProjectDocument.AthleteDoc;
+import it.trekkete.choreion.document.ProjectDocument.AudioRef;
 import it.trekkete.choreion.document.ProjectDocument.ChoreographyDoc;
 import it.trekkete.choreion.document.ProjectDocument.MovementDoc;
 import it.trekkete.choreion.document.ProjectDocument.PieceDoc;
@@ -54,11 +59,12 @@ public class DocumentService {
     private final ProjectService projectService;
     private final ContentService contentService;
     private final Validator validator;
+    private final PieceAudioRepository audios;
     private final Clock clock;
 
     public DocumentService(ProjectRepository projects, AthleteRepository athletes, PieceRepository pieces,
             ChoreographyRepository choreographies, MovementRepository movements, ProjectService projectService,
-            ContentService contentService, Validator validator, Clock clock) {
+            ContentService contentService, Validator validator, Clock clock, PieceAudioRepository audios) {
         this.projects = projects;
         this.athletes = athletes;
         this.pieces = pieces;
@@ -67,6 +73,7 @@ public class DocumentService {
         this.projectService = projectService;
         this.contentService = contentService;
         this.validator = validator;
+        this.audios = audios;
         this.clock = clock;
     }
 
@@ -85,8 +92,11 @@ public class DocumentService {
         Map<UUID, List<Movement>> movementsByChoreo = choreoIds.isEmpty() ? Map.of()
                 : movements.findAllByChoreographyIdIn(choreoIds).stream()
                         .collect(Collectors.groupingBy(Movement::getChoreographyId));
+        Map<UUID, PieceAudio.Info> audioByPiece = new HashMap<>();
+        audios.findInfoByPieceIdIn(pieceList.stream().map(Piece::getId).toList())
+                .forEach(a -> audioByPiece.put(a.pieceId(), a));
         List<PieceDoc> pieceDocs = pieceList.stream().map(p -> new PieceDoc(p.getId(), p.getName(), p.getSortOrder(),
-                p.getSection(), p.getBpm(), p.getLengthSteps(), p.getMeritClassOverride(),
+                p.getSection(), p.getBpm(), p.getLengthSteps(), p.getTempoChanges(), p.getMeritClassOverride(),
                 p.isFlagBearersInvolved(),
                 choreosByPiece.getOrDefault(p.getId(), List.of()).stream()
                         .sorted(Comparator.comparingInt(Choreography::getStartStep).thenComparing(Choreography::getName))
@@ -96,7 +106,8 @@ public class DocumentService {
                                         .sorted(Comparator.comparing(Movement::getAthleteId))
                                         .map(m -> new MovementDoc(m.getAthleteId(), contentService.read(m.getPositions())))
                                         .toList()))
-                        .toList()))
+                        .toList(),
+                p.getAudioOffsetMs(), audioRef(audioByPiece.get(p.getId()))))
                 .toList();
         return new ProjectDocument(new ProjectInfo(project.getId(), project.getName(), project.getDescription(),
                 projectService.readSettings(project)), athleteDocs, pieceDocs);
@@ -104,12 +115,18 @@ public class DocumentService {
 
     /** Creates a brand-new project from a document (all ids regenerated). */
     public Project createFrom(ProjectDocument document) {
+        return createFrom(document, Map.of());
+    }
+
+    /** As {@link #createFrom(ProjectDocument)}, with the audio files of the archive (path → bytes). */
+    public Project createFrom(ProjectDocument document, Map<String, byte[]> media) {
         validate(document);
         Project project = new Project(UUID.randomUUID(), document.project().name().trim(),
                 document.project().description(), projectService.writeSettings(document.project().settings().normalized()),
                 Instant.now(clock));
         projects.save(project);
-        insertContent(project.getId(), document, newIdMapper(), Set.of());
+        Map<UUID, UUID> pieceIds = insertContent(project.getId(), document, newIdMapper(), Set.of());
+        restoreAudio(document, pieceIds, media, Map.of());
         return project;
     }
 
@@ -119,6 +136,14 @@ public class DocumentService {
      * athletes still present survive; otherwise every id is regenerated.
      */
     public void replace(UUID projectId, ProjectDocument document) {
+        replace(projectId, document, Map.of());
+    }
+
+    /**
+     * As {@link #replace(UUID, ProjectDocument)}, with the audio files of the archive. Audio missing
+     * from the archive is kept for pieces that still exist in the same project (snapshot restore).
+     */
+    public void replace(UUID projectId, ProjectDocument document, Map<String, byte[]> media) {
         validate(document);
         Project project = projects.findById(projectId).orElseThrow(() -> ApiException.notFound("Project"));
         boolean sameProject = document.project().id().equals(projectId);
@@ -127,6 +152,9 @@ public class DocumentService {
         project.setSettings(projectService.writeSettings(document.project().settings().normalized()));
         project.touch(Instant.now(clock));
 
+        Map<UUID, PieceAudio> existingAudio = new HashMap<>();
+        audios.findAllByPieceIdIn(pieces.findAllByProjectIdOrderBySortOrderAsc(projectId).stream().map(Piece::getId).toList())
+                .forEach(a -> existingAudio.put(a.getPieceId(), a));
         pieces.deleteAllByProjectId(projectId);
         Set<UUID> existingAthletes;
         if (sameProject) {
@@ -142,11 +170,49 @@ public class DocumentService {
             athletes.deleteAllByProjectId(projectId);
             existingAthletes = Set.of();
         }
-        insertContent(projectId, document, sameProject ? Function.identity() : newIdMapper(), existingAthletes);
+        Map<UUID, UUID> pieceIds = insertContent(projectId, document,
+                sameProject ? Function.identity() : newIdMapper(), existingAthletes);
+        restoreAudio(document, pieceIds, media, sameProject ? existingAudio : Map.of());
     }
 
-    private void insertContent(UUID projectId, ProjectDocument document, Function<UUID, UUID> ids,
+    /** Saves the audio of each piece from the archive, or keeps the previous one (same piece id). */
+    private void restoreAudio(ProjectDocument document, Map<UUID, UUID> pieceIds, Map<String, byte[]> media,
+            Map<UUID, PieceAudio> previous) {
+        for (PieceDoc pieceDoc : document.pieces()) {
+            UUID pieceId = pieceIds.get(pieceDoc.id());
+            byte[] bytes = pieceDoc.audio() == null ? null : media.get(pieceDoc.audio().path());
+            if (bytes != null) {
+                AudioFiles.checkSize(bytes.length);
+                audios.save(new PieceAudio(pieceId, pieceDoc.audio().fileName(),
+                        AudioFiles.mimeOf(pieceDoc.audio().fileName()), bytes, Instant.now(clock)));
+            } else if (previous.containsKey(pieceId)) {
+                PieceAudio old = previous.get(pieceId);
+                audios.save(new PieceAudio(pieceId, old.getFileName(), old.getMime(), old.getContent(), old.getUploadedAt()));
+            }
+        }
+    }
+
+    /** Archive entry name of a piece's audio. */
+    public static String audioPath(UUID pieceId, String mime) {
+        return "audio/" + pieceId + "." + AudioFiles.extensionOf(mime);
+    }
+
+    private static AudioRef audioRef(PieceAudio.Info info) {
+        return info == null ? null : new AudioRef(audioPath(info.pieceId(), info.mime()), info.fileName(), info.mime());
+    }
+
+    /** Audio files of the project's pieces as archive entries (path → bytes). */
+    @Transactional(readOnly = true)
+    public Map<String, byte[]> audioFiles(UUID projectId) {
+        Map<String, byte[]> files = new HashMap<>();
+        audios.findAllByPieceIdIn(pieces.findAllByProjectIdOrderBySortOrderAsc(projectId).stream().map(Piece::getId).toList())
+                .forEach(a -> files.put(audioPath(a.getPieceId(), a.getMime()), a.getContent()));
+        return files;
+    }
+
+    private Map<UUID, UUID> insertContent(UUID projectId, ProjectDocument document, Function<UUID, UUID> ids,
             Set<UUID> existingAthletes) {
+        Map<UUID, UUID> pieceIds = new HashMap<>();
         Map<UUID, Athlete> athleteByDocId = new HashMap<>();
         for (AthleteDoc doc : document.athletes()) {
             UUID id = ids.apply(doc.id());
@@ -166,9 +232,12 @@ public class DocumentService {
             piece.setSection(pieceDoc.section());
             piece.setBpm(pieceDoc.bpm());
             piece.setLengthSteps(pieceDoc.lengthSteps());
+            piece.setTempoChanges(pieceDoc.tempoChanges());
             piece.setMeritClassOverride(pieceDoc.meritClassOverride());
             piece.setFlagBearersInvolved(pieceDoc.flagBearersInvolved());
+            piece.setAudioOffsetMs(pieceDoc.audioOffsetMs());
             pieces.save(piece);
+            pieceIds.put(pieceDoc.id(), piece.getId());
             for (ChoreographyDoc choreoDoc : pieceDoc.choreographies()) {
                 Choreography choreography = new Choreography(ids.apply(choreoDoc.id()), piece.getId());
                 choreography.setName(choreoDoc.name().trim());
@@ -185,6 +254,8 @@ public class DocumentService {
                 }
             }
         }
+        pieces.flush();
+        return pieceIds;
     }
 
     /** Full validation of a document before it touches the database. */
@@ -213,6 +284,7 @@ public class DocumentService {
             requireUnique(allIds, pieceDoc.id());
             Piece piece = new Piece(pieceDoc.id(), document.project().id());
             piece.setFlagBearersInvolved(pieceDoc.flagBearersInvolved());
+            TempoMap.validate(pieceDoc.tempoChanges());
             List<Choreography> timeline = new ArrayList<>();
             Map<UUID, Set<UUID>> movingAthletes = new HashMap<>();
             for (ChoreographyDoc choreoDoc : pieceDoc.choreographies()) {

@@ -27,6 +27,7 @@ import {
   orderedChoreographies,
   pieceDurationSeconds,
 } from '../../domain/rules'
+import { bpmLabel } from '../../domain/tempo'
 import { ChoreographyDialog } from './dialogs/ChoreographyDialog'
 import { PieceDialog } from './dialogs/PieceDialog'
 import { useProjectUi } from './projectUi'
@@ -111,7 +112,7 @@ export function PiecesPanel({ projectId, pieces, editable }: Props) {
               <ListItemButton selected={selected} onClick={() => selectPiece(piece.id)}>
                 <ListItemText
                   primary={piece.name}
-                  secondary={`${meritClass ?? '—'} · ${piece.bpm} BPM · ${t('project.stepsShort', { steps: piece.lengthSteps })} · ${pieceDurationSeconds(piece)} s`}
+                  secondary={`${meritClass ?? '—'} · ${bpmLabel(piece)} · ${t('project.stepsShort', { steps: piece.lengthSteps })} · ${pieceDurationSeconds(piece)} s`}
                 />
                 {editable && selected && (
                   <Box sx={{ display: 'flex', flexShrink: 0 }}>

@@ -81,7 +81,7 @@ public class DocumentController {
     @GetMapping("/{projectId}/export")
     public ResponseEntity<byte[]> export(@AuthenticationPrincipal AuthUser user, @PathVariable UUID projectId) {
         Project project = access.requireEdit(user, projectId);
-        byte[] file = codec.write(documents.build(projectId));
+        byte[] file = codec.write(documents.build(projectId), documents.audioFiles(projectId));
         String filename = project.getName().replaceAll("[^\\p{L}\\p{N} ._-]", "_").trim() + ProjectFileCodec.EXTENSION;
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(ProjectFileCodec.MEDIA_TYPE))
@@ -98,7 +98,8 @@ public class DocumentController {
         if (!user.isAdmin()) {
             throw ApiException.forbidden();
         }
-        Project project = documents.createFrom(readFile(file));
+        ProjectFileCodec.ProjectFile content = readFile(file);
+        Project project = documents.createFrom(content.document(), content.media());
         return projects.get(user, project.getId());
     }
 
@@ -108,7 +109,8 @@ public class DocumentController {
     public ProjectDto importReplace(@AuthenticationPrincipal AuthUser user, @PathVariable UUID projectId,
             @RequestParam("file") MultipartFile file) {
         locks.requireLock(user, projectId);
-        documents.replace(projectId, readFile(file));
+        ProjectFileCodec.ProjectFile content = readFile(file);
+        documents.replace(projectId, content.document(), content.media());
         return projects.get(user, projectId);
     }
 
@@ -160,9 +162,9 @@ public class DocumentController {
                 .orElseThrow(() -> ApiException.notFound("Snapshot"));
     }
 
-    private ProjectDocument readFile(MultipartFile file) {
+    private ProjectFileCodec.ProjectFile readFile(MultipartFile file) {
         try (InputStream in = file.getInputStream()) {
-            return codec.read(in);
+            return codec.readFile(in);
         } catch (IOException e) {
             throw ApiException.badRequest("invalid_file", "Cannot read the uploaded file");
         }

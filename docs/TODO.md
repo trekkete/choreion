@@ -80,6 +80,8 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
 | D69 | 2026-12-13 | Il brano si definisce con **numero di passi lenti** e BPM; la **durata in secondi è calcolata** (passi × 120 / BPM, un passo lento = 2 battiti) e da essa la classe di merito. Migrazione `V2` (brani e versioni salvate: passi = round(durata × BPM / 120)), formato file schema 2 con conversione dei file schema 1 | Richiesta 2026-12-13: "la durata calcolata in base ai passi lenti e ai BPM" |
 | D70 | 2026-12-13 | Audio (da fare): il passo 1 della linea temporale è il primo passo dopo lo stacco, che resta fuori dalla linea temporale (nell'audio occupa la prima battuta); metro sempre 4/4; i cambi di tempo vanno gestiti tramite la mappa dei tempi del MIDI | Q27–Q29 |
 | D71 | 2026-12-13 | Esportazione video/GIF nel browser con rendering deterministico fotogramma per fotogramma (non registrazione in tempo reale) su canvas 2D dedicato: MP4 (H.264) e WebM (VP9) via WebCodecs/`mediabunny` se il browser li codifica, GIF via `gifenc` (palette unica, ritardi arrotondati in modo cumulativo); vista e opzioni di riproduzione correnti; dimensioni HD, Full HD, piccola, verticale; 30 fps video, 12 fps GIF; sovrimpressione con titolo e contatore; disponibile anche agli utenti base | Richiesta 2026-12-12 |
+| D72 | 2026-12-13 | Mappa dei tempi nel brano: `tempoChanges` = `[{battito, BPM}]` sulla linea temporale, il BPM del brano vale dall'inizio (stacco compreso) al primo cambio; tutte le conversioni battiti↔secondi (durata e classe, riproduzione, contatore, esportazione) passano dalla mappa. Importazione dal MIDI di MuseScore: prima battuta = stacco, battito = movimento MIDI − 3, BPM iniziale = BPM del brano, ultima nota = ultimo passo lento. Formato file schema 3 | #14, Q27–Q29, brano di riferimento Sepol |
+| D73 | 2026-12-13 | Audio del brano nel database (tabella `piece_audio`, max 20 MB, mp3/ogg/wav/flac/m4a/aac/webm) con scostamento fine in ms nel brano; tempo audio del battito = mappa dei tempi + 3 movimenti di stacco + scostamento; in riproduzione l'audio è l'orologio di riferimento, segue play/pausa/velocità (intonazione mantenuta) e, dall'inizio del brano, fa sentire lo stacco con gli atleti fermi; nel file `.choreion` come voce `audio/…`; le versioni con nome conservano l'audio dei brani esistenti | #13, brano di riferimento Sepol (scostamento misurato ~50 ms) |
 
 ## Fase 0 — Fondamenta
 
@@ -200,8 +202,8 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
 - [x] **Esportazione delle coreografie come video o GIF** (#12, PR #11, v1.2.0; richiesta 2026-12-12, D71): coreografia o
       brano intero, nella vista corrente, alla velocità reale dei BPM; MP4/WebM/GIF, quattro
       dimensioni (anche verticale per telefono), sovrimpressione con titolo e contatore.
-      Da valutare in seguito: audio del brano nel video (dopo la voce sull'audio).
-- [ ] **Audio del brano** (#13, con mappa dei tempi #14, v1.3.0; richiesta 2026-12-13): caricare l'audio esportato da MuseScore e
+      Da valutare in seguito: audio del brano nel video esportato.
+- [x] **Audio del brano** (#13, con mappa dei tempi #14, v1.3.0; richiesta 2026-12-13; D72, D73): caricare l'audio esportato da MuseScore e
       riprodurlo sincronizzato con la coreografia (play/pausa/stop, velocità, scorrimento).
       Contesto: ogni brano inizia con lo **stacco** ("cia cia bum", regolamento 8.2) e la musica
       effettiva, con il passo, parte al **3° passo lento** (seconda battuta in 4/4).
@@ -211,6 +213,11 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
       con accelerando/rallentando (oggi il modello assume BPM costante). Dal MIDI si potrebbero anche
       ricavare BPM e passi lenti del brano. Risposte Q27–Q29 → D70.
 
+- [ ] **Spostamento concentrato in un intervallo** (#37, Backlog; richiesta 2026-12-13): nell'editor, scegliere
+      in quali passi della coreografia l'atleta (o il gruppo) si muove, con la forma del percorso ricampionata solo
+      lì e passi sul posto prima e dopo (si preferiscono spostamenti decisi a movimenti molto lenti); generalizza
+      "Pausa all'inizio o alla fine". Insieme: i percorsi nuovi finiscono **girati verso la giuria** di default
+      (salvo casi rari), anche nei passi fermi dopo l'arrivo.
 - [ ] **Vista 3D delle coreografie** (#16, Backlog): sviluppo eventuale, quando la piattaforma sarà
       in produzione; da definire se solo vista in prospettiva in riproduzione o anche disegno.
 

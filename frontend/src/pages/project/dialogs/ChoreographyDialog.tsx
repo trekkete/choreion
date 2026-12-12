@@ -17,13 +17,13 @@ import { contentApi } from '../../../api/endpoints'
 import type { ChoreographyDoc, Pace, PieceDoc } from '../../../api/types'
 import { useApiMutation } from '../../../app/hooks'
 import {
-  choreographySeconds,
   defaultPaces,
   endStep,
   nextFreeStep,
   pieceSlowSteps,
   stepsToPieceEnd,
 } from '../../../domain/rules'
+import { choreographySeconds } from '../../../domain/tempo'
 import { useProjectUi } from '../projectUi'
 
 interface Props {
@@ -148,7 +148,9 @@ export function ChoreographyDialog({ projectId, piece, choreography, onClose }: 
         />
         <Typography variant="caption" color="text.secondary">
           {t('project.stepsRange', { from: startStep, to: startStep + lengthSteps - 1 })} ·{' '}
-          {t('common.seconds', { value: choreographySeconds(lengthSteps, piece.bpm).toFixed(1) })}
+          {t('common.seconds', {
+            value: choreographySeconds(piece, { startStep, lengthSteps }).toFixed(1),
+          })}
         </Typography>
         <Box sx={{ display: 'flex', gap: 2, mt: 1 }}>
           {paceField(t('project.windPace'), windPace, setWindPace)}

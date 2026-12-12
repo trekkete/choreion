@@ -47,11 +47,12 @@ public class ContentService {
     private final ProjectAccess access;
     private final EditLockService locks;
     private final ProjectTouch touch;
+    private final PieceAudioRepository audios;
     private final JsonMapper json;
 
     public ContentService(AthleteRepository athletes, PieceRepository pieces,
             ChoreographyRepository choreographies, MovementRepository movements, ProjectAccess access,
-            EditLockService locks, ProjectTouch touch, JsonMapper json) {
+            EditLockService locks, ProjectTouch touch, JsonMapper json, PieceAudioRepository audios) {
         this.athletes = athletes;
         this.pieces = pieces;
         this.choreographies = choreographies;
@@ -59,6 +60,7 @@ public class ContentService {
         this.access = access;
         this.locks = locks;
         this.touch = touch;
+        this.audios = audios;
         this.json = json;
     }
 
@@ -127,7 +129,10 @@ public class ContentService {
     @Transactional(readOnly = true)
     public List<PieceDto> listPieces(AuthUser user, UUID projectId) {
         access.requireView(user, projectId);
-        return pieces.findAllByProjectIdOrderBySortOrderAsc(projectId).stream().map(PieceDto::of).toList();
+        List<Piece> list = pieces.findAllByProjectIdOrderBySortOrderAsc(projectId);
+        Map<UUID, PieceAudio.Info> audio = new HashMap<>();
+        audios.findInfoByPieceIdIn(list.stream().map(Piece::getId).toList()).forEach(a -> audio.put(a.pieceId(), a));
+        return list.stream().map(p -> PieceDto.of(p, audio.get(p.getId()))).toList();
     }
 
     public PieceDto createPiece(AuthUser user, UUID projectId, PieceRequest request) {
@@ -136,7 +141,7 @@ public class ContentService {
         piece.setSortOrder(pieces.maxSortOrder(projectId) + 1);
         applyPiece(piece, request);
         touch.touch(projectId);
-        return PieceDto.of(pieces.save(piece));
+        return PieceDto.of(pieces.save(piece), null);
     }
 
     public PieceDto updatePiece(AuthUser user, UUID projectId, UUID pieceId, PieceRequest request) {
@@ -144,7 +149,7 @@ public class ContentService {
         Piece piece = piece(projectId, pieceId);
         applyPiece(piece, request);
         touch.touch(projectId);
-        return PieceDto.of(piece);
+        return PieceDto.of(piece, audioInfo(piece.getId()));
     }
 
     public void deletePiece(AuthUser user, UUID projectId, UUID pieceId) {
@@ -165,7 +170,7 @@ public class ContentService {
             byId.get(ids.get(i)).setSortOrder(i + 1);
         }
         touch.touch(projectId);
-        return ids.stream().map(byId::get).map(PieceDto::of).toList();
+        return ids.stream().map(byId::get).map(p -> PieceDto.of(p, audioInfo(p.getId()))).toList();
     }
 
     private void applyPiece(Piece piece, PieceRequest request) {
@@ -173,8 +178,18 @@ public class ContentService {
         piece.setSection(request.section());
         piece.setBpm(request.bpm());
         piece.setLengthSteps(request.lengthSteps());
+        List<TempoChange> changes = request.tempoChanges() == null ? List.of() : request.tempoChanges();
+        TempoMap.validate(changes);
+        piece.setTempoChanges(changes);
         piece.setMeritClassOverride(request.meritClassOverride());
         piece.setFlagBearersInvolved(request.flagBearersInvolved());
+        if (request.audioOffsetMs() != null) {
+            piece.setAudioOffsetMs(request.audioOffsetMs());
+        }
+    }
+
+    private PieceAudio.Info audioInfo(UUID pieceId) {
+        return audios.findInfoByPieceIdIn(List.of(pieceId)).stream().findFirst().orElse(null);
     }
 
     // ---------------------------------------------------------------- choreographies
