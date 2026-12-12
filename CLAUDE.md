@@ -263,6 +263,7 @@ in `.gitignore`, `.env.example` è versionato.
 Il lavoro va annotato su GitHub **mentre si sviluppa** (richiesta dell'utente):
 - **Milestone = versione** (`v1.2.0`, `v1.3.0`, …) più `Backlog` per ciò che non è pianificato. Le
   milestone delle versioni rilasciate sono chiuse e contengono le loro PR.
+- Si parte da zero: la vecchia issue #1 non è un riferimento per i requisiti (che sono in questo file).
 - **Una issue per ogni funzionalità, bug o lavoro tecnico** prima (o all'inizio) dello sviluppo, con
   milestone e label (`enhancement`/`bug`/`documentation` + `area: backend`/`area: frontend`/`area: ci`).
   Decisioni e dettagli emersi durante il lavoro vanno anche nei commenti della issue.
@@ -270,5 +271,10 @@ Il lavoro va annotato su GitHub **mentre si sviluppa** (richiesta dell'utente):
   il branch di default: GitHub **non** chiude la issue da solo, quindi al merge in `develop` si chiude
   la issue a mano con un commento che rimanda alla PR.
 - Al rilascio: la PR `develop` → `master` elenca le issue incluse; dopo il tag si chiude la milestone.
+- **Bacheca**: GitHub Project "Choreion" (https://github.com/users/trekkete/projects/2), con tutte le
+  issue. Stato: Backlog → Da fare → In corso → In revisione (PR aperta) → Fatto; campi Priorità
+  (P0/P1/P2) e Dimensione (XS–XL). Ogni nuova issue va aggiunta alla bacheca e il suo stato aggiornato
+  quando si inizia, si apre la PR e si unisce (`gh project item-add` / `item-edit`, serve lo scope
+  `project` del token di `gh`).
 - `docs/TODO.md` resta il registro delle decisioni e il piano; le voci aperte rimandano alla loro issue.
 - Aggiornare `docs/TODO.md` quando si completa un task o si prende una decisione.

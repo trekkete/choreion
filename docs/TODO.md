@@ -1,6 +1,6 @@
 # TODO e registro decisioni
 
-Il lavoro è tracciato anche su GitHub: issue e milestone in https://github.com/trekkete/choreion/milestones
+Il lavoro è tracciato anche su GitHub: milestone in https://github.com/trekkete/choreion/milestones, bacheca in https://github.com/users/trekkete/projects/2
 
 Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una questione aperta
 (numero `Qn` in `OPEN_QUESTIONS.md`).
@@ -211,8 +211,8 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
       con accelerando/rallentando (oggi il modello assume BPM costante). Dal MIDI si potrebbero anche
       ricavare BPM e passi lenti del brano. Risposte Q27–Q29 → D70.
 
-- [ ] **Vista 3D delle coreografie** (#16, Backlog; dalla issue #1): da definire se solo vista in
-      prospettiva in riproduzione o anche disegno.
+- [ ] **Vista 3D delle coreografie** (#16, Backlog): sviluppo eventuale, quando la piattaforma sarà
+      in produzione; da definire se solo vista in prospettiva in riproduzione o anche disegno.
 
 ## Idee per dopo (non in scope v1)
 
