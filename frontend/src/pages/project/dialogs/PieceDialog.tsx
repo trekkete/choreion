@@ -22,7 +22,7 @@ import {
   type PieceSection,
 } from '../../../api/types'
 import { useApiMutation } from '../../../app/hooks'
-import { meritClassOf } from '../../../domain/rules'
+import { meritClassOf, pieceDurationSeconds } from '../../../domain/rules'
 
 interface Props {
   projectId: string
@@ -39,7 +39,7 @@ export function PieceDialog({ projectId, piece, onClose }: Props) {
           name: piece.name,
           section: piece.section,
           bpm: piece.bpm,
-          durationSeconds: piece.durationSeconds,
+          lengthSteps: piece.lengthSteps,
           meritClassOverride: piece.meritClassOverride,
           flagBearersInvolved: piece.flagBearersInvolved,
         }
@@ -47,7 +47,7 @@ export function PieceDialog({ projectId, piece, onClose }: Props) {
           name: '',
           section: 'BOTH',
           bpm: 120,
-          durationSeconds: 15,
+          lengthSteps: 16,
           meritClassOverride: null,
           flagBearersInvolved: false,
         },
@@ -59,9 +59,14 @@ export function PieceDialog({ projectId, piece, onClose }: Props) {
         : contentApi.createPiece(projectId, form),
     { invalidate: [['document', projectId]], onSuccess: onClose },
   )
-  const computed = meritClassOf(form.durationSeconds)
+  const duration = pieceDurationSeconds(form)
+  const computed = meritClassOf(duration)
   const valid =
-    form.name.trim() !== '' && form.bpm >= 20 && form.bpm <= 400 && form.durationSeconds >= 0
+    form.name.trim() !== '' &&
+    form.bpm >= 20 &&
+    form.bpm <= 400 &&
+    Number.isInteger(form.lengthSteps) &&
+    form.lengthSteps >= 1
 
   return (
     <Dialog open onClose={onClose}>
@@ -94,16 +99,19 @@ export function PieceDialog({ projectId, piece, onClose }: Props) {
             slotProps={{ htmlInput: { min: 20, max: 400 } }}
           />
           <TextField
-            label={t('project.duration')}
+            label={t('project.pieceSteps')}
             type="number"
-            value={form.durationSeconds}
-            onChange={(e) => setForm({ ...form, durationSeconds: Number(e.target.value) })}
-            slotProps={{ htmlInput: { min: 0, step: 0.01 } }}
+            value={form.lengthSteps}
+            onChange={(e) => setForm({ ...form, lengthSteps: Number(e.target.value) })}
+            slotProps={{ htmlInput: { min: 1, step: 1 } }}
+            helperText={t('project.durationComputed', { seconds: duration.toFixed(2) })}
           />
         </Box>
         <TextField
           select
           label={t('project.meritClass')}
+          // The automatic class has an empty value: show its label anyway.
+          slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }}
           value={form.meritClassOverride ?? ''}
           onChange={(e) =>
             setForm({ ...form, meritClassOverride: (e.target.value || null) as MeritClass | null })

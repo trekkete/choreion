@@ -16,6 +16,8 @@ import org.springframework.stereotype.Component;
 
 import it.trekkete.choreion.common.ApiException;
 import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -91,10 +93,29 @@ public class ProjectFileCodec {
                 throw ApiException.badRequest("unsupported_file_version", "File schema version "
                         + manifest.schemaVersion() + " is not supported by this version of Choreion");
             }
-            // Future schema versions: migrate the JSON tree here before binding.
-            return json.readValue(projectBytes, ProjectDocument.class);
+            JsonNode tree = json.readTree(projectBytes);
+            if (manifest.schemaVersion() < 2) {
+                migrateV1ToV2(tree);
+            }
+            return json.treeToValue(tree, ProjectDocument.class);
         } catch (JacksonException e) {
             throw invalid("malformed JSON: " + e.getOriginalMessage());
+        }
+    }
+
+    /** Schema 1 → 2: pieces get {@code lengthSteps} (slow steps) computed from the old duration. */
+    static void migrateV1ToV2(JsonNode root) {
+        JsonNode pieces = root.path("pieces");
+        if (!pieces.isArray()) {
+            return;
+        }
+        for (JsonNode node : pieces) {
+            if (node instanceof ObjectNode piece && piece.has("durationSeconds")) {
+                double seconds = piece.path("durationSeconds").asDouble();
+                int bpm = piece.path("bpm").asInt(120);
+                piece.put("lengthSteps", Math.max(1, (int) Math.round(seconds * bpm / 120.0)));
+                piece.remove("durationSeconds");
+            }
         }
     }
 

@@ -148,7 +148,7 @@ public abstract class IntegrationTest {
 
     protected UUID createPiece(String token, UUID projectId, String section, boolean flagBearers) throws Exception {
         Response r = post("/api/projects/" + projectId + "/pieces", token, Map.of("name", unique("piece"),
-                "section", section, "bpm", 120, "durationSeconds", 17.0, "flagBearersInvolved", flagBearers));
+                "section", section, "bpm", 120, "lengthSteps", 17, "flagBearersInvolved", flagBearers));
         if (r.status() != 201) {
             throw new AssertionError("create piece failed: " + r);
         }

@@ -75,7 +75,7 @@ Identificatori nel codice in inglese, UI in italiano (i18n predisposta).
 | Concetto | Entità | Note |
 |---|---|---|
 | Progetto | `Project` | contenitore di tutto; ha impostazioni del campo (dimensioni, griglia, zone) |
-| Brano | `Piece` | nome, classe di merito E–A (calcolata dalla durata, sovrascrivibile), sezione (`WINDS`, `PERCUSSION`, `BOTH`), BPM, durata (s), ordine, sbandieratori in coreografia sì/no |
+| Brano | `Piece` | nome, sezione (`WINDS`, `PERCUSSION`, `BOTH`), BPM, **lunghezza in passi lenti**, ordine, sbandieratori in coreografia sì/no; **durata (s) calcolata** = passi lenti × 120 / BPM, da cui la classe di merito E–A (sovrascrivibile) |
 | Coreografia | `Choreography` | appartiene a un brano; nome, progressivo, passo lento di partenza nel brano, durata in passi lenti, andatura per sezione |
 | Atleta | `Athlete` | nome, iniziale (max 2 caratteri, unica nella categoria), categoria |
 | Categoria atleta | `AthleteCategory` | `FLAG_BEARER` (sbandieratori), `WIND` (fiati/chiarine), `PERCUSSION` (tamburi) |

@@ -1,12 +1,9 @@
 package it.trekkete.choreion.document;
 
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.DecimalMax;
-import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -30,7 +27,8 @@ public record ProjectDocument(
         @NotNull List<@NotNull @Valid AthleteDoc> athletes,
         @NotNull List<@NotNull @Valid PieceDoc> pieces) {
 
-    public static final int SCHEMA_VERSION = 1;
+    /** 2: pieces have {@code lengthSteps} instead of {@code durationSeconds} (D69). */
+    public static final int SCHEMA_VERSION = 2;
 
     public record ProjectInfo(
             @NotNull UUID id,
@@ -53,7 +51,7 @@ public record ProjectDocument(
             int sortOrder,
             @NotNull PieceSection section,
             @Min(20) @Max(400) int bpm,
-            @NotNull @DecimalMin("0") @DecimalMax("99999.99") BigDecimal durationSeconds,
+            @Min(1) @Max(10000) int lengthSteps,
             MeritClass meritClassOverride,
             boolean flagBearersInvolved,
             @NotNull List<@NotNull @Valid ChoreographyDoc> choreographies) {

@@ -5,7 +5,9 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  FormControlLabel,
   MenuItem,
+  Switch,
   TextField,
   Typography,
 } from '@mui/material'
@@ -14,7 +16,14 @@ import { useTranslation } from 'react-i18next'
 import { contentApi } from '../../../api/endpoints'
 import type { ChoreographyDoc, Pace, PieceDoc } from '../../../api/types'
 import { useApiMutation } from '../../../app/hooks'
-import { choreographySeconds, defaultPaces, nextFreeStep } from '../../../domain/rules'
+import {
+  choreographySeconds,
+  defaultPaces,
+  endStep,
+  nextFreeStep,
+  pieceSlowSteps,
+  stepsToPieceEnd,
+} from '../../../domain/rules'
 import { useProjectUi } from '../projectUi'
 
 interface Props {
@@ -32,7 +41,15 @@ export function ChoreographyDialog({ projectId, piece, choreography, onClose }: 
   const defaults = defaultPaces(piece.section)
   const [name, setName] = useState(choreography?.name ?? '')
   const [startStep, setStartStep] = useState(choreography?.startStep ?? nextFreeStep(piece))
-  const [lengthSteps, setLengthSteps] = useState(choreography?.lengthSteps ?? 8)
+  const [typedLength, setTypedLength] = useState(choreography?.lengthSteps ?? 8)
+  // "Until the end of the piece": the length follows the start step (an existing choreography
+  // that already ends with the piece opens with the option on).
+  const pieceEnd = pieceSlowSteps(piece)
+  const [untilEnd, setUntilEnd] = useState(
+    choreography ? endStep(choreography) === pieceEnd : false,
+  )
+  const toEnd = stepsToPieceEnd(piece, startStep)
+  const lengthSteps = untilEnd ? toEnd : typedLength
   const [windPace, setWindPace] = useState<Pace>(choreography?.windPace ?? defaults.windPace)
   const [percussionPace, setPercussionPace] = useState<Pace>(
     choreography?.percussionPace ?? defaults.percussionPace,
@@ -106,10 +123,29 @@ export function ChoreographyDialog({ projectId, piece, choreography, onClose }: 
             label={t('project.lengthSteps')}
             type="number"
             value={lengthSteps}
-            onChange={(e) => setLengthSteps(Number(e.target.value))}
+            onChange={(e) => setTypedLength(Number(e.target.value))}
+            disabled={untilEnd}
             slotProps={{ htmlInput: { min: 1 } }}
           />
         </Box>
+        <FormControlLabel
+          control={
+            <Switch
+              checked={untilEnd}
+              disabled={toEnd < 1}
+              onChange={(e) => {
+                // Turning it off keeps the computed length as a starting point.
+                if (!e.target.checked) setTypedLength(Math.max(1, toEnd))
+                setUntilEnd(e.target.checked)
+              }}
+            />
+          }
+          label={
+            toEnd < 1
+              ? t('project.untilEndUnavailable', { end: pieceEnd })
+              : t('project.untilEnd', { end: pieceEnd })
+          }
+        />
         <Typography variant="caption" color="text.secondary">
           {t('project.stepsRange', { from: startStep, to: startStep + lengthSteps - 1 })} ·{' '}
           {t('common.seconds', { value: choreographySeconds(lengthSteps, piece.bpm).toFixed(1) })}

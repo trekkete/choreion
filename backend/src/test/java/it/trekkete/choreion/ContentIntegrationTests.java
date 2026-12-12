@@ -43,18 +43,26 @@ class ContentIntegrationTests extends IntegrationTest {
     }
 
     @Test
-    void meritClassIsComputedFromDuration() throws Exception {
+    void durationAndMeritClassAreDerivedFromSlowStepsAndBpm() throws Exception {
+        // 20 slow steps at 112 BPM = 20 × 120 / 112 = 21.43 s -> class B.
         Response r = post(base() + "/pieces", editor, Map.of("name", "Gladiatore", "section", "BOTH", "bpm", 112,
-                "durationSeconds", 21.49, "flagBearersInvolved", false));
+                "lengthSteps", 20, "flagBearersInvolved", false));
+        assertThat(r.status()).isEqualTo(201);
+        assertThat(r.json().path("lengthSteps").asInt()).isEqualTo(20);
+        assertThat(r.json().path("durationSeconds").asDouble()).isEqualTo(21.43);
         assertThat(r.json().path("meritClass").asString()).isEqualTo("B");
         UUID piece = r.id();
+        // 21 slow steps = 22.50 s -> class A.
         Response a = put(base() + "/pieces/" + piece, editor, Map.of("name", "Gladiatore", "section", "BOTH",
-                "bpm", 112, "durationSeconds", 21.5, "flagBearersInvolved", false));
+                "bpm", 112, "lengthSteps", 21, "flagBearersInvolved", false));
+        assertThat(a.json().path("durationSeconds").asDouble()).isEqualTo(22.5);
         assertThat(a.json().path("meritClass").asString()).isEqualTo("A");
         Response overridden = put(base() + "/pieces/" + piece, editor, Map.of("name", "Gladiatore", "section",
-                "BOTH", "bpm", 112, "durationSeconds", 21.5, "meritClassOverride", "C", "flagBearersInvolved", false));
+                "BOTH", "bpm", 112, "lengthSteps", 21, "meritClassOverride", "C", "flagBearersInvolved", false));
         assertThat(overridden.json().path("meritClass").asString()).isEqualTo("C");
         assertThat(overridden.json().path("computedMeritClass").asString()).isEqualTo("A");
+        assertThat(post(base() + "/pieces", editor, Map.of("name", "x", "section", "BOTH", "bpm", 112,
+                "lengthSteps", 0, "flagBearersInvolved", false)).status()).isEqualTo(400);
     }
 
     @Test

@@ -42,7 +42,7 @@ const document: ProjectDocument = {
       sortOrder: 1,
       section: 'BOTH',
       bpm: 120,
-      durationSeconds: 17,
+      lengthSteps: 17,
       meritClassOverride: null,
       flagBearersInvolved: false,
       choreographies: [

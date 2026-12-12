@@ -164,7 +164,6 @@
     "moveUp": "Move up",
     "moveDown": "Move down",
     "bpm": "BPM",
-    "duration": "Duration (seconds)",
     "durationShort": "Duration",
     "section": "Section",
     "meritClass": "Class",
@@ -230,7 +229,12 @@
     "importReplaceConfirm": "Replace the whole project content with the file content?",
     "replaced": "Content replaced from file",
     "needsEditMode": "Enter edit mode to use this feature",
-    "timeline": "Piece timeline"
+    "timeline": "Piece timeline",
+    "untilEnd": "Until the end of the piece (slow step {{end}})",
+    "untilEndUnavailable": "Until the end of the piece: the start is past the last step ({{end}})",
+    "pieceSteps": "Length in slow steps",
+    "stepsShort": "{{steps}} slow steps",
+    "durationComputed": "Resulting duration: {{seconds}} s (steps × 120 / BPM)"
   },
   "errors": {
     "generic": "Something went wrong",

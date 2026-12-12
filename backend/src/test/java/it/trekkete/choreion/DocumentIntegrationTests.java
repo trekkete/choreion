@@ -136,6 +136,34 @@ class DocumentIntegrationTests extends IntegrationTest {
     }
 
     @Test
+    void filesWithSchemaVersion1AreMigrated() throws Exception {
+        String project = """
+                {"project":{"id":"11111111-1111-1111-1111-111111111111","name":"Vecchio file","description":null,
+                  "settings":{"fieldWidth":28,"fieldDepth":22,"snapStep":0.5,"gridVisible":true,"gridSize":2.5,
+                  "categoryColors":{}}},
+                 "athletes":[],
+                 "pieces":[{"id":"22222222-2222-2222-2222-222222222222","name":"Brano","sortOrder":1,
+                  "section":"BOTH","bpm":120,"durationSeconds":17.0,"meritClassOverride":null,
+                  "flagBearersInvolved":false,"choreographies":[]}]}
+                """;
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        try (ZipOutputStream zip = new ZipOutputStream(bytes)) {
+            zip.putNextEntry(new ZipEntry("manifest.json"));
+            zip.write("{\"format\":\"choreion-project\",\"schemaVersion\":1}".getBytes(StandardCharsets.UTF_8));
+            zip.closeEntry();
+            zip.putNextEntry(new ZipEntry("project.json"));
+            zip.write(project.getBytes(StandardCharsets.UTF_8));
+            zip.closeEntry();
+        }
+        Response imported = upload("/api/projects/import", bytes.toByteArray());
+        assertThat(imported.status()).isEqualTo(201);
+        JsonNode piece = get("/api/projects/" + imported.id() + "/document", admin).json().path("pieces").get(0);
+        // 17 s at 120 BPM = 17 slow steps.
+        assertThat(piece.path("lengthSteps").asInt()).isEqualTo(17);
+        assertThat(piece.has("durationSeconds")).isFalse();
+    }
+
+    @Test
     void snapshotsCanBeRestored() throws Exception {
         Response snapshot = post("/api/projects/" + project + "/snapshots", admin, Map.of("name", "prima prova"));
         assertThat(snapshot.status()).isEqualTo(201);
