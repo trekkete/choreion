@@ -196,3 +196,41 @@ export interface SystemInfo {
   name: string
   version: string
 }
+
+// Licenses (#42, D76): admin management only for now.
+export const LICENSE_PLANS = ['TRIAL', 'SILVER', 'GOLD'] as const
+export type LicensePlan = (typeof LICENSE_PLANS)[number]
+export type LicenseStatus = 'SCHEDULED' | 'ACTIVE' | 'EXPIRED' | 'REVOKED'
+
+export interface License {
+  id: string
+  userId: string
+  userEmail: string | null
+  userFullName: string | null
+  plan: LicensePlan
+  source: 'MANUAL' | 'PAYMENT'
+  status: LicenseStatus
+  /** Effective limit (null = unlimited). */
+  maxProjects: number | null
+  /** Limit set on the license (null = default of the plan). */
+  maxProjectsOverride: number | null
+  startsAt: string
+  endsAt: string | null
+  autoRenew: boolean
+  revokedAt: string | null
+  note: string | null
+  createdAt: string
+}
+
+export interface LicenseRequest {
+  plan: LicensePlan
+  startsAt: string | null
+  endsAt: string | null
+  maxProjects: number | null
+  note: string | null
+}
+
+export interface LicenseSettings {
+  trialDays: number
+  silverMaxProjects: number
+}

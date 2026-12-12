@@ -18,6 +18,9 @@ import type {
   Snapshot,
   SystemInfo,
   User,
+  License,
+  LicenseRequest,
+  LicenseSettings,
 } from './types'
 
 const p = (projectId: string) => `/projects/${projectId}`
@@ -65,6 +68,14 @@ export const adminApi = {
   saveSmtp: (body: SmtpSettingsRequest) =>
     api<SmtpSettings>('/admin/smtp', { method: 'PUT', body }),
   testSmtp: (to: string) => api<void>('/admin/smtp/test', { method: 'POST', body: { to } }),
+  licenses: (activeOnly: boolean) =>
+    api<License[]>(`/admin/licenses${activeOnly ? '?activeOnly=true' : ''}`),
+  licenseSettings: () => api<LicenseSettings>('/admin/licenses/settings'),
+  createLicense: (userId: string, body: LicenseRequest) =>
+    api<License>('/admin/licenses', { method: 'POST', body: { userId, ...body } }),
+  updateLicense: (id: string, body: LicenseRequest) =>
+    api<License>(`/admin/licenses/${id}`, { method: 'PUT', body }),
+  revokeLicense: (id: string) => api<License>(`/admin/licenses/${id}/revoke`, { method: 'POST' }),
 }
 
 export const projectApi = {

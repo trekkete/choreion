@@ -32,6 +32,17 @@ altrimenti). Un progetto non visibile risponde `404`.
 | GET/PUT | `/admin/smtp` | la password non viene mai restituita (`hasPassword`) |
 | POST | `/admin/smtp/test` | `{to}` invia un'email di prova |
 
+### Licenze (solo ADMIN, in preparazione: #42, D76)
+
+| Metodo | Percorso | Note |
+|---|---|---|
+| GET | `/admin/licenses[?activeOnly=true]` | elenco con utente, piano, stato, limite effettivo |
+| GET | `/admin/licenses/settings` | `{trialDays, silverMaxProjects}` |
+| GET | `/admin/licenses/entitlement/{userId}` | migliore licenza attiva `{plan, maxProjects, endsAt}` o vuoto |
+| POST | `/admin/licenses` | licenza manuale `{userId, plan, startsAt?, endsAt?, maxProjects?, note?}`; prova senza fine = giorni configurati |
+| PUT | `/admin/licenses/{id}` | `{plan, startsAt, endsAt?, maxProjects?, note?}`, solo licenze manuali |
+| POST | `/admin/licenses/{id}/revoke` | termina subito una licenza manuale |
+
 ## Progetti
 
 | Metodo | Percorso | Accesso |

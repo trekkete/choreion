@@ -56,7 +56,8 @@
     "users": "Users",
     "smtp": "Email (SMTP)",
     "administration": "Administration",
-    "menu": "Menu"
+    "menu": "Menu",
+    "licenses": "Licenses"
   },
   "roles": {
     "ADMIN": "Administrator",
@@ -127,6 +128,50 @@
       "sendTest": "Send test",
       "testSent": "Test email sent",
       "notConfigured": "SMTP not configured yet: password recovery by email does not work."
+    },
+    "licenses": {
+      "title": "Licenses",
+      "assign": "Assign license",
+      "edit": "Edit license",
+      "activeOnly": "Active only",
+      "notEnforced": "Licenses are being prepared: for now they limit nothing and projects are created only by the administrator.",
+      "settings": "Trial: {{trialDays}} days, as Silver. Silver: up to {{silver}} projects.",
+      "empty": "No licenses.",
+      "user": "User",
+      "plan": "Plan",
+      "status": "Status",
+      "projects": "Projects",
+      "period": "Period",
+      "source": "Source",
+      "note": "Note",
+      "plans": {
+        "TRIAL": "Trial",
+        "SILVER": "Silver",
+        "GOLD": "Gold"
+      },
+      "statuses": {
+        "SCHEDULED": "Scheduled",
+        "ACTIVE": "Active",
+        "EXPIRED": "Expired",
+        "REVOKED": "Revoked"
+      },
+      "sources": {
+        "MANUAL": "Manual",
+        "PAYMENT": "Payment"
+      },
+      "unlimited": "Unlimited",
+      "noEnd": "no expiry",
+      "startsAt": "Start",
+      "endsAt": "End",
+      "endsAtHint": "Empty = no expiry",
+      "trialEndHint": "Empty = {{days}} days from the start",
+      "maxProjects": "Maximum number of projects",
+      "maxProjectsHint_one": "Empty = plan default ({{count}} project)",
+      "maxProjectsHint_other": "Empty = plan default ({{count}} projects)",
+      "saved": "License saved",
+      "revoke": "Revoke",
+      "revoked": "License revoked",
+      "revokeConfirm": "Revoke the {{plan}} license of {{name}}? It ends now and stays in the history."
     }
   },
   "project": {
@@ -296,7 +341,10 @@
     "too_many_attempts": "Too many attempts: try again in {{retryAfterSeconds}} seconds",
     "invalid_tempo_changes": "Tempo changes need increasing steps and BPM between 20 and 400",
     "unsupported_audio": "Unsupported audio format (mp3, ogg, wav, flac, m4a, aac, webm)",
-    "audio_too_large": "The audio file exceeds 20 MB"
+    "audio_too_large": "The audio file exceeds 20 MB",
+    "invalid_license_period": "The end of the license must be after its start",
+    "invalid_license_limit": "Gold licenses have no project limit",
+    "license_not_manual": "Paid licenses are managed by the payment provider"
   },
   "editor": {
     "tools": {

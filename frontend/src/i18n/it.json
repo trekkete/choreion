@@ -56,7 +56,8 @@
     "users": "Utenti",
     "smtp": "Email (SMTP)",
     "administration": "Amministrazione",
-    "menu": "Menu"
+    "menu": "Menu",
+    "licenses": "Licenze"
   },
   "roles": {
     "ADMIN": "Amministratore",
@@ -127,6 +128,50 @@
       "sendTest": "Invia prova",
       "testSent": "Email di prova inviata",
       "notConfigured": "SMTP non ancora configurato: il recupero password via email non funziona."
+    },
+    "licenses": {
+      "title": "Licenze",
+      "assign": "Assegna licenza",
+      "edit": "Modifica licenza",
+      "activeOnly": "Solo attive",
+      "notEnforced": "Le licenze sono in preparazione: per ora non limitano nulla e i progetti li crea solo l'amministratore.",
+      "settings": "Prova: {{trialDays}} giorni, come Silver. Silver: fino a {{silver}} progetti.",
+      "empty": "Nessuna licenza.",
+      "user": "Utente",
+      "plan": "Piano",
+      "status": "Stato",
+      "projects": "Progetti",
+      "period": "Periodo",
+      "source": "Origine",
+      "note": "Nota",
+      "plans": {
+        "TRIAL": "Prova",
+        "SILVER": "Silver",
+        "GOLD": "Gold"
+      },
+      "statuses": {
+        "SCHEDULED": "Programmata",
+        "ACTIVE": "Attiva",
+        "EXPIRED": "Scaduta",
+        "REVOKED": "Revocata"
+      },
+      "sources": {
+        "MANUAL": "Manuale",
+        "PAYMENT": "Pagamento"
+      },
+      "unlimited": "Illimitati",
+      "noEnd": "senza scadenza",
+      "startsAt": "Inizio",
+      "endsAt": "Fine",
+      "endsAtHint": "Vuoto = senza scadenza",
+      "trialEndHint": "Vuoto = {{days}} giorni dall'inizio",
+      "maxProjects": "Numero massimo di progetti",
+      "maxProjectsHint_one": "Vuoto = valore del piano ({{count}} progetto)",
+      "maxProjectsHint_other": "Vuoto = valore del piano ({{count}} progetti)",
+      "saved": "Licenza salvata",
+      "revoke": "Revoca",
+      "revoked": "Licenza revocata",
+      "revokeConfirm": "Revocare la licenza {{plan}} di {{name}}? Termina subito e resta nello storico."
     }
   },
   "project": {
@@ -296,7 +341,10 @@
     "too_many_attempts": "Troppi tentativi: riprova tra {{retryAfterSeconds}} secondi",
     "invalid_tempo_changes": "I cambi di tempo devono avere passi crescenti e BPM tra 20 e 400",
     "unsupported_audio": "Formato audio non supportato (mp3, ogg, wav, flac, m4a, aac, webm)",
-    "audio_too_large": "Il file audio supera i 20 MB"
+    "audio_too_large": "Il file audio supera i 20 MB",
+    "invalid_license_period": "La fine della licenza deve essere dopo l'inizio",
+    "invalid_license_limit": "Le licenze Gold non hanno un limite di progetti",
+    "license_not_manual": "Le licenze pagate si gestiscono dal fornitore di pagamento"
   },
   "editor": {
     "tools": {
