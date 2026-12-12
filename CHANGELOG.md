@@ -5,6 +5,8 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 ## [Unreleased]
 
+## [1.3.0] — 2026-12-12
+
 ### Aggiunto
 - **Cambi di tempo nei brani**: elenco di cambi (dal passo lento X a Y BPM) nel dialogo del brano;
   durata, classe di merito, riproduzione, contatore ed esportazione video seguono la mappa dei tempi.
@@ -15,6 +17,10 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
   velocità variabile senza cambiare l'intonazione e scostamento fine in millisecondi.
 - Formato `.choreion` alla versione di schema 3, con l'audio dei brani nell'archivio (i file
   precedenti si importano ancora).
+
+### Corretto
+- Il contatore mostrava "battito 0" durante lo stacco iniziale.
+- Riattivando l'audio in riproduzione si sovrapponevano più tracce sfasate.
 
 ## [1.2.0] — 2026-12-13
 
