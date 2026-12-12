@@ -130,3 +130,12 @@ export function panBy(view: View, dx: number, dy: number): View {
   const b = toWorld(view, view.ax + dx, view.ay + dy)
   return { ...view, center: { x: view.center.x - (b.x - a.x), y: view.center.y - (b.y - a.y) } }
 }
+
+/**
+ * Rotation of the jury box inside the field: 0 keeps it aligned with the jury edge (it turns with
+ * the field); 180 when that would show the text upside down on screen.
+ */
+export function juryLabelRotation(viewRotation: number): number {
+  const r = normalize(viewRotation)
+  return r > 90 && r < 270 ? 180 : 0
+}

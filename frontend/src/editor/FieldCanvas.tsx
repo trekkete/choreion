@@ -20,6 +20,7 @@ import { beatCount, beatOfIndex, buildTracks, facingAt, positionAt } from '../do
 import {
   angleDelta,
   groupTransform,
+  juryLabelRotation,
   juryView,
   normalize,
   panBy,
@@ -634,7 +635,14 @@ export function FieldCanvas({
                 strokeScaleEnabled={false}
                 listening={false}
               />
-              <Group x={0} y={-0.9} scaleY={-1} rotation={upright} listening={false}>
+              {/* Jury box: rotates with the field, flipped only when it would read upside down */}
+              <Group
+                x={0}
+                y={-0.9}
+                scaleY={-1}
+                rotation={juryLabelRotation(view.rotation)}
+                listening={false}
+              >
                 <Rect
                   x={-4}
                   y={-0.7}

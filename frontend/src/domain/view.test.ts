@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   angleDelta,
+  juryLabelRotation,
   juryView,
   panBy,
   rotationForFacing,
@@ -56,5 +57,11 @@ describe('view', () => {
     expect(right.y).toBeGreaterThan(0)
     expect(angleDelta(350, 10)).toBe(20)
     expect(angleDelta(10, 350)).toBe(-20)
+  })
+
+  it('keeps the jury box on the jury edge and readable', () => {
+    expect([0, 30, 89, 91, 180, 269, 271, -30].map(juryLabelRotation)).toEqual([
+      0, 0, 0, 180, 180, 180, 0, 0,
+    ])
   })
 })
