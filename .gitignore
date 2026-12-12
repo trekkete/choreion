@@ -1,6 +1,16 @@
 # Never commit PDFs (FISB regulations and example choreographies stay local)
 *.pdf
 
+# Sample music from the user (MuseScore exports) stays local too
+docs/*.mp3
+docs/*.ogg
+docs/*.wav
+docs/*.mid
+docs/*.midi
+docs/*.musicxml
+docs/*.mxl
+docs/*.mscz
+
 # Secrets
 .env
 

@@ -2,9 +2,14 @@ package it.trekkete.choreion.content;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.List;
 import java.util.UUID;
 
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -39,6 +44,12 @@ public class Piece {
     @Column(name = "length_steps", nullable = false)
     private int lengthSteps;
 
+    /** Tempo changes from the piece BPM (D72), ascending by beat. */
+    @Convert(converter = TempoChangesConverter.class)
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "tempo_changes", nullable = false, columnDefinition = "jsonb")
+    private List<TempoChange> tempoChanges = List.of();
+
     @Enumerated(EnumType.STRING)
     @Column(name = "merit_class_override")
     private MeritClass meritClassOverride;
@@ -67,13 +78,21 @@ public class Piece {
     public int getLengthSteps() { return lengthSteps; }
     public void setLengthSteps(int lengthSteps) { this.lengthSteps = lengthSteps; }
 
-    /** Derived: slow steps × 120 / BPM (a slow step lasts two beats). */
-    public BigDecimal getDurationSeconds() {
-        return durationOf(lengthSteps, bpm);
+    public List<TempoChange> getTempoChanges() { return tempoChanges; }
+    public void setTempoChanges(List<TempoChange> tempoChanges) {
+        this.tempoChanges = tempoChanges == null ? List.of() : List.copyOf(tempoChanges);
     }
 
-    public static BigDecimal durationOf(int lengthSteps, int bpm) {
-        return BigDecimal.valueOf(lengthSteps * 120L).divide(BigDecimal.valueOf(bpm), 2, RoundingMode.HALF_UP);
+    /**
+     * Derived: time of the 2 × slow steps beats, i.e. slow steps × 120 / BPM at constant tempo, with
+     * the tempo changes applied otherwise (D69, D72).
+     */
+    public BigDecimal getDurationSeconds() {
+        return durationOf(lengthSteps, bpm, tempoChanges);
+    }
+
+    public static BigDecimal durationOf(int lengthSteps, int bpm, List<TempoChange> changes) {
+        return BigDecimal.valueOf(TempoMap.seconds(bpm, changes, 2.0 * lengthSteps)).setScale(2, RoundingMode.HALF_UP);
     }
     public MeritClass getMeritClassOverride() { return meritClassOverride; }
     public void setMeritClassOverride(MeritClass meritClassOverride) { this.meritClassOverride = meritClassOverride; }

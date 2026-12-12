@@ -3,6 +3,15 @@
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo
 [Semantic Versioning](https://semver.org/lang/it/).
 
+## [Unreleased]
+
+### Aggiunto
+- **Cambi di tempo nei brani**: elenco di cambi (dal passo lento X a Y BPM) nel dialogo del brano;
+  durata, classe di merito, riproduzione, contatore ed esportazione video seguono la mappa dei tempi.
+- **Importazione dal MIDI di MuseScore**: BPM, passi lenti e cambi di tempo ricavati dal file
+  (la prima battuta è lo stacco), con avvisi se il metro non è 4/4.
+- Formato `.choreion` alla versione di schema 3 (i file precedenti si importano ancora).
+
 ## [1.2.0] — 2026-12-13
 
 ### Aggiunto

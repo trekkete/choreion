@@ -173,6 +173,9 @@ public class ContentService {
         piece.setSection(request.section());
         piece.setBpm(request.bpm());
         piece.setLengthSteps(request.lengthSteps());
+        List<TempoChange> changes = request.tempoChanges() == null ? List.of() : request.tempoChanges();
+        TempoMap.validate(changes);
+        piece.setTempoChanges(changes);
         piece.setMeritClassOverride(request.meritClassOverride());
         piece.setFlagBearersInvolved(request.flagBearersInvolved());
     }

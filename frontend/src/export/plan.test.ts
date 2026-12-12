@@ -4,12 +4,12 @@ import { easeAngle, planFrames, safeFileName } from './plan'
 describe('export plan', () => {
   it('spreads frames over the music time', () => {
     // 19 beats at 120 BPM = 9.5 s; at 10 fps = 96 frames, last on the end beat.
-    const plan = planFrames(0, 19, 120, 10)
+    const plan = planFrames(0, 19, { bpm: 120 }, 10)
     expect(plan.beats).toHaveLength(96)
     expect(plan.beats[0]).toBe(0)
     expect(plan.beats.at(-1)).toBe(19)
     expect(plan.frameSeconds).toBeCloseTo(0.1)
-    expect(planFrames(5, 5, 120, 10).beats).toHaveLength(2)
+    expect(planFrames(5, 5, { bpm: 120 }, 10).beats).toHaveLength(2)
   })
 
   it('eases angles the short way round', () => {

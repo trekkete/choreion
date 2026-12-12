@@ -29,6 +29,7 @@ import it.trekkete.choreion.content.Movement;
 import it.trekkete.choreion.content.MovementRepository;
 import it.trekkete.choreion.content.Piece;
 import it.trekkete.choreion.content.PieceRepository;
+import it.trekkete.choreion.content.TempoMap;
 import it.trekkete.choreion.document.ProjectDocument.AthleteDoc;
 import it.trekkete.choreion.document.ProjectDocument.ChoreographyDoc;
 import it.trekkete.choreion.document.ProjectDocument.MovementDoc;
@@ -86,7 +87,7 @@ public class DocumentService {
                 : movements.findAllByChoreographyIdIn(choreoIds).stream()
                         .collect(Collectors.groupingBy(Movement::getChoreographyId));
         List<PieceDoc> pieceDocs = pieceList.stream().map(p -> new PieceDoc(p.getId(), p.getName(), p.getSortOrder(),
-                p.getSection(), p.getBpm(), p.getLengthSteps(), p.getMeritClassOverride(),
+                p.getSection(), p.getBpm(), p.getLengthSteps(), p.getTempoChanges(), p.getMeritClassOverride(),
                 p.isFlagBearersInvolved(),
                 choreosByPiece.getOrDefault(p.getId(), List.of()).stream()
                         .sorted(Comparator.comparingInt(Choreography::getStartStep).thenComparing(Choreography::getName))
@@ -166,6 +167,7 @@ public class DocumentService {
             piece.setSection(pieceDoc.section());
             piece.setBpm(pieceDoc.bpm());
             piece.setLengthSteps(pieceDoc.lengthSteps());
+            piece.setTempoChanges(pieceDoc.tempoChanges());
             piece.setMeritClassOverride(pieceDoc.meritClassOverride());
             piece.setFlagBearersInvolved(pieceDoc.flagBearersInvolved());
             pieces.save(piece);
@@ -213,6 +215,7 @@ public class DocumentService {
             requireUnique(allIds, pieceDoc.id());
             Piece piece = new Piece(pieceDoc.id(), document.project().id());
             piece.setFlagBearersInvolved(pieceDoc.flagBearersInvolved());
+            TempoMap.validate(pieceDoc.tempoChanges());
             List<Choreography> timeline = new ArrayList<>();
             Map<UUID, Set<UUID>> movingAthletes = new HashMap<>();
             for (ChoreographyDoc choreoDoc : pieceDoc.choreographies()) {

@@ -66,6 +66,26 @@ class ContentIntegrationTests extends IntegrationTest {
     }
 
     @Test
+    void tempoChangesAreStoredAndChangeTheDuration() throws Exception {
+        Response r = post(base() + "/pieces", editor, Map.of("name", "Sepol", "section", "PERCUSSION", "bpm", 175,
+                "lengthSteps", 21, "tempoChanges", List.of(Map.of("beat", 31, "bpm", 80)), "flagBearersInvolved", false));
+        assertThat(r.status()).isEqualTo(201);
+        assertThat(r.json().path("tempoChanges").get(0).path("bpm").asInt()).isEqualTo(80);
+        // 31 beats at 175 + 11 beats at 80 = 18.88 s -> class B (14.40 s and class C without the change).
+        assertThat(r.json().path("durationSeconds").asDouble()).isEqualTo(18.88);
+        assertThat(r.json().path("meritClass").asString()).isEqualTo("B");
+
+        Response invalid = post(base() + "/pieces", editor, Map.of("name", "x", "section", "BOTH", "bpm", 120,
+                "lengthSteps", 10, "tempoChanges", List.of(Map.of("beat", 9, "bpm", 90), Map.of("beat", 3, "bpm", 100)),
+                "flagBearersInvolved", false));
+        assertThat(invalid.status()).isEqualTo(400);
+        assertThat(invalid.code()).isEqualTo("invalid_tempo_changes");
+
+        JsonNode piece = get(base() + "/document", editor).json().path("pieces").get(0);
+        assertThat(piece.path("tempoChanges").get(0).path("beat").asDouble()).isEqualTo(31.0);
+    }
+
+    @Test
     void piecesCanBeReordered() throws Exception {
         UUID first = createPiece(editor, project, "BOTH", false);
         UUID second = createPiece(editor, project, "BOTH", false);

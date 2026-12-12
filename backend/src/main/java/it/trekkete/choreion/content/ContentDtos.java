@@ -33,11 +33,13 @@ public final class ContentDtos {
 
     /** {@code durationSeconds} is derived from {@code lengthSteps} and {@code bpm} (D69). */
     public record PieceDto(UUID id, String name, int sortOrder, PieceSection section, int bpm,
-            int lengthSteps, BigDecimal durationSeconds, MeritClass meritClass, MeritClass computedMeritClass,
+            int lengthSteps, List<TempoChange> tempoChanges, BigDecimal durationSeconds, MeritClass meritClass,
+            MeritClass computedMeritClass,
             MeritClass meritClassOverride, boolean flagBearersInvolved) {
         public static PieceDto of(Piece p) {
             return new PieceDto(p.getId(), p.getName(), p.getSortOrder(), p.getSection(), p.getBpm(),
-                    p.getLengthSteps(), p.getDurationSeconds(), p.getEffectiveMeritClass(), p.getComputedMeritClass(),
+                    p.getLengthSteps(), p.getTempoChanges(), p.getDurationSeconds(), p.getEffectiveMeritClass(),
+                    p.getComputedMeritClass(),
                     p.getMeritClassOverride(), p.isFlagBearersInvolved());
         }
     }
@@ -47,6 +49,7 @@ public final class ContentDtos {
             @NotNull PieceSection section,
             @Min(20) @Max(400) int bpm,
             @Min(1) @Max(10000) int lengthSteps,
+            List<@NotNull TempoChange> tempoChanges,
             MeritClass meritClassOverride,
             boolean flagBearersInvolved) {
     }

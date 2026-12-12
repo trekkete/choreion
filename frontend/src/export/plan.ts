@@ -1,3 +1,5 @@
+import { beatToSeconds, secondsToBeat, type TempoSource } from '../domain/tempo'
+
 // Frame planning for the exported animation: one frame every 1/fps seconds of music.
 export interface FramePlan {
   /** Beat (absolute in the piece) shown by each frame. */
@@ -7,18 +9,19 @@ export interface FramePlan {
 }
 
 /**
- * Frames covering [start, end] (beats) at the piece BPM: the last frame always shows the end, and
- * very short ranges still produce at least two frames.
+ * Frames covering [start, end] (beats) evenly in time, following the tempo map: the last frame
+ * always shows the end, and very short ranges still produce at least two frames.
  */
-export function planFrames(start: number, end: number, bpm: number, fps: number): FramePlan {
-  const seconds = Math.max(0, ((end - start) * 60) / bpm)
+export function planFrames(start: number, end: number, piece: TempoSource, fps: number): FramePlan {
+  const t0 = beatToSeconds(piece, start)
+  const seconds = Math.max(0, beatToSeconds(piece, end) - t0)
   const count = Math.max(2, Math.ceil(seconds * fps) + 1)
-  const beatsPerFrame = (end - start) / (count - 1)
+  const frameSeconds = seconds / (count - 1)
   return {
     beats: Array.from({ length: count }, (_, i) =>
-      i === count - 1 ? end : start + i * beatsPerFrame,
+      i === count - 1 ? end : secondsToBeat(piece, t0 + i * frameSeconds),
     ),
-    frameSeconds: seconds / (count - 1) || 1 / fps,
+    frameSeconds: frameSeconds || 1 / fps,
   }
 }
 

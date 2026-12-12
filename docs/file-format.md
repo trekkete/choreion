@@ -20,7 +20,7 @@ stesso contenuto (decisioni D6 e D22). Il file è un archivio **ZIP**, come un `
 ```json
 {
   "format": "choreion-project",
-  "schemaVersion": 2,
+  "schemaVersion": 3,
   "appVersion": "0.1.0",
   "exportedAt": "2026-12-12T10:00:00Z"
 }
@@ -32,7 +32,7 @@ stesso contenuto (decisioni D6 e D22). Il file è un archivio **ZIP**, come un `
   vanno migrate in lettura (`ProjectFileCodec.read`).
 - `appVersion` ed `exportedAt` sono solo informativi.
 
-### `project.json` (schema versione 2)
+### `project.json` (schema versione 3)
 
 ```jsonc
 {
@@ -59,7 +59,10 @@ stesso contenuto (decisioni D6 e D22). Il file è un archivio **ZIP**, come un `
       "sortOrder": 1,
       "section": "BOTH",                 // WINDS | PERCUSSION | BOTH
       "bpm": 112,                        // riferiti al passo veloce
-      "lengthSteps": 20,                 // lunghezza del brano in passi lenti; durata = 20 × 120 / 112 s
+      "lengthSteps": 20,                 // lunghezza del brano in passi lenti
+      "tempoChanges": [                  // cambi di tempo (D72), per battito crescente; [] = tempo costante
+        { "beat": 31, "bpm": 80 }        // dal battito 31 (passo lento 16) a 80 BPM
+      ],
       "meritClassOverride": null,        // null = classe calcolata dalla durata (E..A)
       "flagBearersInvolved": false,
       "choreographies": [
@@ -90,9 +93,10 @@ stesso contenuto (decisioni D6 e D22). Il file è un archivio **ZIP**, come un `
 |---|---|---|
 | 1 | 1.0.0 | i brani hanno `durationSeconds` |
 | 2 | 1.1.0 | i brani hanno `lengthSteps` (passi lenti); la durata in secondi non è salvata ma calcolata (D69) |
+| 3 | 1.3.0 | i brani hanno `tempoChanges` (D72); i file con schema 1–2 si importano con `tempoChanges` vuoto |
 
 All'importazione un file versione 1 viene convertito: `lengthSteps = max(1, round(durationSeconds × bpm / 120))`.
-I file esportati con lo schema 2 non si aprono con Choreion 1.0.0.
+I file esportati con uno schema non si aprono con le versioni dell'app precedenti a quello schema.
 
 ## Regole e semantica
 
@@ -108,8 +112,12 @@ I file esportati con lo schema 2 non si aprono con Choreion 1.0.0.
   iniziale). Lento: N + 1. Veloce: 2N.
 - Un atleta non può avere spostamenti in due coreografie dello stesso brano che si sovrappongono nel
   tempo. Gli sbandieratori possono avere spostamenti solo nei brani con `flagBearersInvolved`.
-- **Durata di un brano** = `lengthSteps × 120 / bpm` secondi (un passo lento dura due battiti); da
-  essa dipende la classe di merito, se `meritClassOverride` è `null`.
+- **Tempo**: `bpm` vale dal battito 0 (e per lo stacco che lo precede) fino al primo elemento di
+  `tempoChanges`; ogni cambio vale da `beat` in poi. `beat` è sulla linea temporale (0 = posizione di
+  partenza, passo lento k sul battito 2k − 1), anche frazionario.
+- **Durata di un brano** = tempo dei primi `2 × lengthSteps` battiti secondo la mappa dei tempi
+  (`lengthSteps × 120 / bpm` a tempo costante); da essa dipende la classe di merito, se
+  `meritClassOverride` è `null`.
 - Iniziali: massimo 2 caratteri, uniche all'interno della categoria.
 - **Esclusi** dal file: utenti, assegnazioni ai progetti, mapping utente↔atleta, versioni salvate,
   password.

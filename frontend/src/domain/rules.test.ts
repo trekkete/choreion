@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { PieceDoc } from '../api/types'
 import {
-  choreographySeconds,
   meritClassOf,
   nextFreeStep,
   orderedChoreographies,
@@ -19,6 +18,7 @@ const piece = (starts: Array<[number, number]>): PieceDoc => ({
   section: 'BOTH',
   bpm: 120,
   lengthSteps: 17,
+  tempoChanges: [],
   meritClassOverride: null,
   flagBearersInvolved: false,
   choreographies: starts.map(([startStep, lengthSteps], i) => ({
@@ -59,10 +59,6 @@ describe('domain rules', () => {
     expect(orderedChoreographies(p).map((c) => c.startStep)).toEqual([1, 15])
     expect(nextFreeStep(p)).toBe(35)
     expect(nextFreeStep(piece([]))).toBe(1)
-  })
-
-  it('derives durations from BPM of the fast step', () => {
-    expect(choreographySeconds(10, 120)).toBeCloseTo(9.5)
   })
 
   it('derives the duration from slow steps and BPM', () => {

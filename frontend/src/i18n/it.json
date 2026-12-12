@@ -234,7 +234,22 @@
     "untilEndUnavailable": "Fino a fine brano: la partenza è oltre l'ultimo passo ({{end}})",
     "pieceSteps": "Durata in passi lenti",
     "stepsShort": "{{steps}} passi lenti",
-    "durationComputed": "Durata risultante: {{seconds}} s (passi × 120 / BPM)"
+    "durationComputed": "Durata risultante: {{seconds}} s",
+    "tempo": {
+      "title": "Tempo",
+      "importMidi": "Importa da MIDI (MuseScore)",
+      "midiInvalid": "Il file non è un MIDI valido.",
+      "midiImported_one": "Dal MIDI: {{bpm}} BPM, {{steps}} passi lenti, {{count}} cambio di tempo. Controlla e salva.",
+      "midiImported_other": "Dal MIDI: {{bpm}} BPM, {{steps}} passi lenti, {{count}} cambi di tempo. Controlla e salva.",
+      "warnings": {
+        "not_4_4": "Attenzione: il metro non è sempre 4/4.",
+        "no_notes": "Attenzione: il MIDI non contiene note.",
+        "no_stacco": "Attenzione: la prima battuta non sembra uno stacco."
+      },
+      "constant": "Tempo costante a {{bpm}} BPM.",
+      "fromStep": "Dal passo lento",
+      "add": "Aggiungi cambio di tempo"
+    }
   },
   "errors": {
     "generic": "Si è verificato un errore",
@@ -268,7 +283,8 @@
     "mail_failed": "Invio dell'email non riuscito",
     "encryption_key_missing": "Manca la chiave di cifratura sul server (CHOREION_ENCRYPTION_KEY)",
     "integrity_violation": "L'operazione è in conflitto con dati esistenti",
-    "too_many_attempts": "Troppi tentativi: riprova tra {{retryAfterSeconds}} secondi"
+    "too_many_attempts": "Troppi tentativi: riprova tra {{retryAfterSeconds}} secondi",
+    "invalid_tempo_changes": "I cambi di tempo devono avere passi crescenti e BPM tra 20 e 400"
   },
   "editor": {
     "tools": {

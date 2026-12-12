@@ -3,13 +3,13 @@ import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ChoreographyDoc, PieceDoc, ProjectDocument } from '../../api/types'
 import {
-  choreographySeconds,
   effectiveMeritClass,
   endStep,
   orderedChoreographies,
   pieceDurationSeconds,
   pieceSlowSteps,
 } from '../../domain/rules'
+import { bpmLabel, choreographySeconds } from '../../domain/tempo'
 import { beatCount, startBeat } from '../../domain/timeline'
 import { EditorToolbar } from '../../editor/EditorToolbar'
 import { useEditor } from '../../editor/editorStore'
@@ -79,7 +79,7 @@ export function PieceOverview({ doc, piece, editing, showWarnings, myAthleteId }
           · {t('project.stepsRange', { from: selected.startStep, to: endStep(selected) })} ·{' '}
           {t('project.stepsSummary', {
             steps: selected.lengthSteps,
-            seconds: choreographySeconds(selected.lengthSteps, piece.bpm).toFixed(1),
+            seconds: choreographySeconds(piece, selected).toFixed(1),
           })}{' '}
           · {t('project.movingAthletes', { count: selected.movements.length })}
         </Typography>
@@ -206,7 +206,7 @@ function PieceHeader({
           color="primary"
           variant="outlined"
         />
-        <Chip size="small" label={`${piece.bpm} BPM`} variant="outlined" />
+        <Chip size="small" label={bpmLabel(piece)} variant="outlined" />
         <Chip
           size="small"
           label={`${t('project.stepsShort', { steps: piece.lengthSteps })} · ${t('common.seconds', { value: pieceDurationSeconds(piece) })}`}

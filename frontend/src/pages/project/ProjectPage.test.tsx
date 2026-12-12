@@ -43,6 +43,7 @@ const document: ProjectDocument = {
       section: 'BOTH',
       bpm: 120,
       lengthSteps: 17,
+      tempoChanges: [],
       meritClassOverride: null,
       flagBearersInvolved: false,
       choreographies: [
