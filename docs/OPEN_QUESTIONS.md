@@ -259,7 +259,7 @@ Cosa succede ai progetti quando la licenza scade, viene disdetta, o si passa da 
 più progetti di N?
 **Proposta**: nessuna cancellazione; i progetti oltre il limite (o tutti, se la licenza è scaduta)
 diventano in sola lettura per il proprietario, mentre gli atleti invitati continuano a consultarli.
-Esportazione  sempre consentita.
+Esportazione `.choreion` sempre consentita.
 
 ### Q34 — Ruoli nei progetti
 Con l'auto-registrazione, i ruoli globali EDITOR/USER vanno sostituiti da ruoli per progetto
