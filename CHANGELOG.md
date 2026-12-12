@@ -3,7 +3,7 @@
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo
 [Semantic Versioning](https://semver.org/lang/it/).
 
-## [Unreleased]
+## [1.1.0] — 2026-12-13
 
 ### Modificato
 - **I brani si definiscono in passi lenti**: si inseriscono numero di passi lenti e BPM, la durata

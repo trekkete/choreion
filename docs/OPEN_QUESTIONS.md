@@ -209,3 +209,25 @@ I BPM del brano si riferiscono al passo veloce (1 battito = 1 passo veloce, quin
 battiti)?
 **Proposta**: sì.
 Risposta: sì.
+
+---
+
+## Audio del brano (2026-12-13)
+
+### Q27 — Conteggio dei passi e stacco
+Lo stacco occupa la prima battuta (i primi 2 passi lenti) e la musica parte al 3° passo lento. Nella
+numerazione delle coreografie, il "passo 1" è il primo passo dello stacco (quindi le coreografie
+partono di solito dal passo 3) oppure il primo passo dopo lo stacco (e lo stacco va considerato
+"fuori" dalla linea temporale)?
+Risposta:
+
+### Q28 — Cambi di tempo
+I brani possono avere variazioni di velocità (accelerando/rallentando, cambi di BPM), che il
+regolamento riconosce come difficoltà aggiuntiva? Se sì, la mappa dei tempi del MIDI diventa
+necessaria e la durata in secondi non sarà più semplicemente passi × 120 / BPM.
+Risposta:
+
+### Q29 — Metro
+I brani sono sempre in 4/4 (un passo lento = 2 movimenti, una battuta = 2 passi lenti)? Ci sono
+brani in 2/4, 3/4 o 6/8?
+Risposta:
