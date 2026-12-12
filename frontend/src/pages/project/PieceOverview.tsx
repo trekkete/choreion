@@ -7,6 +7,7 @@ import {
   effectiveMeritClass,
   endStep,
   orderedChoreographies,
+  pieceSlowSteps,
 } from '../../domain/rules'
 import { beatCount, startBeat } from '../../domain/timeline'
 import { EditorToolbar } from '../../editor/EditorToolbar'
@@ -181,9 +182,8 @@ function PieceHeader({
 }) {
   const { t } = useTranslation()
   const choreographies = orderedChoreographies(piece)
-  // Slow steps available in the piece (a slow step = 2 beats), at least up to the last choreography.
-  const pieceSteps = Math.ceil((piece.durationSeconds * piece.bpm) / 120)
-  const total = Math.max(pieceSteps, ...choreographies.map(endStep), 1)
+  // Slow steps of the piece, at least up to the last choreography.
+  const total = Math.max(pieceSlowSteps(piece), ...choreographies.map(endStep), 1)
   const meritClass = effectiveMeritClass(piece)
   return (
     <>

@@ -74,6 +74,7 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
 | D65 | 2026-12-12 | Vista libera: pan e zoom, rotazione a scatti di 15°, centratura sull'atleta scelto (lista, frecce o clic nella lista atleti) | Requisito "navigazione libera tra gli atleti ruotando la visuale" |
 | D66 | 2026-12-12 | Riproduzione del brano intero o della sola coreografia; durata del brano = massimo tra durata musicale e fine dell'ultima coreografia; velocità 0,5×–2×; fluido/a scatti ricordato nel browser; percorsi mostrabili a richiesta; Spazio e frecce da tastiera | Requisiti playback (play/pausa, stop, progressivo dei passi) |
 | D67 | 2026-12-12 | Movimento "a scatti": l'atleta salta al passo successivo quando ne raggiunge il battito | Corrisponde al conteggio dei passi |
+| D68 | 2026-12-13 | Lunghezza del brano in passi lenti = durata × BPM / 120 arrotondata, unica formula per linea temporale, riproduzione e dialoghi; nuova coreografia/modifica con opzione "fino a fine brano" che calcola la durata dal passo di partenza (valore salvato, non legato: cambiando poi la durata del brano la coreografia non si allunga da sola) | Richiesta 2026-12-13: non inserire i passi a mano |
 
 ## Fase 0 — Fondamenta
 

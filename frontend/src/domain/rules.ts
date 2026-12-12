@@ -67,6 +67,22 @@ export function endStep(choreography: { startStep: number; lengthSteps: number }
   return choreography.startStep + choreography.lengthSteps - 1
 }
 
+/**
+ * Length of the piece in slow steps, from the music: a slow step lasts two beats of the BPM
+ * (D40), so steps = duration × BPM / 120, rounded to the nearest step.
+ */
+export function pieceSlowSteps(piece: { durationSeconds: number; bpm: number }): number {
+  return Math.max(1, Math.round((piece.durationSeconds * piece.bpm) / 120))
+}
+
+/** Slow steps from `startStep` (included) to the end of the piece; 0 if it starts after the end. */
+export function stepsToPieceEnd(
+  piece: { durationSeconds: number; bpm: number },
+  startStep: number,
+): number {
+  return Math.max(0, pieceSlowSteps(piece) - startStep + 1)
+}
+
 /** First slow step after the last choreography of the piece: default start for a new one. */
 export function nextFreeStep(piece: PieceDoc): number {
   return piece.choreographies.reduce((max, c) => Math.max(max, endStep(c) + 1), 1)

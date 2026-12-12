@@ -3,6 +3,16 @@
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo
 [Semantic Versioning](https://semver.org/lang/it/).
 
+## [Unreleased]
+
+### Aggiunto
+- Nuova coreografia (o modifica) "fino a fine brano": la durata in passi lenti si calcola dal passo
+  di partenza fino all'ultimo passo del brano.
+
+### Corretto
+- Linea temporale e riproduzione usano la stessa lunghezza del brano in passi lenti (prima una
+  arrotondava per eccesso e l'altra al più vicino).
+
 ## [1.0.0] — 2026-12-12
 
 Prima versione della riscrittura di Choreion per la Grande Squadra FISB (Regolamento Tecnico

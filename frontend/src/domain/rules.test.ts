@@ -5,8 +5,10 @@ import {
   meritClassOf,
   nextFreeStep,
   orderedChoreographies,
+  pieceSlowSteps,
   positionsFor,
   stepsFor,
+  stepsToPieceEnd,
 } from './rules'
 
 const piece = (starts: Array<[number, number]>): PieceDoc => ({
@@ -60,5 +62,13 @@ describe('domain rules', () => {
 
   it('derives durations from BPM of the fast step', () => {
     expect(choreographySeconds(10, 120)).toBeCloseTo(9.5)
+  })
+
+  it('measures the piece in slow steps from duration and BPM', () => {
+    // 17 s at 120 BPM = 34 beats = 17 slow steps.
+    expect(pieceSlowSteps({ durationSeconds: 17, bpm: 120 })).toBe(17)
+    expect(pieceSlowSteps({ durationSeconds: 19.5, bpm: 116 })).toBe(19) // 18.85 rounded
+    expect(stepsToPieceEnd({ durationSeconds: 17, bpm: 120 }, 11)).toBe(7)
+    expect(stepsToPieceEnd({ durationSeconds: 17, bpm: 120 }, 18)).toBe(0)
   })
 })

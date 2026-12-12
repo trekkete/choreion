@@ -230,7 +230,9 @@
     "importReplaceConfirm": "Sostituire tutto il contenuto del progetto con quello del file?",
     "replaced": "Contenuto sostituito dal file",
     "needsEditMode": "Entra in modifica per usare questa funzione",
-    "timeline": "Linea temporale del brano"
+    "timeline": "Linea temporale del brano",
+    "untilEnd": "Fino a fine brano (passo lento {{end}})",
+    "untilEndUnavailable": "Fino a fine brano: la partenza è oltre l'ultimo passo ({{end}})"
   },
   "errors": {
     "generic": "Si è verificato un errore",

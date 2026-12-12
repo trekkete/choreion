@@ -1,13 +1,16 @@
 // Playback time: absolute fast beats inside a piece (see domain/timeline.ts).
 import type { ChoreographyDoc, PieceDoc } from '../api/types'
-import { orderedChoreographies } from '../domain/rules'
+import { orderedChoreographies, pieceSlowSteps } from '../domain/rules'
 import { endBeat, startBeat } from '../domain/timeline'
 
 export type Scope = 'piece' | 'choreography'
 
-/** Last beat of the piece: the music duration, or the last choreography if it ends later. */
+/**
+ * Last beat of the piece: the beat of its last slow step (slow step k falls on beat 2k - 1), or the
+ * end of the last choreography if it goes beyond the music.
+ */
 export function pieceEndBeat(piece: PieceDoc): number {
-  const music = Math.round((piece.durationSeconds * piece.bpm) / 60)
+  const music = 2 * pieceSlowSteps(piece) - 1
   return Math.max(music, ...piece.choreographies.map(endBeat), 0)
 }
 
