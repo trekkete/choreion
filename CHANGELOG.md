@@ -3,7 +3,7 @@
 Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo
 [Semantic Versioning](https://semver.org/lang/it/).
 
-## [Unreleased]
+## [1.2.0] — 2026-12-13
 
 ### Aggiunto
 - Esportazione della riproduzione come **video (MP4, WebM) o GIF animata**: brano intero o singola
