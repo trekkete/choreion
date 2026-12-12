@@ -83,7 +83,8 @@ export interface PieceDoc {
   sortOrder: number
   section: PieceSection
   bpm: number
-  durationSeconds: number
+  /** Length of the piece in slow steps; the duration in seconds is derived (D69). */
+  lengthSteps: number
   meritClassOverride: MeritClass | null
   flagBearersInvolved: boolean
   choreographies: ChoreographyDoc[]
@@ -99,7 +100,7 @@ export interface PieceRequest {
   name: string
   section: PieceSection
   bpm: number
-  durationSeconds: number
+  lengthSteps: number
   meritClassOverride: MeritClass | null
   flagBearersInvolved: boolean
 }

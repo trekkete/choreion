@@ -7,6 +7,7 @@ import {
   effectiveMeritClass,
   endStep,
   orderedChoreographies,
+  pieceDurationSeconds,
   pieceSlowSteps,
 } from '../../domain/rules'
 import { beatCount, startBeat } from '../../domain/timeline'
@@ -201,7 +202,7 @@ function PieceHeader({
         <Chip size="small" label={`${piece.bpm} BPM`} variant="outlined" />
         <Chip
           size="small"
-          label={`${t('project.durationShort')} ${t('common.seconds', { value: piece.durationSeconds })}`}
+          label={`${t('project.stepsShort', { steps: piece.lengthSteps })} · ${t('common.seconds', { value: pieceDurationSeconds(piece) })}`}
           variant="outlined"
         />
         {!piece.flagBearersInvolved && (

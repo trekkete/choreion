@@ -65,6 +65,10 @@ altrimenti). Un progetto non visibile risponde `404`.
 | GET/PUT | `/projects/{id}/choreographies/{choreographyId}/movements` (PUT: più atleti insieme) |
 | PUT/DELETE | `/projects/{id}/choreographies/{choreographyId}/movements/{athleteId}` |
 
+Un brano si crea/modifica con `{name, section, bpm, lengthSteps, meritClassOverride, flagBearersInvolved}`:
+`lengthSteps` è la lunghezza in passi lenti; nelle risposte `durationSeconds` (= `lengthSteps × 120 / bpm`)
+e `meritClass` sono calcolati.
+
 Cambiando durata o andatura di una coreografia, gli spostamenti esistenti vengono ricampionati sul
 nuovo numero di passi mantenendo i punti di partenza e di arrivo.
 

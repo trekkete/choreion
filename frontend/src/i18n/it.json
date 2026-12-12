@@ -164,7 +164,6 @@
     "moveUp": "Sposta su",
     "moveDown": "Sposta giù",
     "bpm": "BPM",
-    "duration": "Durata (secondi)",
     "durationShort": "Durata",
     "section": "Sezione",
     "meritClass": "Classe",
@@ -232,7 +231,10 @@
     "needsEditMode": "Entra in modifica per usare questa funzione",
     "timeline": "Linea temporale del brano",
     "untilEnd": "Fino a fine brano (passo lento {{end}})",
-    "untilEndUnavailable": "Fino a fine brano: la partenza è oltre l'ultimo passo ({{end}})"
+    "untilEndUnavailable": "Fino a fine brano: la partenza è oltre l'ultimo passo ({{end}})",
+    "pieceSteps": "Durata in passi lenti",
+    "stepsShort": "{{steps}} passi lenti",
+    "durationComputed": "Durata risultante: {{seconds}} s (passi × 120 / BPM)"
   },
   "errors": {
     "generic": "Si è verificato un errore",

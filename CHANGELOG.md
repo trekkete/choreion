@@ -5,11 +5,19 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 ## [Unreleased]
 
+### Modificato
+- **I brani si definiscono in passi lenti**: si inseriscono numero di passi lenti e BPM, la durata
+  in secondi (e quindi la classe di merito) è calcolata come passi × 120 / BPM. I brani esistenti e
+  le versioni salvate vengono convertiti in automatico all'aggiornamento.
+- Formato `.choreion` alla versione di schema 2: i file della 1.0.0 si importano ancora (convertiti),
+  ma i file nuovi non si aprono con la 1.0.0.
+
 ### Aggiunto
 - Nuova coreografia (o modifica) "fino a fine brano": la durata in passi lenti si calcola dal passo
   di partenza fino all'ultimo passo del brano.
 
 ### Corretto
+- Il campo "Classe" del brano mostrava vuoto quando la classe era automatica.
 - Linea temporale e riproduzione usano la stessa lunghezza del brano in passi lenti (prima una
   arrotondava per eccesso e l'altra al più vicino).
 
