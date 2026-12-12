@@ -2,7 +2,21 @@
  * Saves a blob like a desktop application would: with the File System Access API when available
  * (the user picks the location), otherwise as a regular download.
  */
-export async function saveFile(blob: Blob, suggestedName: string): Promise<void> {
+export interface FileType {
+  description: string
+  accept: Record<string, string[]>
+}
+
+export const CHOREION_FILE: FileType = {
+  description: 'Choreion',
+  accept: { 'application/zip': ['.choreion'] },
+}
+
+export async function saveFile(
+  blob: Blob,
+  suggestedName: string,
+  type: FileType = CHOREION_FILE,
+): Promise<void> {
   const picker = (
     window as unknown as {
       showSaveFilePicker?: (options: unknown) => Promise<FileSystemFileHandle>
@@ -12,7 +26,7 @@ export async function saveFile(blob: Blob, suggestedName: string): Promise<void>
     try {
       const handle = await picker({
         suggestedName,
-        types: [{ description: 'Choreion', accept: { 'application/zip': ['.choreion'] } }],
+        types: [type],
       })
       const writable = await handle.createWritable()
       await writable.write(blob)

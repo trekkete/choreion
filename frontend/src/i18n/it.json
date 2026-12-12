@@ -376,5 +376,35 @@
     "rotateLeft": "Ruota la vista a sinistra",
     "rotateRight": "Ruota la vista a destra",
     "chooseAthlete": "Scegli l'atleta da seguire"
+  },
+  "export": {
+    "button": "Esporta video/GIF",
+    "title": "Esporta video o GIF",
+    "hint": "Viene esportata la riproduzione con la vista attuale ({{view}}) e le opzioni attive (fluido/a scatti, percorsi), alla velocità reale del brano.",
+    "scope": "Cosa esportare",
+    "scopes": {
+      "piece": "Tutto il brano \"{{name}}\"",
+      "choreography": "Solo la coreografia {{number}}: {{name}}"
+    },
+    "format": "Formato",
+    "formats": {
+      "mp4": "Video MP4",
+      "webm": "Video WebM",
+      "gif": "GIF animata"
+    },
+    "size": "Dimensione",
+    "sizes": {
+      "hd": "HD {{width}}×{{height}}",
+      "fullhd": "Full HD {{width}}×{{height}}",
+      "small": "Piccola {{width}}×{{height}}",
+      "vertical": "Verticale (telefono) {{width}}×{{height}}"
+    },
+    "overlay": "Titolo e contatore dei passi in sovrimpressione",
+    "summary": "Durata {{seconds}} s · {{fps}} fotogrammi al secondo.",
+    "gifNote": "Le GIF sono più pesanti dei video: per brani lunghi meglio un video.",
+    "start": "Esporta",
+    "progress": "Creazione in corso… {{percent}}%",
+    "done": "Esportazione completata",
+    "failed": "Esportazione non riuscita: {{message}}"
   }
 }

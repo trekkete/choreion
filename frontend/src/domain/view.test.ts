@@ -65,3 +65,21 @@ describe('view', () => {
     ])
   })
 })
+
+describe('canvas transform', () => {
+  it('matches toScreen for any rotation', async () => {
+    const { canvasTransform } = await import('./view')
+    for (const rotation of [0, 33, 180, 271]) {
+      const v = { scale: 17, center: { x: 2, y: 9 }, ax: 320, ay: 240, rotation }
+      const [a, b, c, d, e, f] = canvasTransform(v)
+      for (const p of [
+        { x: 0, y: 0 },
+        { x: -5.5, y: 12.25 },
+      ]) {
+        const expected = toScreen(v, p)
+        expect(a * p.x + c * p.y + e).toBeCloseTo(expected.x)
+        expect(b * p.x + d * p.y + f).toBeCloseTo(expected.y)
+      }
+    }
+  })
+})
