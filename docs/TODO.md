@@ -213,6 +213,11 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
       con accelerando/rallentando (oggi il modello assume BPM costante). Dal MIDI si potrebbero anche
       ricavare BPM e passi lenti del brano. Risposte Q27–Q29 → D70.
 
+- [ ] **Spostamento concentrato in un intervallo** (#37, Backlog; richiesta 2026-12-13): nell'editor, scegliere
+      in quali passi della coreografia l'atleta (o il gruppo) si muove, con la forma del percorso ricampionata solo
+      lì e passi sul posto prima e dopo (si preferiscono spostamenti decisi a movimenti molto lenti); generalizza
+      "Pausa all'inizio o alla fine". Insieme: i percorsi nuovi finiscono **girati verso la giuria** di default
+      (salvo casi rari), anche nei passi fermi dopo l'arrivo.
 - [ ] **Vista 3D delle coreografie** (#16, Backlog): sviluppo eventuale, quando la piattaforma sarà
       in produzione; da definire se solo vista in prospettiva in riproduzione o anche disegno.
 
