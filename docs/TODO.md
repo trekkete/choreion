@@ -57,6 +57,10 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
 | D48 | 2026-12-12 | Cambiando durata o andatura di una coreografia gli spostamenti vengono ricampionati (stessi estremi, passi equidistanti) | Evita di perdere il lavoro disegnato |
 | D49 | 2026-12-12 | Errori API come problem details (RFC 9457) con `code` stabile, tradotto dal frontend | i18n degli errori |
 | D50 | 2026-12-12 | Jackson 3: i campi primitivi mancanti nelle richieste valgono il default (false/0) | Richieste più tolleranti |
+| D51 | 2026-12-12 | Frontend: TanStack Query per lo stato del server, Zustand per lo stato UI (selezione, modalità, notifiche), react-router 8 | Cache e invalidazione automatiche; stato UI condiviso con il canvas della fase 3 |
+| D52 | 2026-12-12 | In fase 2 ogni operazione CRUD si salva subito sul server; undo/redo arriva con il disegno degli spostamenti (fase 3) | L'annullamento serve soprattutto sul disegno |
+| D53 | 2026-12-12 | Modalità di default all'apertura di un progetto: riproduzione; si entra in modifica col selettore (acquisisce il lock) | Il lock si prende solo quando serve |
+| D54 | 2026-12-12 | Esportazione con File System Access API (scelta del percorso, come un'app desktop), fallback a download | Requisito "salva come un documento" |
 
 ## Fase 0 — Fondamenta
 
@@ -96,14 +100,23 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
 
 ## Fase 2 — Frontend: base
 
-- [ ] Tema MUI (Material) con palette Choreion, layout app (app bar, drawer di navigazione) (D41)
-- [ ] Login, gestione token, logout, route protette
-- [ ] Lista progetti (per ruolo), pagina admin utenti/progetti/assegnazioni
-- [ ] Shell del progetto: sidebar brani → coreografie, pannello atleti, info brano (BPM, durata, classe)
-- [ ] Modello dati client + tipi TypeScript condivisi con il formato file
-- [ ] Store con undo/redo e salvataggio automatico debounced (D23); indicatore di stato
-- [ ] Banner "in sola lettura: progetto in modifica da X" (D24)
-- [ ] Impostazioni progetto: colori di categoria (D13), campo e snap (D38)
+- [x] Tema MUI (Material) con palette Choreion, layout app (app bar, drawer di navigazione, menù utente) (D41)
+- [x] Login, gestione token, logout, route protette, sessione scaduta → login
+- [x] Recupero password (richiesta e reimpostazione da link), profilo con cambio password
+- [x] Lista progetti per ruolo; admin: crea, importa `.choreion`, elimina
+- [x] Admin: utenti (crea, modifica, disattiva, imposta password, elimina), configurazione SMTP con email di prova
+- [x] Shell del progetto: brani → coreografie numerate, atleti per categoria con colori, info brano (sezione, classe, BPM, durata)
+- [x] Linea temporale del brano: coreografie per passo di partenza e pause nei vuoti (D36)
+- [x] CRUD di brani (con riordino), coreografie (andature di default per sezione), atleti
+- [x] Modalità riproduzione/modifica con lock: acquisizione, heartbeat, rilascio, banner "in modifica da X", sblocco forzato admin (D24/D39)
+- [x] Solo riproduzione su mobile e per gli utenti base
+- [x] Impostazioni progetto: campo, snap, griglia, colori di categoria (D13, D38)
+- [x] Utenti e atleti del progetto: assegnazione (admin) e mapping utente↔atleta (admin/editor)
+- [x] Versioni con nome: salva, ripristina, elimina (D23)
+- [x] Esporta su file (File System Access API + fallback) e sostituisci da file (D22, D54)
+- [x] Anteprima statica del campo (asse centrale, linea dei 6 m, griglia, giuria) in attesa del canvas
+- [x] Test: 16 (regole di dominio, client API, login, progetti, pagina progetto con lock e mobile)
+- [ ] Verifica visiva su browser reale (desktop e mobile)
 
 ## Fase 3 — Campo di gara e disegno
 
@@ -149,8 +162,8 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
 
 - [x] Specifica `docs/file-format.md` (manifest, schema JSON, versioning, migrazioni)
 - [ ] Serializzazione/deserializzazione nel frontend (round-trip testato: apri → salva = identico)
-- [ ] Esporta su file locale (File System Access API + fallback download)
-- [ ] UI di importazione: nuovo progetto (admin) o sostituzione di un progetto assegnato (admin/editor) (D22) — API pronta
+- [x] Esporta su file locale (File System Access API + fallback download)
+- [x] UI di importazione: nuovo progetto (admin) o sostituzione di un progetto assegnato (admin/editor) (D22)
 
 ## Fase 6 — Rilascio
 
