@@ -213,6 +213,11 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
       con accelerando/rallentando (oggi il modello assume BPM costante). Dal MIDI si potrebbero anche
       ricavare BPM e passi lenti del brano. Risposte Q27–Q29 → D70.
 
+- [ ] **Guida utente nel sito** (#40, Backlog; richiesta 2026-12-13): una sezione dell'app con la documentazione
+      che spiega come muoversi, cosa si può fare e come: primi passi, cosa può fare ogni ruolo (atleta, editor, admin),
+      riproduzione e viste, editor e strumenti di disegno (con scorciatoie), brani/tempi/audio, versioni e file,
+      amministrazione, glossario. Da decidere: pagine nella SPA (es. `/guida`, con link contestuali "?") o sito a
+      parte, testi Markdown tradotti (it/en), screenshot generati dalla prova end-to-end (#15).
 - [ ] **Spostamento concentrato in un intervallo** (#37, Backlog; richiesta 2026-12-13): nell'editor, scegliere
       in quali passi della coreografia l'atleta (o il gruppo) si muove, con la forma del percorso ricampionata solo
       lì e passi sul posto prima e dopo (si preferiscono spostamenti decisi a movimenti molto lenti); generalizza
