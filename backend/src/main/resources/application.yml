@@ -1,0 +1,34 @@
+spring:
+  application:
+    name: choreion
+  datasource:
+    url: ${CHOREION_DB_URL:jdbc:postgresql://localhost:5432/choreion}
+    username: ${CHOREION_DB_USERNAME:choreion}
+    password: ${CHOREION_DB_PASSWORD:choreion}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    locations: classpath:db/migration
+
+server:
+  port: 8080
+  shutdown: graceful
+  forward-headers-strategy: framework
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+choreion:
+  # Initial admin, created at startup only if no admin exists (implemented in phase 1).
+  bootstrap-admin:
+    email: ${CHOREION_ADMIN_EMAIL:}
+    password: ${CHOREION_ADMIN_PASSWORD:}

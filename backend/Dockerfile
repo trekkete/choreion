@@ -1,0 +1,22 @@
+# Build context: repository root (needs ./VERSION).
+FROM eclipse-temurin:21-jdk AS build
+WORKDIR /src
+COPY VERSION ./
+COPY backend/.mvn backend/.mvn
+COPY backend/mvnw backend/pom.xml backend/
+WORKDIR /src/backend
+RUN ./mvnw -B -q -Drevision="$(cat ../VERSION)" dependency:go-offline
+COPY backend/src src
+RUN ./mvnw -B -q -Drevision="$(cat ../VERSION)" -DskipTests package \
+    && cp target/choreion-backend-*.jar /app.jar
+
+FROM eclipse-temurin:21-jre
+RUN groupadd --system choreion && useradd --system --gid choreion choreion \
+    && apt-get update && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=build /app.jar /app/app.jar
+USER choreion
+EXPOSE 8080
+HEALTHCHECK --interval=15s --timeout=5s --start-period=60s --retries=5 \
+    CMD curl -fsS http://localhost:8080/actuator/health/readiness || exit 1
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "/app/app.jar"]

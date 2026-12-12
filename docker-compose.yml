@@ -1,0 +1,48 @@
+name: choreion
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: choreion
+      POSTGRES_USER: ${CHOREION_DB_USERNAME:-choreion}
+      POSTGRES_PASSWORD: ${CHOREION_DB_PASSWORD:?set CHOREION_DB_PASSWORD in .env}
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    image: ${CHOREION_IMAGE_PREFIX:-choreion}-backend:${CHOREION_VERSION:-local}
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    environment:
+      CHOREION_DB_URL: jdbc:postgresql://db:5432/choreion
+      CHOREION_DB_USERNAME: ${CHOREION_DB_USERNAME:-choreion}
+      CHOREION_DB_PASSWORD: ${CHOREION_DB_PASSWORD}
+      CHOREION_ADMIN_EMAIL: ${CHOREION_ADMIN_EMAIL:?set CHOREION_ADMIN_EMAIL in .env}
+      CHOREION_ADMIN_PASSWORD: ${CHOREION_ADMIN_PASSWORD:?set CHOREION_ADMIN_PASSWORD in .env}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    image: ${CHOREION_IMAGE_PREFIX:-choreion}-frontend:${CHOREION_VERSION:-local}
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${CHOREION_HTTP_PORT:-8080}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  db-data:

@@ -1,0 +1,10 @@
+{
+  "app": {
+    "title": "Choreion",
+    "subtitle": "Choreographies for the FISB Grande Squadra",
+    "frontendVersion": "Frontend v{{version}}",
+    "backendVersion": "Backend v{{version}}",
+    "backendChecking": "Backend: checking…",
+    "backendUnreachable": "Backend unreachable"
+  }
+}

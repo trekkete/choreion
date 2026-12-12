@@ -1,0 +1,7 @@
+**/node_modules
+**/dist
+**/target
+**/*.pdf
+.git
+.env
+docs
