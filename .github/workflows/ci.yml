@@ -45,7 +45,10 @@ jobs:
       - uses: actions/checkout@v7
       - name: Build Docker images (no push)
         run: docker compose build
+        # Only the build is exercised: compose still needs every required variable to be set.
         env:
           CHOREION_DB_PASSWORD: ci
           CHOREION_ADMIN_EMAIL: ci@example.com
-          CHOREION_ADMIN_PASSWORD: ci
+          CHOREION_ADMIN_PASSWORD: ci-password
+          CHOREION_JWT_SECRET: ci-secret-ci-secret-ci-secret-ci-secret
+          CHOREION_ENCRYPTION_KEY: MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTIzNDU2Nzg5MDE=
