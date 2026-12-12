@@ -11,6 +11,7 @@ import java.util.HexFormat;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -80,6 +81,17 @@ public class PasswordResetService {
                 .orElseThrow(() -> ApiException.badRequest("invalid_token", "Invalid or expired token"));
         stored.markUsed(now);
         userService.setPassword(stored.getUserId(), newPassword);
+    }
+
+    /** Daily removal of tokens that can no longer be used. */
+    @Scheduled(cron = "0 30 3 * * *")
+    @Transactional
+    public int cleanup() {
+        int removed = tokens.deleteExpiredOrUsed(Instant.now(clock));
+        if (removed > 0) {
+            log.info("Removed {} expired or used password reset tokens", removed);
+        }
+        return removed;
     }
 
     static String sha256(String value) {
