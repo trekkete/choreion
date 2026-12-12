@@ -1,36 +1,5 @@
-:root {
-  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
-  color: #1d2433;
-  background: #f5f6f8;
-  /* Default category colours (configurable per project, see docs/TODO.md). */
-  --color-flag-bearer: #f2c744;
-  --color-wind: #f07f2c;
-  --color-percussion: #1fb36a;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  min-height: 100vh;
-}
-
-.splash {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 100vh;
-  gap: 0.5rem;
-  text-align: center;
-}
-
-.splash footer {
-  display: flex;
-  gap: 1.5rem;
-  margin-top: 2rem;
-  font-size: 0.85rem;
-  color: #6b7280;
+html,
+body,
+#root {
+  height: 100%;
 }

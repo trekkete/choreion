@@ -1,0 +1,357 @@
+import ArrowBackIcon from '@mui/icons-material/ArrowBack'
+import DownloadIcon from '@mui/icons-material/Download'
+import DriveFileRenameOutlineIcon from '@mui/icons-material/DriveFileRenameOutline'
+import EditIcon from '@mui/icons-material/Edit'
+import HistoryIcon from '@mui/icons-material/History'
+import LockIcon from '@mui/icons-material/Lock'
+import MoreVertIcon from '@mui/icons-material/MoreVert'
+import PeopleIcon from '@mui/icons-material/People'
+import PlayArrowIcon from '@mui/icons-material/PlayArrow'
+import SettingsIcon from '@mui/icons-material/Settings'
+import UploadFileIcon from '@mui/icons-material/UploadFile'
+import {
+  Alert,
+  Box,
+  Button,
+  Chip,
+  CircularProgress,
+  Divider,
+  IconButton,
+  ListItemIcon,
+  Menu,
+  MenuItem,
+  Paper,
+  ToggleButton,
+  ToggleButtonGroup,
+  Typography,
+} from '@mui/material'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useNavigate, useParams } from 'react-router'
+import { ApiError } from '../../api/client'
+import { projectApi } from '../../api/endpoints'
+import { errorMessage } from '../../app/errors'
+import { useApiMutation, useIsDesktop } from '../../app/hooks'
+import { isAdmin, useAuth } from '../../auth/authStore'
+import { CenteredSpinner } from '../../components/CenteredSpinner'
+import { ConfirmDialog } from '../../components/ConfirmDialog'
+import { notify } from '../../components/notifyStore'
+import { AthletesPanel } from './AthletesPanel'
+import { MembersDialog } from './dialogs/MembersDialog'
+import { RenameDialog } from './dialogs/RenameDialog'
+import { SettingsDialog } from './dialogs/SettingsDialog'
+import { VersionsDialog } from './dialogs/VersionsDialog'
+import { saveFile } from './fileSave'
+import { PieceOverview } from './PieceOverview'
+import { PiecesPanel } from './PiecesPanel'
+import { useProjectUi, type Mode } from './projectUi'
+import { HEARTBEAT_MS, useEditLock } from './useEditLock'
+
+type OpenDialog = 'settings' | 'members' | 'versions' | 'rename' | 'importReplace' | null
+
+export function ProjectPage() {
+  const { projectId = '' } = useParams()
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const isDesktop = useIsDesktop()
+  const user = useAuth((s) => s.user)
+  const admin = isAdmin(user)
+  const { mode, setMode, reset, pieceId, selectPiece } = useProjectUi()
+  const [menu, setMenu] = useState<HTMLElement | null>(null)
+  const [dialog, setDialog] = useState<OpenDialog>(null)
+  const [replaceFile, setReplaceFile] = useState<File | null>(null)
+  const fileInput = useRef<HTMLInputElement>(null)
+
+  useEffect(() => reset(projectId), [projectId, reset])
+
+  const project = useQuery({
+    queryKey: ['project', projectId],
+    queryFn: () => projectApi.get(projectId),
+  })
+  const document = useQuery({
+    queryKey: ['document', projectId],
+    queryFn: () => projectApi.document(projectId),
+  })
+  const myAthlete = useQuery({
+    queryKey: ['my-athlete', projectId],
+    queryFn: () => projectApi.myAthlete(projectId),
+  })
+
+  const canEdit = project.data?.access === 'EDIT'
+  const editAllowed = canEdit && isDesktop
+  const wantEdit = editAllowed && mode === 'edit'
+
+  const lockState = useEditLock(projectId, wantEdit, (error) => {
+    setMode('playback')
+    if (error instanceof ApiError && error.code === 'locked_by_other') {
+      notify(t('project.lock.editingByOther', { name: error.details.holderName }), 'warning')
+    } else {
+      notify(`${t('project.lock.acquireFailed')}: ${errorMessage(t, error)}`, 'error')
+    }
+    void queryClient.invalidateQueries({ queryKey: ['lock', projectId] })
+  })
+  const editing = wantEdit && lockState === 'editing'
+
+  // While not editing, editors see whether someone else holds the lock.
+  const lock = useQuery({
+    queryKey: ['lock', projectId],
+    queryFn: () => projectApi.lockStatus(projectId),
+    enabled: canEdit && !wantEdit,
+    refetchInterval: HEARTBEAT_MS,
+  })
+  const otherHolder =
+    !wantEdit && lock.data?.locked && !lock.data.mine ? lock.data.holderName : null
+
+  // Mobile or read-only: always playback.
+  useEffect(() => {
+    if (!editAllowed && mode === 'edit') setMode('playback')
+  }, [editAllowed, mode, setMode])
+
+  // Keep the selected piece valid; select the first one by default.
+  const pieces = document.data?.pieces
+  useEffect(() => {
+    if (!pieces) return
+    if (pieces.length === 0) {
+      if (pieceId) selectPiece(null)
+    } else if (!pieces.some((p) => p.id === pieceId)) {
+      selectPiece(pieces[0].id)
+    }
+  }, [pieces, pieceId, selectPiece])
+
+  const forceRelease = useApiMutation(() => projectApi.releaseLock(projectId, { force: true }), {
+    invalidate: [['lock', projectId]],
+    success: t('project.lock.released'),
+  })
+  const replace = useApiMutation((file: File) => projectApi.importReplace(projectId, file), {
+    invalidate: [['document', projectId], ['project', projectId], ['projects']],
+    success: t('project.replaced'),
+    onSuccess: () => setReplaceFile(null),
+  })
+
+  const exportFile = async () => {
+    setMenu(null)
+    try {
+      const { blob, filename } = await projectApi.exportFile(projectId)
+      await saveFile(blob, filename ?? `${project.data?.name ?? 'progetto'}.choreion`)
+    } catch (error) {
+      notify(errorMessage(t, error), 'error')
+    }
+  }
+
+  if (project.isPending || document.isPending) return <CenteredSpinner />
+  if (project.isError || document.isError) {
+    return (
+      <Box sx={{ p: 3 }}>
+        <Alert
+          severity="error"
+          action={<Button onClick={() => navigate('/')}>{t('common.back')}</Button>}
+        >
+          {t('project.loadError')}: {errorMessage(t, project.error ?? document.error)}
+        </Alert>
+      </Box>
+    )
+  }
+
+  const doc = document.data
+  const piece = doc.pieces.find((p) => p.id === pieceId) ?? null
+  const openDialog = (d: OpenDialog) => {
+    setMenu(null)
+    setDialog(d)
+  }
+
+  return (
+    <Box sx={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 }}>
+      <Paper
+        square
+        elevation={1}
+        sx={{ display: 'flex', alignItems: 'center', gap: 1, px: 1, py: 0.5, flexWrap: 'wrap' }}
+      >
+        <IconButton onClick={() => navigate('/')} aria-label={t('common.back')}>
+          <ArrowBackIcon />
+        </IconButton>
+        <Typography variant="h6" noWrap sx={{ flex: 1, minWidth: 0 }}>
+          {project.data.name}
+        </Typography>
+        {!canEdit && <Chip size="small" icon={<LockIcon />} label={t('project.lock.readOnly')} />}
+        {editAllowed && (
+          <ToggleButtonGroup
+            size="small"
+            exclusive
+            value={mode}
+            onChange={(_, value: Mode | null) => value && setMode(value)}
+          >
+            <ToggleButton value="playback">
+              <PlayArrowIcon fontSize="small" sx={{ mr: 0.5 }} />
+              {t('project.modes.playback')}
+            </ToggleButton>
+            <ToggleButton value="edit" disabled={otherHolder !== null}>
+              {wantEdit && lockState === 'acquiring' ? (
+                <CircularProgress size={16} sx={{ mr: 0.5 }} />
+              ) : (
+                <EditIcon fontSize="small" sx={{ mr: 0.5 }} />
+              )}
+              {t('project.modes.edit')}
+            </ToggleButton>
+          </ToggleButtonGroup>
+        )}
+        {canEdit && (
+          <IconButton onClick={(e) => setMenu(e.currentTarget)} aria-label={t('nav.menu')}>
+            <MoreVertIcon />
+          </IconButton>
+        )}
+        <Menu anchorEl={menu} open={menu !== null} onClose={() => setMenu(null)}>
+          <MenuItem disabled={!editing} onClick={() => openDialog('rename')}>
+            <ListItemIcon>
+              <DriveFileRenameOutlineIcon fontSize="small" />
+            </ListItemIcon>
+            {t('project.menu.rename')}
+          </MenuItem>
+          <MenuItem disabled={!editing} onClick={() => openDialog('settings')}>
+            <ListItemIcon>
+              <SettingsIcon fontSize="small" />
+            </ListItemIcon>
+            {t('project.menu.settings')}
+          </MenuItem>
+          <MenuItem onClick={() => openDialog('members')}>
+            <ListItemIcon>
+              <PeopleIcon fontSize="small" />
+            </ListItemIcon>
+            {t('project.menu.members')}
+          </MenuItem>
+          <MenuItem onClick={() => openDialog('versions')}>
+            <ListItemIcon>
+              <HistoryIcon fontSize="small" />
+            </ListItemIcon>
+            {t('project.menu.versions')}
+          </MenuItem>
+          <Divider />
+          <MenuItem onClick={exportFile}>
+            <ListItemIcon>
+              <DownloadIcon fontSize="small" />
+            </ListItemIcon>
+            {t('project.menu.export')}
+          </MenuItem>
+          <MenuItem
+            disabled={!editing}
+            onClick={() => {
+              setMenu(null)
+              fileInput.current?.click()
+            }}
+          >
+            <ListItemIcon>
+              <UploadFileIcon fontSize="small" />
+            </ListItemIcon>
+            {t('project.menu.importReplace')}
+          </MenuItem>
+        </Menu>
+        <input
+          ref={fileInput}
+          type="file"
+          accept=".choreion"
+          hidden
+          onChange={(e) => {
+            const file = e.target.files?.[0]
+            if (file) setReplaceFile(file)
+            e.target.value = ''
+          }}
+        />
+      </Paper>
+
+      {otherHolder && (
+        <Alert
+          severity="info"
+          square
+          action={
+            admin && (
+              <Button color="inherit" size="small" onClick={() => forceRelease.mutate(undefined)}>
+                {t('project.lock.forceRelease')}
+              </Button>
+            )
+          }
+        >
+          {t('project.lock.editingByOther', { name: otherHolder })}
+        </Alert>
+      )}
+      {canEdit && !isDesktop && (
+        <Alert severity="info" square>
+          {t('project.mobileReadOnly')}
+        </Alert>
+      )}
+
+      <Box
+        sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, flex: 1, minHeight: 0 }}
+      >
+        <Paper
+          square
+          variant="outlined"
+          sx={{
+            width: { md: 300 },
+            flexShrink: 0,
+            overflow: 'auto',
+            borderTop: 0,
+            borderBottom: 0,
+            borderLeft: 0,
+          }}
+        >
+          <PiecesPanel projectId={projectId} pieces={doc.pieces} editable={editing} />
+        </Paper>
+        <Box sx={{ flex: 1, minWidth: 0, overflow: 'auto', display: 'flex' }}>
+          <PieceOverview piece={piece} settings={doc.project.settings} />
+        </Box>
+        <Paper
+          square
+          variant="outlined"
+          sx={{
+            width: { md: 300 },
+            flexShrink: 0,
+            overflow: 'auto',
+            borderTop: 0,
+            borderBottom: 0,
+            borderRight: 0,
+          }}
+        >
+          <AthletesPanel
+            projectId={projectId}
+            athletes={doc.athletes}
+            settings={doc.project.settings}
+            piece={piece}
+            myAthleteId={myAthlete.data?.athleteId ?? null}
+            editable={editing}
+          />
+        </Paper>
+      </Box>
+
+      {dialog === 'settings' && (
+        <SettingsDialog
+          projectId={projectId}
+          settings={doc.project.settings}
+          onClose={() => setDialog(null)}
+        />
+      )}
+      {dialog === 'rename' && (
+        <RenameDialog project={project.data} onClose={() => setDialog(null)} />
+      )}
+      {dialog === 'members' && (
+        <MembersDialog
+          projectId={projectId}
+          athletes={doc.athletes}
+          admin={admin}
+          onClose={() => setDialog(null)}
+        />
+      )}
+      {dialog === 'versions' && (
+        <VersionsDialog projectId={projectId} editing={editing} onClose={() => setDialog(null)} />
+      )}
+      <ConfirmDialog
+        open={replaceFile !== null}
+        message={t('project.importReplaceConfirm')}
+        destructive
+        busy={replace.isPending}
+        onConfirm={() => replaceFile && replace.mutate(replaceFile)}
+        onClose={() => setReplaceFile(null)}
+      />
+    </Box>
+  )
+}

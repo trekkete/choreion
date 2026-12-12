@@ -1,0 +1,154 @@
+import { api, download } from './client'
+import type {
+  Athlete,
+  AthleteRequest,
+  ChoreographyRequest,
+  LockStatus,
+  LoginResponse,
+  Member,
+  Movement,
+  PieceRequest,
+  Project,
+  ProjectDocument,
+  ProjectSettings,
+  Role,
+  SmtpSettings,
+  SmtpSettingsRequest,
+  Snapshot,
+  SystemInfo,
+  User,
+} from './types'
+
+const p = (projectId: string) => `/projects/${projectId}`
+
+export const systemApi = {
+  info: (signal?: AbortSignal) => api<SystemInfo>('/system/info', { signal }),
+}
+
+export const authApi = {
+  login: (email: string, password: string) =>
+    api<LoginResponse>('/auth/login', { method: 'POST', body: { email, password } }),
+  me: () => api<User>('/auth/me'),
+  logout: () => api<void>('/auth/logout', { method: 'POST' }),
+  changePassword: (currentPassword: string, newPassword: string) =>
+    api<void>('/auth/change-password', { method: 'POST', body: { currentPassword, newPassword } }),
+  requestReset: (email: string) =>
+    api<void>('/auth/password-reset/request', { method: 'POST', body: { email } }),
+  confirmReset: (token: string, newPassword: string) =>
+    api<void>('/auth/password-reset/confirm', { method: 'POST', body: { token, newPassword } }),
+}
+
+export interface UserCreate {
+  email: string
+  fullName: string
+  role: Role
+  password: string
+}
+
+export interface UserUpdate {
+  email: string
+  fullName: string
+  role: Role
+  enabled: boolean
+}
+
+export const adminApi = {
+  users: () => api<User[]>('/admin/users'),
+  createUser: (body: UserCreate) => api<User>('/admin/users', { method: 'POST', body }),
+  updateUser: (id: string, body: UserUpdate) =>
+    api<User>(`/admin/users/${id}`, { method: 'PUT', body }),
+  setPassword: (id: string, password: string) =>
+    api<void>(`/admin/users/${id}/password`, { method: 'PUT', body: { password } }),
+  deleteUser: (id: string) => api<void>(`/admin/users/${id}`, { method: 'DELETE' }),
+  smtp: () => api<SmtpSettings>('/admin/smtp'),
+  saveSmtp: (body: SmtpSettingsRequest) =>
+    api<SmtpSettings>('/admin/smtp', { method: 'PUT', body }),
+  testSmtp: (to: string) => api<void>('/admin/smtp/test', { method: 'POST', body: { to } }),
+}
+
+export const projectApi = {
+  list: () => api<Project[]>('/projects'),
+  get: (id: string) => api<Project>(p(id)),
+  create: (name: string, description: string | null) =>
+    api<Project>('/projects', { method: 'POST', body: { name, description } }),
+  update: (id: string, name: string, description: string | null) =>
+    api<Project>(p(id), { method: 'PUT', body: { name, description } }),
+  updateSettings: (id: string, settings: ProjectSettings) =>
+    api<Project>(`${p(id)}/settings`, { method: 'PUT', body: { settings } }),
+  remove: (id: string) => api<void>(p(id), { method: 'DELETE' }),
+  document: (id: string) => api<ProjectDocument>(`${p(id)}/document`),
+
+  members: (id: string) => api<Member[]>(`${p(id)}/members`),
+  addMember: (id: string, userId: string) =>
+    api<void>(`${p(id)}/members/${userId}`, { method: 'PUT' }),
+  removeMember: (id: string, userId: string) =>
+    api<void>(`${p(id)}/members/${userId}`, { method: 'DELETE' }),
+  mapAthlete: (id: string, userId: string, athleteId: string) =>
+    api<void>(`${p(id)}/members/${userId}/athlete`, { method: 'PUT', body: { athleteId } }),
+  unmapAthlete: (id: string, userId: string) =>
+    api<void>(`${p(id)}/members/${userId}/athlete`, { method: 'DELETE' }),
+  myAthlete: (id: string) => api<{ athleteId: string | null }>(`${p(id)}/my-athlete`),
+
+  lockStatus: (id: string) => api<LockStatus>(`${p(id)}/lock`),
+  acquireLock: (id: string) => api<LockStatus>(`${p(id)}/lock`, { method: 'POST' }),
+  releaseLock: (id: string, options: { force?: boolean; keepalive?: boolean } = {}) =>
+    api<void>(`${p(id)}/lock${options.force ? '?force=true' : ''}`, {
+      method: 'DELETE',
+      keepalive: options.keepalive,
+    }),
+
+  exportFile: (id: string) => download(`${p(id)}/export`),
+  importAsNew: (file: File) => {
+    const form = new FormData()
+    form.append('file', file)
+    return api<Project>('/projects/import', { method: 'POST', form })
+  },
+  importReplace: (id: string, file: File) => {
+    const form = new FormData()
+    form.append('file', file)
+    return api<Project>(`${p(id)}/import`, { method: 'POST', form })
+  },
+
+  snapshots: (id: string) => api<Snapshot[]>(`${p(id)}/snapshots`),
+  createSnapshot: (id: string, name: string) =>
+    api<Snapshot>(`${p(id)}/snapshots`, { method: 'POST', body: { name } }),
+  restoreSnapshot: (id: string, snapshotId: string) =>
+    api<Project>(`${p(id)}/snapshots/${snapshotId}/restore`, { method: 'POST' }),
+  deleteSnapshot: (id: string, snapshotId: string) =>
+    api<void>(`${p(id)}/snapshots/${snapshotId}`, { method: 'DELETE' }),
+}
+
+export const contentApi = {
+  createAthlete: (id: string, body: AthleteRequest) =>
+    api<Athlete>(`${p(id)}/athletes`, { method: 'POST', body }),
+  updateAthlete: (id: string, athleteId: string, body: AthleteRequest) =>
+    api<Athlete>(`${p(id)}/athletes/${athleteId}`, { method: 'PUT', body }),
+  deleteAthlete: (id: string, athleteId: string) =>
+    api<void>(`${p(id)}/athletes/${athleteId}`, { method: 'DELETE' }),
+
+  createPiece: (id: string, body: PieceRequest) =>
+    api<unknown>(`${p(id)}/pieces`, { method: 'POST', body }),
+  updatePiece: (id: string, pieceId: string, body: PieceRequest) =>
+    api<unknown>(`${p(id)}/pieces/${pieceId}`, { method: 'PUT', body }),
+  deletePiece: (id: string, pieceId: string) =>
+    api<void>(`${p(id)}/pieces/${pieceId}`, { method: 'DELETE' }),
+  reorderPieces: (id: string, ids: string[]) =>
+    api<unknown>(`${p(id)}/pieces/order`, { method: 'PUT', body: { ids } }),
+
+  createChoreography: (id: string, pieceId: string, body: ChoreographyRequest) =>
+    api<{ id: string }>(`${p(id)}/pieces/${pieceId}/choreographies`, { method: 'POST', body }),
+  updateChoreography: (id: string, choreographyId: string, body: ChoreographyRequest) =>
+    api<unknown>(`${p(id)}/choreographies/${choreographyId}`, { method: 'PUT', body }),
+  deleteChoreography: (id: string, choreographyId: string) =>
+    api<void>(`${p(id)}/choreographies/${choreographyId}`, { method: 'DELETE' }),
+
+  putMovements: (id: string, choreographyId: string, movements: Movement[]) =>
+    api<Movement[]>(`${p(id)}/choreographies/${choreographyId}/movements`, {
+      method: 'PUT',
+      body: { movements },
+    }),
+  deleteMovement: (id: string, choreographyId: string, athleteId: string) =>
+    api<void>(`${p(id)}/choreographies/${choreographyId}/movements/${athleteId}`, {
+      method: 'DELETE',
+    }),
+}

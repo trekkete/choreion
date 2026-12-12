@@ -3,7 +3,8 @@
 Guida per Claude Code (claude.ai/code) su questo repository.
 
 > **Stato**: riscrittura completa in corso (il prototipo precedente è stato rimosso, resta nella
-> storia git). Fasi 0 (fondamenta) e 1 (backend) completate; prossima: fase 2 (frontend).
+> storia git). Fasi 0 (fondamenta), 1 (backend) e 2 (frontend base) completate; prossima: fase 3
+> (campo di gara e disegno).
 > Lavoro da fare e **registro delle decisioni** (D1, D2, …): `docs/TODO.md`.
 > Domande aperte e risposte dell'utente: `docs/OPEN_QUESTIONS.md`.
 > Prima di prendere una decisione di design non banale, controlla se è già stata presa o se è aperta;
@@ -179,7 +180,18 @@ test slice in `org.springframework.boot.<modulo>.test.autoconfigure` (es. `webmv
   (`EditLockService.requireLock`). Niente concorrenza ottimistica: c'è il lock (D24).
 - **Frontend**: SPA servita da nginx, che fa anche reverse proxy di `/api` verso il backend (stessa
   origine, niente CORS in produzione). Layout responsive; editor abilitato solo per admin/editor su
-  viewport desktop.
+  viewport desktop. Struttura di `frontend/src`:
+  - `api/` client `fetch` con token (`client.ts`, errori come `ApiError` con `code`), endpoint, tipi
+    che rispecchiano `docs/api.md` e `docs/file-format.md`
+  - `domain/rules.ts` regole di dominio condivise col backend (passi lenti/veloci, classi, timeline)
+  - `auth/` sessione (Zustand); `app/` provider, tema MUI, router, guardie, `useApiMutation`
+  - `pages/` login/recupero password/profilo, progetti, admin, `project/` (pagina progetto, pannelli,
+    dialoghi, `projectUi` store della selezione, `useEditLock`)
+  - stato del server con TanStack Query (chiavi `['document', id]`, `['project', id]`, …): dopo ogni
+    modifica si invalida la query, non si aggiorna a mano la cache
+  - testi solo via i18n (`i18n/it.json`, `en.json` con le stesse chiavi); errori API tradotti da
+    `errors.<code>`
+  - test con Vitest + Testing Library: `test/utils.tsx` (`renderApp`, `mockApi`, `setDesktop`)
 - **Formato file di progetto**: `.choreion` = archivio ZIP (stile .docx) con `manifest.json`
   (formato, versione schema, versione app) e `project.json` (contenuto del progetto, ID UUID stabili;
   **niente** utenti, assegnazioni, mapping o password).
