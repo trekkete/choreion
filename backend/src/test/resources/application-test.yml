@@ -1,0 +1,9 @@
+choreion:
+  bootstrap-admin:
+    email: admin@test.local
+    password: admin-password
+    full-name: Test Admin
+  jwt:
+    secret: test-secret-test-secret-test-secret-0123456789
+  encryption-key: MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTIzNDU2Nzg5MDE=
+  public-url: http://choreion.test

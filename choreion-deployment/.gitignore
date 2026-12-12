@@ -1,9 +1,0 @@
-# Environment variables - NEVER commit this file
-.env
-
-# Backup files
-*.sql
-*.dump
-
-# Logs
-*.log

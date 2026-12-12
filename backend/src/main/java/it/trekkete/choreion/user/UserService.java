@@ -1,0 +1,105 @@
+package it.trekkete.choreion.user;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import it.trekkete.choreion.common.ApiException;
+
+@Service
+@Transactional
+public class UserService {
+
+    private final UserRepository users;
+    private final PasswordEncoder passwordEncoder;
+    private final Clock clock;
+
+    public UserService(UserRepository users, PasswordEncoder passwordEncoder, Clock clock) {
+        this.users = users;
+        this.passwordEncoder = passwordEncoder;
+        this.clock = clock;
+    }
+
+    public static String normalizeEmail(String email) {
+        return email.trim().toLowerCase(Locale.ROOT);
+    }
+
+    @Transactional(readOnly = true)
+    public List<UserDto> list() {
+        return users.findAllByOrderByFullNameAsc().stream().map(UserDto::of).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public User get(UUID id) {
+        return users.findById(id).orElseThrow(() -> ApiException.notFound("User"));
+    }
+
+    public User create(UserRequests.Create request) {
+        String email = normalizeEmail(request.email());
+        if (users.existsByEmail(email)) {
+            throw ApiException.conflict("email_taken", "A user with this email already exists");
+        }
+        User user = new User(UUID.randomUUID(), email, passwordEncoder.encode(request.password()),
+                request.fullName().trim(), request.role(), Instant.now(clock));
+        return users.save(user);
+    }
+
+    public User update(UUID id, UserRequests.Update request, UUID actingUserId) {
+        User user = get(id);
+        String email = normalizeEmail(request.email());
+        if (!email.equals(user.getEmail()) && users.existsByEmail(email)) {
+            throw ApiException.conflict("email_taken", "A user with this email already exists");
+        }
+        boolean losesAdmin = user.getRole() == Role.ADMIN && user.isEnabled()
+                && (request.role() != Role.ADMIN || !request.enabled());
+        if (losesAdmin) {
+            if (user.getId().equals(actingUserId)) {
+                throw ApiException.badRequest("cannot_demote_self", "Admins cannot demote or disable themselves");
+            }
+            requireAnotherActiveAdmin();
+        }
+        user.setEmail(email);
+        user.setFullName(request.fullName().trim());
+        user.setRole(request.role());
+        user.setEnabled(request.enabled());
+        user.touch(Instant.now(clock));
+        return user;
+    }
+
+    public void setPassword(UUID id, String newPassword) {
+        User user = get(id);
+        user.setPasswordHash(passwordEncoder.encode(newPassword));
+        user.touch(Instant.now(clock));
+    }
+
+    public void changeOwnPassword(UUID id, String currentPassword, String newPassword) {
+        User user = get(id);
+        if (!passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
+            throw ApiException.badRequest("wrong_password", "Current password is wrong");
+        }
+        setPassword(id, newPassword);
+    }
+
+    public void delete(UUID id, UUID actingUserId) {
+        User user = get(id);
+        if (user.getId().equals(actingUserId)) {
+            throw ApiException.badRequest("cannot_delete_self", "Admins cannot delete themselves");
+        }
+        if (user.getRole() == Role.ADMIN && user.isEnabled()) {
+            requireAnotherActiveAdmin();
+        }
+        users.delete(user);
+    }
+
+    private void requireAnotherActiveAdmin() {
+        if (users.countByRoleAndEnabledTrue(Role.ADMIN) <= 1) {
+            throw ApiException.badRequest("last_admin", "At least one active admin must remain");
+        }
+    }
+}

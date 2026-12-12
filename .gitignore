@@ -1,7 +1,16 @@
-/choreion-backend/target/
-/.idea/
-/CLAUDE.md
-.DS_Store
+# Never commit PDFs (FISB regulations and example choreographies stay local)
+*.pdf
 
-# Deployment environment variables
-/choreion-deployment/.env
+# Secrets
+.env
+
+# Build output
+backend/target/
+frontend/dist/
+frontend/node_modules/
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
