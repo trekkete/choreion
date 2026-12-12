@@ -16,6 +16,17 @@ function setRate(element: HTMLAudioElement, rate: number) {
   element.playbackRate = rate
 }
 
+function stopAudio(element: HTMLAudioElement) {
+  element.pause()
+}
+
+/** Stops a discarded element and drops its data, so that it can never be heard again. */
+function releaseAudio(element: HTMLAudioElement) {
+  element.pause()
+  element.removeAttribute('src')
+  element.load()
+}
+
 /**
  * Loads the audio of the piece (authenticated download → object URL) while `enabled` and keeps it
  * in sync with the playback (D73): on every play it restarts from the playhead, follows pause and
@@ -53,8 +64,10 @@ export function usePieceAudio(
       .catch(() => notify('Audio non disponibile', 'warning'))
     return () => {
       cancelled = true
-      element?.pause()
+      if (element) releaseAudio(element)
       if (url) URL.revokeObjectURL(url)
+      // Forget the element: switching the audio on again must load a new one, never reuse this.
+      setLoaded(null)
     }
     // piece.id is part of the key
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -62,11 +75,13 @@ export function usePieceAudio(
 
   useEffect(() => {
     if (!audio) return
-    if (playing) {
-      startAudio(audio, audioTimeOf(piece, usePlayback.getState().beat), speed)
-    } else {
-      audio.pause()
+    if (!playing) {
+      stopAudio(audio)
+      return
     }
+    startAudio(audio, audioTimeOf(piece, usePlayback.getState().beat), speed)
+    // Whatever replaces this element (or unmounts) must not leave it playing.
+    return () => stopAudio(audio)
     // Restart only on play/pause; speed changes are applied below without seeking.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [audio, playing])
