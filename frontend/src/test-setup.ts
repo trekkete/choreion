@@ -4,7 +4,15 @@ import { afterEach, beforeEach, vi } from 'vitest'
 import { useAuth } from './auth/authStore'
 import './i18n'
 import { useProjectUi } from './pages/project/projectUi'
-import { setDesktop } from './test/utils'
+import { setDesktop } from './test/media'
+
+// jsdom has no ResizeObserver (used by the field canvas).
+class ResizeObserverStub {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+globalThis.ResizeObserver ??= ResizeObserverStub as unknown as typeof ResizeObserver
 
 beforeEach(() => {
   setDesktop(true)

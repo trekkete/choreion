@@ -26,7 +26,7 @@ import {
   Typography,
 } from '@mui/material'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router'
 import { ApiError } from '../../api/client'
@@ -37,6 +37,8 @@ import { isAdmin, useAuth } from '../../auth/authStore'
 import { CenteredSpinner } from '../../components/CenteredSpinner'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { notify } from '../../components/notifyStore'
+import { effectiveDocument, useEditor } from '../../editor/editorStore'
+import { useAutosave } from '../../editor/useAutosave'
 import { AthletesPanel } from './AthletesPanel'
 import { MembersDialog } from './dialogs/MembersDialog'
 import { RenameDialog } from './dialogs/RenameDialog'
@@ -64,7 +66,10 @@ export function ProjectPage() {
   const [replaceFile, setReplaceFile] = useState<File | null>(null)
   const fileInput = useRef<HTMLInputElement>(null)
 
-  useEffect(() => reset(projectId), [projectId, reset])
+  useEffect(() => {
+    reset(projectId)
+    useEditor.getState().reset()
+  }, [projectId, reset])
 
   const project = useQuery({
     queryKey: ['project', projectId],
@@ -93,6 +98,14 @@ export function ProjectPage() {
     void queryClient.invalidateQueries({ queryKey: ['lock', projectId] })
   })
   const editing = wantEdit && lockState === 'editing'
+  const flush = useAutosave(projectId, editing)
+  const pending = useEditor((s) => s.pending)
+
+  /** Leaving edit mode saves pending changes first, while the lock is still held. */
+  const changeMode = async (value: Mode) => {
+    if (mode === 'edit' && value !== 'edit') await flush()
+    setMode(value)
+  }
 
   // While not editing, editors see whether someone else holds the lock.
   const lock = useQuery({
@@ -119,6 +132,11 @@ export function ProjectPage() {
       selectPiece(pieces[0].id)
     }
   }, [pieces, pieceId, selectPiece])
+
+  const effective = useMemo(
+    () => (document.data ? effectiveDocument(document.data, pending) : undefined),
+    [document.data, pending],
+  )
 
   const forceRelease = useApiMutation(() => projectApi.releaseLock(projectId, { force: true }), {
     invalidate: [['lock', projectId]],
@@ -154,7 +172,7 @@ export function ProjectPage() {
     )
   }
 
-  const doc = document.data
+  const doc = effective ?? document.data
   const piece = doc.pieces.find((p) => p.id === pieceId) ?? null
   const openDialog = (d: OpenDialog) => {
     setMenu(null)
@@ -180,7 +198,7 @@ export function ProjectPage() {
             size="small"
             exclusive
             value={mode}
-            onChange={(_, value: Mode | null) => value && setMode(value)}
+            onChange={(_, value: Mode | null) => value && void changeMode(value)}
           >
             <ToggleButton value="playback">
               <PlayArrowIcon fontSize="small" sx={{ mr: 0.5 }} />
@@ -280,8 +298,15 @@ export function ProjectPage() {
         </Alert>
       )}
 
+      {/* Desktop: three columns. Mobile: the field first, then pieces and athletes, page scrolls. */}
       <Box
-        sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, flex: 1, minHeight: 0 }}
+        sx={{
+          display: 'flex',
+          flexDirection: { xs: 'column', md: 'row' },
+          flex: 1,
+          minHeight: 0,
+          overflow: { xs: 'auto', md: 'hidden' },
+        }}
       >
         <Paper
           square
@@ -289,7 +314,8 @@ export function ProjectPage() {
           sx={{
             width: { md: 300 },
             flexShrink: 0,
-            overflow: 'auto',
+            overflow: { md: 'auto' },
+            order: { xs: 2, md: 1 },
             borderTop: 0,
             borderBottom: 0,
             borderLeft: 0,
@@ -297,8 +323,17 @@ export function ProjectPage() {
         >
           <PiecesPanel projectId={projectId} pieces={doc.pieces} editable={editing} />
         </Paper>
-        <Box sx={{ flex: 1, minWidth: 0, overflow: 'auto', display: 'flex' }}>
-          <PieceOverview piece={piece} settings={doc.project.settings} />
+        <Box
+          sx={{
+            flex: { md: 1 },
+            minWidth: 0,
+            height: { xs: '78vh', md: 'auto' },
+            flexShrink: 0,
+            display: 'flex',
+            order: { xs: 1, md: 2 },
+          }}
+        >
+          <PieceOverview doc={doc} piece={piece} editing={editing} showWarnings={canEdit} />
         </Box>
         <Paper
           square
@@ -306,7 +341,8 @@ export function ProjectPage() {
           sx={{
             width: { md: 300 },
             flexShrink: 0,
-            overflow: 'auto',
+            overflow: { md: 'auto' },
+            order: 3,
             borderTop: 0,
             borderBottom: 0,
             borderRight: 0,

@@ -229,7 +229,8 @@
     },
     "importReplaceConfirm": "Replace the whole project content with the file content?",
     "replaced": "Content replaced from file",
-    "needsEditMode": "Enter edit mode to use this feature"
+    "needsEditMode": "Enter edit mode to use this feature",
+    "timeline": "Piece timeline"
   },
   "errors": {
     "generic": "Something went wrong",
@@ -263,5 +264,86 @@
     "mail_failed": "Sending the email failed",
     "encryption_key_missing": "The server encryption key is missing (CHOREION_ENCRYPTION_KEY)",
     "integrity_violation": "The operation conflicts with existing data"
+  },
+  "editor": {
+    "tools": {
+      "select": "Select",
+      "steps": "Step by step",
+      "freehand": "Freehand",
+      "line": "Straight line",
+      "curve": "Curve",
+      "clone": "Clone",
+      "mirror": "Mirror",
+      "rotate": "Rotate",
+      "formation": "Formation"
+    },
+    "hints": {
+      "select": "click an athlete to select it, drag steps to move them, drag the field to move the view",
+      "steps": "one click per step; Enter finishes standing still, Backspace removes the last, Esc cancels",
+      "freehand": "draw the path holding the button: it is split into equal steps",
+      "line": "click the arrival point: equal steps in a straight line",
+      "curve": "click the arrival point, then the point to bend towards",
+      "clone": "click another athlete's path: it is copied from the selected athlete's position",
+      "mirror": "click another athlete's path: it is copied mirrored across the centre axis",
+      "rotate": "click the pivot: the selected athletes rotate around it by the given angle",
+      "formation": "click the centre: the selected athletes reach the chosen formation"
+    },
+    "angle": "Angle (°)",
+    "formation": "Formation",
+    "spacing": "Spacing (m)",
+    "rotation": "Rotation (°)",
+    "columns": "Columns",
+    "sweep": "Opening (°)",
+    "formations": {
+      "line": "Line",
+      "block": "Block",
+      "arc": "Arc",
+      "circle": "Circle",
+      "v": "V"
+    },
+    "facing": "Facing at step {{step}}",
+    "facings": {
+      "auto": "Direction of travel",
+      "0": "Towards the jury",
+      "90": "Towards the left",
+      "180": "Back to the jury",
+      "270": "Towards the right"
+    },
+    "snap": "Snap to grid",
+    "undo": "Undo",
+    "redo": "Redo",
+    "standStill": "Stand still for the whole choreography",
+    "hold": "Pause at the start or at the end",
+    "holdStart_one": "Still for {{count}} step at the start",
+    "holdStart_other": "Still for {{count}} steps at the start",
+    "holdEnd_one": "Still for {{count}} step at the end",
+    "holdEnd_other": "Still for {{count}} steps at the end",
+    "copyFigure": "Reach the final figure of another choreography",
+    "deleteMovement": "Delete the movement",
+    "group": "Group of {{count}} athletes",
+    "selectAthlete": "Select an athlete to draw (Shift+click to add to the group)",
+    "selectChoreography": "Select or create a choreography to draw movements",
+    "saving": "Saving…",
+    "saved": "All saved",
+    "first": "Start",
+    "previous": "Previous step",
+    "next": "Next step",
+    "last": "End",
+    "step": "Step",
+    "startPositions": "Start positions",
+    "stepLabel": "Slow {{slow}}/{{slowTotal}} · fast {{fast}}/{{fastTotal}}",
+    "warnings": {
+      "none": "No regulation warnings",
+      "summary_one": "{{count}} regulation warning",
+      "summary_other": "{{count}} regulation warnings",
+      "show": "Show",
+      "hide": "Hide",
+      "too_short": "Movement shorter than {{min}} slow steps (8 fast)",
+      "short_displacement": "Moving less than {{min}} m: {{names}}",
+      "section_not_moving": "Not moving with their section: {{names}} (at most 2 allowed, rotating at least 90°)",
+      "collision": "Too close (< {{min}} m) at step {{step}}: {{names}}",
+      "out_of_field": "Leaving the field: {{names}}",
+      "discontinuity": "Not starting where the previous movement ended: {{names}}"
+    }
   }
 }

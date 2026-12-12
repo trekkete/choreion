@@ -1,8 +1,13 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { Project, ProjectDocument } from '../../api/types'
 import { BASE_USER, EDITOR, mockApi, renderApp, setDesktop } from '../../test/utils'
+
+// Konva needs a real canvas: the field is tested through the domain/editor unit tests.
+vi.mock('../../editor/FieldCanvas', () => ({
+  FieldCanvas: () => <div data-testid="field-canvas" />,
+}))
 
 const settings: Project['settings'] = {
   fieldWidth: 28,

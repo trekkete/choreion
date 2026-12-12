@@ -191,6 +191,9 @@ class ContentIntegrationTests extends IntegrationTest {
         JsonNode positions = get(base() + "/choreographies/" + choreo + "/movements", editor).json()
                 .get(0).path("positions");
         assertThat(positions.get(1).path("facing").asDouble()).isEqualTo(90.0);
+        // Only x, y and (when set) facing are serialized.
+        assertThat(positions.get(0).propertyNames()).containsExactlyInAnyOrder("x", "y");
+        assertThat(positions.get(1).propertyNames()).containsExactlyInAnyOrder("x", "y", "facing");
         assertThat(positions.get(0).path("facing").isNull() || positions.get(0).path("facing").isMissingNode()).isTrue();
     }
 

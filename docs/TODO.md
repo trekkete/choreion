@@ -61,6 +61,14 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
 | D52 | 2026-12-12 | In fase 2 ogni operazione CRUD si salva subito sul server; undo/redo arriva con il disegno degli spostamenti (fase 3) | L'annullamento serve soprattutto sul disegno |
 | D53 | 2026-12-12 | Modalità di default all'apertura di un progetto: riproduzione; si entra in modifica col selettore (acquisisce il lock) | Il lock si prende solo quando serve |
 | D54 | 2026-12-12 | Esportazione con File System Access API (scelta del percorso, come un'app desktop), fallback a download | Requisito "salva come un documento" |
+| D55 | 2026-12-12 | Nel brano il tempo è in battiti (passi veloci): una coreografia tiene la posizione di partenza al battito 2S − 2 e dura 2N − 1 battiti; la posizione lenta k cade al battito 2k − 1 | Un'unica linea temporale per andature diverse (D35, D40) |
+| D56 | 2026-12-12 | Continuità: la partenza di uno spostamento è bloccata all'arrivo del precedente; cambiando un arrivo, il primo punto dello spostamento successivo dello stesso atleta viene riallineato (stesso comando annullabile) | Le figure di arrivo restano intatte, nessun salto |
+| D57 | 2026-12-12 | Schieramento iniziale = partenza del primo spostamento di ogni atleta; un atleta mai posizionato si piazza col primo clic (o "resta fermo") | Non serve un'entità in più (D17) |
+| D58 | 2026-12-12 | Editor: modifiche locali sovrapposte al documento, salvate in automatico dopo 700 ms; undo/redo per sessione (200 comandi, non persistito); salvataggio forzato prima di uscire dalla modifica | Disegno fluido senza attese del server (D23, D52) |
+| D59 | 2026-12-12 | Modifica di gruppo: la forma dell'atleta principale si applica a ciascuno traslata sulla sua partenza; nelle formazioni gli atleti sono assegnati ai posti con l'algoritmo ungherese (minima somma dei quadrati delle distanze, evita incroci) | Simmetrie e blocchi in un gesto |
+| D60 | 2026-12-12 | Soglie degli avvisi: spostamento ≥ 1 m, coreografia ≥ 4 passi lenti, distanza minima tra atleti 0,6 m, max 2 atleti fermi per sezione; la sezione ferma mentre l'altra si muove è ammessa (figura parziale) | Regolamento 8.2.1, avvisi non bloccanti |
+| D61 | 2026-12-12 | Orientamento: 0° = verso la giuria, senso orario visto dall'alto; l'orientamento esplicito di un passo prevale sulla direzione di marcia e resta finché non cambia | D21 |
+| D62 | 2026-12-12 | Canvas Konva in metri, giuria in basso: pan trascinando lo sfondo (strumento Seleziona), col tasto centrale/destro o con Spazio; zoom con rotella o pinch; doppio clic per riadattare | Interazione fluida desktop e touch |
 
 ## Fase 0 — Fondamenta
 
@@ -120,32 +128,33 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
 
 ## Fase 3 — Campo di gara e disegno
 
-- [ ] Rendering campo: dimensioni reali (D38), linea dei 6 m dal fondo e asse centrale sempre, griglia a parcheggi opzionale, giuria
-- [ ] Atleti come cerchi/etichette con iniziale e colore di categoria (D13)
-- [ ] Pan/zoom fluido (wheel, pinch), snap alla griglia attivabile
-- [ ] Selezione atleta attivo (click sul campo o dalla lista), evidenziazione
-- [ ] Strumento **click per passo**
-- [ ] Strumento **traiettoria a mano libera** → ricampionamento in N passi equidistanti
-- [ ] Strumento **clona da altro atleta** (scegli punto di partenza, traslazione)
-- [ ] Modifica puntuale: trascinamento di un singolo passo, inserimento/eliminazione passo
-- [ ] Ghost: posizione iniziale/finale e traiettorie degli altri atleti in trasparenza
-- [ ] Scrubber dei passi (vai al passo k, anche in modifica)
+- [x] Rendering campo su canvas (Konva): dimensioni reali (D38), linea dei 6 m dal fondo e asse centrale, griglia a parcheggi opzionale, giuria
+- [x] Atleti come cerchi con iniziale e colore di categoria (D13), indicatore di orientamento (D61); sbandieratori nascosti se non concorrono (D37)
+- [x] Pan/zoom fluido (rotella, pinch, trascinamento), snap a passo minimo attivabile (D62)
+- [x] Selezione atleta attivo (lista o clic), gruppo con Maiusc/Ctrl+clic
+- [x] Strumento **passo per passo** (Invio termina restando fermo, Backspace, Esc)
+- [x] Strumento **mano libera** → ricampionamento in N passi equidistanti
+- [x] Strumento **clona** (traslato sulla partenza dell'atleta, o sul punto cliccato se non è ancora posizionato)
+- [x] Modifica puntuale: trascinamento di un singolo passo; orientamento manuale del passo
+- [x] Ghost: percorsi degli altri atleti in trasparenza, partenza bloccata evidenziata
+- [x] Cursore dei passi (battiti veloci con passo lento corrispondente), frecce ←/→
+- [x] Continuità automatica tra spostamenti (D56) e schieramento iniziale (D57)
+- [x] Undo/redo e salvataggio automatico con indicatore (D58)
+- [x] Test: unitari di geometria, linea temporale, orientamento, formazioni, avvisi, store e operazioni; prova end-to-end in Chromium headless (tutti gli strumenti, salvataggio, lock, mobile)
+- [ ] Prova end-to-end automatizzata nel repository e in CI (oggi è uno script locale)
 
 ### Strumenti aggiuntivi (tutti in v1, D25)
 
-- [ ] **Linea retta**: solo punto finale, N passi equidistanti dalla posizione di partenza
-- [ ] **Specchiatura** rispetto all'asse centrale (le figure dell'esempio sono quasi sempre simmetriche):
-      genera lo spostamento di un atleta "gemello" o di un intero gruppo
-- [ ] **Selezione multipla / gruppi**: muovi, ruota, scala un blocco di atleti; disegna una volta per
-      tutto il gruppo (traslato per ciascuno)
-- [ ] **Rotazione attorno a un perno** (cancello / rotazione di figura ≥ 45°/90°) in N passi
-- [ ] **Interpola** tra posizione iniziale e una posizione finale posata a mano (con curva opzionale)
-- [ ] **Pausa/blocco**: tieni ferma la posizione per k passi dentro lo spostamento
-- [ ] **Forme predefinite** per la figura d'arrivo: linea, blocco righe×colonne, arco, cerchio, V
-- [ ] **Copia figura** da un'altra coreografia come arrivo
-- [ ] **Avvisi regolamento** (non bloccanti): spostamento < 1 m, atleti fermi oltre l'eccezione,
-      passi < 8 veloci/4 lenti, figurazione identica alla precedente, collisioni/distanza minima
-- [ ] Scorciatoie da tastiera (strumenti, passo ±, atleta successivo, undo/redo)
+- [x] **Linea retta** e **curva** (punto di arrivo + punto di controllo)
+- [x] **Specchiatura** rispetto all'asse centrale
+- [x] **Selezione multipla / gruppi**: la stessa forma per tutti, traslata sulla partenza di ciascuno (D59)
+- [x] **Rotazione attorno a un perno** (angolo configurabile) per atleta o gruppo
+- [x] **Pausa/blocco**: fermo 1, 2 o 4 passi all'inizio o alla fine
+- [x] **Resta fermo** per tutta la coreografia
+- [x] **Forme predefinite** per la figura d'arrivo: linea, blocco, arco, cerchio, V, con assegnazione ottima dei posti (D59)
+- [x] **Copia figura** finale da un'altra coreografia del brano
+- [x] **Avvisi regolamento** (non bloccanti, cliccabili): spostamento < 1 m, sezione che non si muove, coreografia corta, collisioni, uscita dal campo, discontinuità (D60)
+- [x] Scorciatoie da tastiera (1–9 strumenti, ←/→ passo, Ctrl+Z/Ctrl+Shift+Z, Canc, Esc, Invio, Backspace)
 
 ## Fase 4 — Playback e viste
 
