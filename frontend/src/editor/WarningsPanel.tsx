@@ -5,6 +5,7 @@ import type { ProjectDocument } from '../api/types'
 import { choreographyWarnings } from '../domain/warnings'
 import { useProjectUi } from '../pages/project/projectUi'
 import { useEditor } from './editorStore'
+import { HelpLink } from '../help/HelpLink'
 
 /** Regulation hints for the choreography; clicking one selects the athletes involved. */
 export function WarningsPanel({
@@ -26,7 +27,12 @@ export function WarningsPanel({
   const setGroup = useEditor((s) => s.setGroup)
   if (warnings.length === 0) {
     return (
-      <Alert severity="success" variant="outlined" sx={{ py: 0 }}>
+      <Alert
+        severity="success"
+        variant="outlined"
+        sx={{ py: 0, alignItems: 'center' }}
+        action={<HelpLink topic="warnings" />}
+      >
         {t('editor.warnings.none')}
       </Alert>
     )
@@ -39,9 +45,12 @@ export function WarningsPanel({
         variant="outlined"
         sx={{ py: 0 }}
         action={
-          <Link component="button" variant="body2" onClick={() => setOpen(!open)}>
-            {open ? t('editor.warnings.hide') : t('editor.warnings.show')}
-          </Link>
+          <>
+            <Link component="button" variant="body2" onClick={() => setOpen(!open)}>
+              {open ? t('editor.warnings.hide') : t('editor.warnings.show')}
+            </Link>
+            <HelpLink topic="warnings" />
+          </>
         }
       >
         {t('editor.warnings.summary', { count: warnings.length })}

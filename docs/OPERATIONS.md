@@ -40,3 +40,28 @@ docker compose stop backend
 docker compose exec -T db pg_restore -U choreion -d choreion --clean --if-exists < choreion-AAAA-MM-GG.dump
 docker compose start backend
 ```
+
+## Guida utente come sito separato
+
+La guida è già dentro l'app, all'indirizzo `/guida` (pubblica, senza accesso). La stessa guida si può
+pubblicare anche come sito statico a parte, per esempio su `docs.choreion.com`:
+
+```bash
+cd frontend
+npm ci
+VITE_APP_URL=https://choreion.example.com npm run build:guide   # VITE_APP_URL facoltativo: link "Vai all'app"
+# pubblica il contenuto di dist-guide/ su qualsiasi hosting statico
+```
+
+Il sito usa rotte con `#` (es. `https://docs.choreion.com/#/guida/playback`), quindi non serve alcuna
+regola di riscrittura. Un esempio con nginx:
+
+```nginx
+server {
+    listen 80;
+    server_name docs.choreion.com;
+    root /srv/choreion-docs;   # contenuto di dist-guide/
+    index index.html;
+}
+```
+

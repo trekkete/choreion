@@ -57,7 +57,8 @@
     "users": "Users",
     "smtp": "Email (SMTP)",
     "administration": "Administration",
-    "menu": "Menu"
+    "menu": "Menu",
+    "guide": "Guide"
   },
   "roles": {
     "ADMIN": "Administrator",
@@ -454,5 +455,18 @@
     "progress": "Creating… {{percent}}%",
     "done": "Export completed",
     "failed": "Export failed: {{message}}"
+  },
+  "help": {
+    "title": "Guide",
+    "open": "Guide: {{title}}",
+    "contents": "Guide contents",
+    "language": "Language",
+    "backToApp": "Go to the app",
+    "groups": {
+      "everyone": "For everyone",
+      "editors": "For editors",
+      "admins": "For administrators",
+      "reference": "Reference"
+    }
   }
 }
