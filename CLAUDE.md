@@ -194,6 +194,10 @@ test slice in `org.springframework.boot.<modulo>.test.autoconfigure` (es. `webmv
     `playback/` riproduzione: `clock.ts` (funzioni pure sul tempo), `playbackStore` (play, battito,
     velocità, vista, atleta seguito), `usePlaybackClock` (requestAnimationFrame), `PlaybackBar`.
     In riproduzione solo il canvas si iscrive al battito corrente (`PlaybackField`), non la pagina
+  - `export/` esportazione video/GIF (D71): `frameRenderer` disegna un fotogramma su canvas 2D con le
+    stesse funzioni di `domain/` (va tenuto allineato a `FieldCanvas` quando cambia la grafica),
+    `plan` (fotogrammi per battito), `encoders` (`mediabunny` per MP4/WebM, `gifenc` per GIF),
+    `ExportDialog`. La codifica non gira in jsdom: si verifica in un browser vero
   - `auth/` sessione (Zustand); `app/` provider, tema MUI, router, guardie, `useApiMutation`
   - `pages/` login/recupero password/profilo, progetti, admin, `project/` (pagina progetto, pannelli,
     dialoghi, `projectUi` store della selezione, `useEditLock`)
@@ -253,4 +257,24 @@ in `.gitignore`, `.env.example` è versionato.
   (Semantic Versioning). Il workflow `release.yml` verifica che il tag coincida con `VERSION` e
   pubblica le immagini `ghcr.io/trekkete/choreion-backend` e `choreion-frontend`.
 - **Mai committare PDF.**
+
+### Tracciamento su GitHub (issue e milestone)
+
+Il lavoro va annotato su GitHub **mentre si sviluppa** (richiesta dell'utente):
+- **Milestone = versione** (`v1.2.0`, `v1.3.0`, …) più `Backlog` per ciò che non è pianificato. Le
+  milestone delle versioni rilasciate sono chiuse e contengono le loro PR.
+- Si parte da zero: la vecchia issue #1 non è un riferimento per i requisiti (che sono in questo file).
+- **Una issue per ogni funzionalità, bug o lavoro tecnico** prima (o all'inizio) dello sviluppo, con
+  milestone e label (`enhancement`/`bug`/`documentation` + `area: backend`/`area: frontend`/`area: ci`).
+  Decisioni e dettagli emersi durante il lavoro vanno anche nei commenti della issue.
+- **Ogni PR** ha milestone e label e cita la issue (`Closes #n`). Le PR vanno in `develop`, che non è
+  il branch di default: GitHub **non** chiude la issue da solo, quindi al merge in `develop` si chiude
+  la issue a mano con un commento che rimanda alla PR.
+- Al rilascio: la PR `develop` → `master` elenca le issue incluse; dopo il tag si chiude la milestone.
+- **Bacheca**: GitHub Project "Choreion" (https://github.com/users/trekkete/projects/2), con tutte le
+  issue. Stato: Backlog → Da fare → In corso → In revisione (PR aperta) → Fatto; campi Priorità
+  (P0/P1/P2) e Dimensione (XS–XL). Ogni nuova issue va aggiunta alla bacheca e il suo stato aggiornato
+  quando si inizia, si apre la PR e si unisce (`gh project item-add` / `item-edit`, serve lo scope
+  `project` del token di `gh`).
+- `docs/TODO.md` resta il registro delle decisioni e il piano; le voci aperte rimandano alla loro issue.
 - Aggiornare `docs/TODO.md` quando si completa un task o si prende una decisione.

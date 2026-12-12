@@ -105,7 +105,14 @@ export function PieceOverview({ doc, piece, editing, showWarnings, myAthleteId }
       )}
       {editing && selected && <StepScrubber choreography={selected} />}
       {!editing && piece && (
-        <PlaybackBar piece={piece} choreography={selected} athletes={doc.athletes} />
+        <PlaybackBar
+          piece={piece}
+          choreography={selected}
+          athletes={doc.athletes}
+          doc={doc}
+          pieceIndex={pieceIndex}
+          highlightId={myAthleteId}
+        />
       )}
       {showWarnings && piece && selected && (
         <WarningsPanel doc={doc} pieceId={piece.id} choreographyId={selected.id} />

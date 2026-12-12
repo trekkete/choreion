@@ -1,5 +1,6 @@
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft'
 import ChevronRightIcon from '@mui/icons-material/ChevronRight'
+import MovieIcon from '@mui/icons-material/Movie'
 import PauseIcon from '@mui/icons-material/Pause'
 import PlayArrowIcon from '@mui/icons-material/PlayArrow'
 import RotateLeftIcon from '@mui/icons-material/RotateLeft'
@@ -7,6 +8,7 @@ import RotateRightIcon from '@mui/icons-material/RotateRight'
 import StopIcon from '@mui/icons-material/Stop'
 import {
   Box,
+  Button,
   FormControlLabel,
   IconButton,
   MenuItem,
@@ -18,9 +20,10 @@ import {
   Tooltip,
   Typography,
 } from '@mui/material'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { Athlete, ChoreographyDoc, PieceDoc } from '../api/types'
+import type { Athlete, ChoreographyDoc, PieceDoc, ProjectDocument } from '../api/types'
+import { ExportDialog } from '../export/ExportDialog'
 import { isVisibleIn } from '../domain/rules'
 import { choreographyAt, formatTime, scopeRange, slowStepAt, type Scope } from './clock'
 import { usePlayback, type ViewMode } from './playbackStore'
@@ -30,13 +33,25 @@ interface Props {
   piece: PieceDoc
   choreography: ChoreographyDoc | null
   athletes: Athlete[]
+  /** Needed by the video/GIF export (omit to hide it). */
+  doc?: ProjectDocument
+  pieceIndex?: number
+  highlightId?: string | null
 }
 
 const SPEEDS = [0.5, 0.75, 1, 1.5, 2]
 
 /** Play/pause, stop, step counter, speed, fluid/step-by-step, scope and view controls. */
-export function PlaybackBar({ piece, choreography, athletes }: Props) {
+export function PlaybackBar({
+  piece,
+  choreography,
+  athletes,
+  doc,
+  pieceIndex = 0,
+  highlightId = null,
+}: Props) {
   const { t } = useTranslation()
+  const [exporting, setExporting] = useState(false)
   const pb = usePlayback()
   const [start, end] = scopeRange(piece, choreography, pb.scope)
   usePlaybackClock(piece.bpm, end)
@@ -248,12 +263,35 @@ export function PlaybackBar({ piece, choreography, athletes }: Props) {
             </Tooltip>
           </>
         )}
+        <Box sx={{ flex: 1 }} />
+        {doc && (
+          <Button
+            size="small"
+            startIcon={<MovieIcon />}
+            onClick={() => {
+              pb.pause()
+              setExporting(true)
+            }}
+          >
+            {t('export.button')}
+          </Button>
+        )}
         {pb.view === 'athlete' && !pb.athleteId && (
           <Typography variant="caption" color="text.secondary">
             {t('playback.chooseAthlete')}
           </Typography>
         )}
       </Box>
+      {exporting && doc && (
+        <ExportDialog
+          doc={doc}
+          piece={piece}
+          pieceIndex={pieceIndex}
+          choreography={choreography}
+          highlightId={highlightId}
+          onClose={() => setExporting(false)}
+        />
+      )}
     </Box>
   )
 }

@@ -139,3 +139,21 @@ export function juryLabelRotation(viewRotation: number): number {
   const r = normalize(viewRotation)
   return r > 90 && r < 270 ? 180 : 0
 }
+
+/**
+ * The same mapping as {@link toScreen} as a 2D canvas transform: pass the result to
+ * `ctx.setTransform(...)`, then draw in field coordinates (metres).
+ */
+export function canvasTransform(view: View): [number, number, number, number, number, number] {
+  const c = Math.cos(rad(view.rotation))
+  const s = Math.sin(rad(view.rotation))
+  const k = view.scale
+  // x' = k(c·dx − s·dy) + ax, y' = −k(s·dx + c·dy) + ay with d = p − center.
+  const a = k * c
+  const b = -k * s
+  const cc = -k * s
+  const d = -k * c
+  const e = view.ax - a * view.center.x - cc * view.center.y
+  const f = view.ay - b * view.center.x - d * view.center.y
+  return [a, b, cc, d, e, f]
+}

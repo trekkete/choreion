@@ -1,5 +1,7 @@
 # TODO e registro decisioni
 
+Il lavoro è tracciato anche su GitHub: milestone in https://github.com/trekkete/choreion/milestones, bacheca in https://github.com/users/trekkete/projects/2
+
 Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una questione aperta
 (numero `Qn` in `OPEN_QUESTIONS.md`).
 
@@ -76,6 +78,8 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
 | D67 | 2026-12-12 | Movimento "a scatti": l'atleta salta al passo successivo quando ne raggiunge il battito | Corrisponde al conteggio dei passi |
 | D68 | 2026-12-13 | ~~Lunghezza del brano = durata × BPM / 120~~ (superata da D69); nuova coreografia/modifica con opzione "fino a fine brano" che calcola la durata dal passo di partenza (valore salvato, non legato: cambiando poi la durata del brano la coreografia non si allunga da sola) | Richiesta 2026-12-13: non inserire i passi a mano |
 | D69 | 2026-12-13 | Il brano si definisce con **numero di passi lenti** e BPM; la **durata in secondi è calcolata** (passi × 120 / BPM, un passo lento = 2 battiti) e da essa la classe di merito. Migrazione `V2` (brani e versioni salvate: passi = round(durata × BPM / 120)), formato file schema 2 con conversione dei file schema 1 | Richiesta 2026-12-13: "la durata calcolata in base ai passi lenti e ai BPM" |
+| D70 | 2026-12-13 | Audio (da fare): il passo 1 della linea temporale è il primo passo dopo lo stacco, che resta fuori dalla linea temporale (nell'audio occupa la prima battuta); metro sempre 4/4; i cambi di tempo vanno gestiti tramite la mappa dei tempi del MIDI | Q27–Q29 |
+| D71 | 2026-12-13 | Esportazione video/GIF nel browser con rendering deterministico fotogramma per fotogramma (non registrazione in tempo reale) su canvas 2D dedicato: MP4 (H.264) e WebM (VP9) via WebCodecs/`mediabunny` se il browser li codifica, GIF via `gifenc` (palette unica, ritardi arrotondati in modo cumulativo); vista e opzioni di riproduzione correnti; dimensioni HD, Full HD, piccola, verticale; 30 fps video, 12 fps GIF; sovrimpressione con titolo e contatore; disponibile anche agli utenti base | Richiesta 2026-12-12 |
 
 ## Fase 0 — Fondamenta
 
@@ -89,7 +93,7 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
 - [x] Versione unica nel file `VERSION` (Maven `-Drevision`, Vite `__APP_VERSION__`)
 - [x] CI GitHub Actions (`ci.yml`) e release su tag (`release.yml`: verifica tag = VERSION e commit su master, push su GHCR)
 - [x] README con avvio rapido
-- [ ] Prima esecuzione reale della CI su GitHub (dopo il push)
+- [x] Prima esecuzione reale della CI su GitHub (dopo il push)
 
 ## Fase 1 — Backend
 
@@ -131,7 +135,7 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
 - [x] Esporta su file (File System Access API + fallback) e sostituisci da file (D22, D54)
 - [x] Anteprima statica del campo (asse centrale, linea dei 6 m, griglia, giuria) in attesa del canvas
 - [x] Test: 16 (regole di dominio, client API, login, progetti, pagina progetto con lock e mobile)
-- [ ] Verifica visiva su browser reale (desktop e mobile)
+- [x] Verifica visiva su browser reale (desktop e mobile): Chromium headless e prova dell'utente
 
 ## Fase 3 — Campo di gara e disegno
 
@@ -148,7 +152,7 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
 - [x] Continuità automatica tra spostamenti (D56) e schieramento iniziale (D57)
 - [x] Undo/redo e salvataggio automatico con indicatore (D58)
 - [x] Test: unitari di geometria, linea temporale, orientamento, formazioni, avvisi, store e operazioni; prova end-to-end in Chromium headless (tutti gli strumenti, salvataggio, lock, mobile)
-- [ ] Prova end-to-end automatizzata nel repository e in CI (oggi è uno script locale)
+- [ ] Prova end-to-end automatizzata nel repository e in CI (oggi è uno script locale) → #15
 
 ### Strumenti aggiuntivi (tutti in v1, D25)
 
@@ -179,7 +183,7 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
 ## Fase 5 — File di progetto
 
 - [x] Specifica `docs/file-format.md` (manifest, schema JSON, versioning, migrazioni)
-- [ ] Serializzazione/deserializzazione nel frontend (round-trip testato: apri → salva = identico)
+- [x] ~~Serializzazione/deserializzazione nel frontend~~: non serve, import/export sono lato server (round-trip testato nel backend)
 - [x] Esporta su file locale (File System Access API + fallback download)
 - [x] UI di importazione: nuovo progetto (admin) o sostituzione di un progetto assegnato (admin/editor) (D22)
 
@@ -189,18 +193,15 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
 - [x] Procedura di rilascio documentata (`docs/RELEASE.md`), `CHANGELOG.md`
 - [x] Backup/restore del DB documentato (`docs/OPERATIONS.md`)
 - [x] `v1.0.0`
-- [ ] Prova end-to-end automatizzata nel repository e in CI (oggi è uno script locale con Chromium headless)
+- [ ] Prova end-to-end automatizzata nel repository e in CI (oggi è uno script locale con Chromium headless) → #15
 
 ## Dopo la v1
 
-- [ ] **Esportazione delle coreografie come video o GIF** (richiesta 2026-12-12): una coreografia o
-      l'intero brano, nella vista scelta (giuria, atleta, libera), alla velocità reale dei BPM.
-      Ipotesi tecnica: tutto nel browser, riproducendo il canvas fuori schermo fotogramma per
-      fotogramma (senza dipendere dal tempo reale); video WebM/MP4 con `MediaRecorder` o WebCodecs,
-      GIF con un encoder JavaScript (dimensioni e fotogrammi ridotti). Da decidere: risoluzione,
-      sovrimpressioni (nome brano, contatore dei passi), audio del brano se verrà aggiunto.
-
-- [ ] **Audio del brano** (richiesta 2026-12-13): caricare l'audio esportato da MuseScore e
+- [x] **Esportazione delle coreografie come video o GIF** (#12, PR #11, v1.2.0; richiesta 2026-12-12, D71): coreografia o
+      brano intero, nella vista corrente, alla velocità reale dei BPM; MP4/WebM/GIF, quattro
+      dimensioni (anche verticale per telefono), sovrimpressione con titolo e contatore.
+      Da valutare in seguito: audio del brano nel video (dopo la voce sull'audio).
+- [ ] **Audio del brano** (#13, con mappa dei tempi #14, v1.3.0; richiesta 2026-12-13): caricare l'audio esportato da MuseScore e
       riprodurlo sincronizzato con la coreografia (play/pausa/stop, velocità, scorrimento).
       Contesto: ogni brano inizia con lo **stacco** ("cia cia bum", regolamento 8.2) e la musica
       effettiva, con il passo, parte al **3° passo lento** (seconda battuta in 4/4).
@@ -208,7 +209,10 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
       l'ascolto e il **MIDI** (o MusicXML) per la mappa dei tempi: metro, BPM ed eventuali cambi di
       tempo danno l'istante esatto di ogni battito, così coreografia e audio restano allineati anche
       con accelerando/rallentando (oggi il modello assume BPM costante). Dal MIDI si potrebbero anche
-      ricavare BPM e passi lenti del brano. Questioni aperte: Q27–Q29 in `OPEN_QUESTIONS.md`.
+      ricavare BPM e passi lenti del brano. Risposte Q27–Q29 → D70.
+
+- [ ] **Vista 3D delle coreografie** (#16, Backlog): sviluppo eventuale, quando la piattaforma sarà
+      in produzione; da definire se solo vista in prospettiva in riproduzione o anche disegno.
 
 ## Idee per dopo (non in scope v1)
 

@@ -376,5 +376,35 @@
     "rotateLeft": "Rotate the view left",
     "rotateRight": "Rotate the view right",
     "chooseAthlete": "Choose the athlete to follow"
+  },
+  "export": {
+    "button": "Export video/GIF",
+    "title": "Export video or GIF",
+    "hint": "The playback is exported with the current view ({{view}}) and options (smooth/step by step, paths), at the real speed of the piece.",
+    "scope": "What to export",
+    "scopes": {
+      "piece": "The whole piece \"{{name}}\"",
+      "choreography": "Only choreography {{number}}: {{name}}"
+    },
+    "format": "Format",
+    "formats": {
+      "mp4": "MP4 video",
+      "webm": "WebM video",
+      "gif": "Animated GIF"
+    },
+    "size": "Size",
+    "sizes": {
+      "hd": "HD {{width}}×{{height}}",
+      "fullhd": "Full HD {{width}}×{{height}}",
+      "small": "Small {{width}}×{{height}}",
+      "vertical": "Vertical (phone) {{width}}×{{height}}"
+    },
+    "overlay": "Title and step counter overlay",
+    "summary": "Duration {{seconds}} s · {{fps}} frames per second.",
+    "gifNote": "GIFs are heavier than videos: prefer a video for long pieces.",
+    "start": "Export",
+    "progress": "Creating… {{percent}}%",
+    "done": "Export completed",
+    "failed": "Export failed: {{message}}"
   }
 }
