@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { createQueryClient } from '../../../app/queryClient'
 import { buildMidi } from '../../../test/midiBuilder'
+import { piece as pieceFixture } from '../../../test/fixtures'
 import { mockApi } from '../../../test/utils'
 import { PieceDialog } from './PieceDialog'
 
@@ -72,6 +73,42 @@ describe('PieceDialog', () => {
       bpm: 175,
       lengthSteps: 21,
       tempoChanges: [{ beat: 31, bpm: 80 }],
+    })
+  })
+
+  it('uploads the audio and saves the offset with the piece', async () => {
+    const { calls } = mockApi({
+      'PUT /api/projects/proj/pieces/p1/audio': {
+        pieceId: 'p1',
+        fileName: 'Sepol.mp3',
+        mime: 'audio/mpeg',
+        sizeBytes: 3,
+      },
+      'PUT /api/projects/proj/pieces/p1': {},
+    })
+    const onClose = vi.fn()
+    render(
+      <QueryClientProvider client={createQueryClient()}>
+        <PieceDialog projectId="proj" piece={pieceFixture('p1', 1, [])} onClose={onClose} />
+      </QueryClientProvider>,
+    )
+    expect(screen.getByTestId('audio-name')).toHaveTextContent('Nessun audio caricato')
+    await userEvent.upload(
+      screen.getByTestId('audio-input'),
+      new File(['ID3'], 'Sepol.mp3', { type: 'audio/mpeg' }),
+    )
+    await waitFor(() => expect(screen.getByTestId('audio-name')).toHaveTextContent('Sepol.mp3'))
+    expect(calls.some((c) => c.method === 'PUT' && c.path.endsWith('/audio'))).toBe(true)
+
+    const offset = screen.getByLabelText('Scostamento audio (ms)')
+    await userEvent.clear(offset)
+    await userEvent.type(offset, '50')
+    await userEvent.click(screen.getByRole('button', { name: 'Salva' }))
+    await waitFor(() => expect(onClose).toHaveBeenCalled())
+    expect(
+      calls.find((c) => c.method === 'PUT' && c.path === '/api/projects/proj/pieces/p1')?.body,
+    ).toMatchObject({
+      audioOffsetMs: 50,
     })
   })
 })

@@ -1,6 +1,7 @@
 import { api, download } from './client'
 import type {
   Athlete,
+  AudioInfo,
   AthleteRequest,
   ChoreographyRequest,
   LockStatus,
@@ -141,6 +142,16 @@ export const contentApi = {
     api<unknown>(`${p(id)}/choreographies/${choreographyId}`, { method: 'PUT', body }),
   deleteChoreography: (id: string, choreographyId: string) =>
     api<void>(`${p(id)}/choreographies/${choreographyId}`, { method: 'DELETE' }),
+
+  /** Audio of a piece (D73): upload replaces the previous file. */
+  uploadAudio: (id: string, pieceId: string, file: File) => {
+    const form = new FormData()
+    form.append('file', file)
+    return api<AudioInfo>(`${p(id)}/pieces/${pieceId}/audio`, { method: 'PUT', form })
+  },
+  deleteAudio: (id: string, pieceId: string) =>
+    api<void>(`${p(id)}/pieces/${pieceId}/audio`, { method: 'DELETE' }),
+  downloadAudio: (id: string, pieceId: string) => download(`${p(id)}/pieces/${pieceId}/audio`),
 
   putMovements: (id: string, choreographyId: string, movements: Movement[]) =>
     api<Movement[]>(`${p(id)}/choreographies/${choreographyId}/movements`, {

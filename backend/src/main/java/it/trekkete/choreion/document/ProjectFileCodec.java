@@ -50,7 +50,15 @@ public class ProjectFileCodec {
     public record Manifest(String format, int schemaVersion, String appVersion, Instant exportedAt) {
     }
 
+    /** Content of a .choreion archive: the document and the media entries (audio, D73). */
+    public record ProjectFile(ProjectDocument document, java.util.Map<String, byte[]> media) {
+    }
+
     public byte[] write(ProjectDocument document) {
+        return write(document, java.util.Map.of());
+    }
+
+    public byte[] write(ProjectDocument document, java.util.Map<String, byte[]> media) {
         Manifest manifest = new Manifest(FORMAT, ProjectDocument.SCHEMA_VERSION, appVersion, Instant.now(clock));
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         try (ZipOutputStream zip = new ZipOutputStream(bytes, StandardCharsets.UTF_8)) {
@@ -60,6 +68,11 @@ public class ProjectFileCodec {
             zip.putNextEntry(new ZipEntry(PROJECT));
             zip.write(json.writerWithDefaultPrettyPrinter().writeValueAsBytes(document));
             zip.closeEntry();
+            for (var entry : new java.util.TreeMap<>(media).entrySet()) {
+                zip.putNextEntry(new ZipEntry(entry.getKey()));
+                zip.write(entry.getValue());
+                zip.closeEntry();
+            }
         } catch (IOException e) {
             throw new IllegalStateException("Cannot write project file", e);
         }
@@ -67,6 +80,11 @@ public class ProjectFileCodec {
     }
 
     public ProjectDocument read(InputStream input) {
+        return readFile(input).document();
+    }
+
+    public ProjectFile readFile(InputStream input) {
+        java.util.Map<String, byte[]> media = new java.util.HashMap<>();
         byte[] manifestBytes = null;
         byte[] projectBytes = null;
         try (ZipInputStream zip = new ZipInputStream(input, StandardCharsets.UTF_8)) {
@@ -76,6 +94,8 @@ public class ProjectFileCodec {
                     manifestBytes = readLimited(zip);
                 } else if (entry.getName().equals(PROJECT)) {
                     projectBytes = readLimited(zip);
+                } else if (entry.getName().startsWith("audio/") && !entry.getName().contains("..")) {
+                    media.put(entry.getName(), readLimited(zip));
                 }
             }
         } catch (IOException e) {
@@ -97,7 +117,7 @@ public class ProjectFileCodec {
             if (manifest.schemaVersion() < 2) {
                 migrateV1ToV2(tree);
             }
-            return json.treeToValue(tree, ProjectDocument.class);
+            return new ProjectFile(json.treeToValue(tree, ProjectDocument.class), media);
         } catch (JacksonException e) {
             throw invalid("malformed JSON: " + e.getOriginalMessage());
         }

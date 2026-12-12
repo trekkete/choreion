@@ -67,7 +67,8 @@ export const usePlayback = create<PlaybackState>((set) => ({
   play: () => set({ playing: true }),
   pause: () => set({ playing: false }),
   stop: (startBeat) => set({ playing: false, beat: startBeat }),
-  setBeat: (beat) => set({ beat: Math.max(0, beat) }),
+  // Negative beats are the stacco before the start position (with audio, D73); the bar clamps the range.
+  setBeat: (beat) => set({ beat }),
   setSpeed: (speed) => set({ speed }),
   setSmooth: (smooth) => {
     try {
