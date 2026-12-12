@@ -1,0 +1,113 @@
+# Formato file `.choreion`
+
+Un progetto Choreion si può esportare in un file locale e reimportare ottenendo esattamente lo
+stesso contenuto (decisioni D6 e D22). Il file è un archivio **ZIP**, come un `.docx`.
+
+- Estensione: `.choreion`
+- Media type: `application/vnd.choreion.project+zip`
+- Codifica dei JSON: UTF-8
+
+## Contenuto dell'archivio
+
+| Voce | Obbligatoria | Contenuto |
+|---|---|---|
+| `manifest.json` | sì | formato e versione dello schema |
+| `project.json` | sì | il documento di progetto |
+| altre voci | no | ignorate in lettura: riservate a estensioni future (es. audio dei brani) |
+
+### `manifest.json`
+
+```json
+{
+  "format": "choreion-project",
+  "schemaVersion": 1,
+  "appVersion": "0.1.0",
+  "exportedAt": "2026-12-12T10:00:00Z"
+}
+```
+
+- `format` deve valere `choreion-project`.
+- `schemaVersion` è la versione dello schema di `project.json`. Un file con una versione maggiore di
+  quella supportata dall'app viene rifiutato (`unsupported_file_version`). Le versioni precedenti
+  vanno migrate in lettura (`ProjectFileCodec.read`).
+- `appVersion` ed `exportedAt` sono solo informativi.
+
+### `project.json` (schema versione 1)
+
+```jsonc
+{
+  "project": {
+    "id": "uuid",
+    "name": "Stagione 2027",
+    "description": null,
+    "settings": {
+      "fieldWidth": 28.0,        // metri, lato giuria
+      "fieldDepth": 22.0,        // metri
+      "snapStep": 0.5,           // passo minimo dello snap, metri
+      "gridVisible": true,       // griglia a "parcheggi"
+      "gridSize": 2.5,           // lato del parcheggio, metri
+      "categoryColors": { "FLAG_BEARER": "#F2C744", "WIND": "#F07F2C", "PERCUSSION": "#1FB36A" }
+    }
+  },
+  "athletes": [
+    { "id": "uuid", "name": "Chiara", "initial": "C", "category": "WIND", "sortOrder": 1 }
+  ],
+  "pieces": [
+    {
+      "id": "uuid",
+      "name": "Gladiatore",
+      "sortOrder": 1,
+      "section": "BOTH",                 // WINDS | PERCUSSION | BOTH
+      "bpm": 112,                        // riferiti al passo veloce
+      "durationSeconds": 17.5,
+      "meritClassOverride": null,        // null = classe calcolata dalla durata (E..A)
+      "flagBearersInvolved": false,
+      "choreographies": [
+        {
+          "id": "uuid",
+          "name": "Apertura",
+          "startStep": 1,                // passo lento di partenza nel brano (da 1)
+          "lengthSteps": 10,             // durata in passi lenti
+          "windPace": "SLOW",            // FAST | SLOW
+          "percussionPace": "FAST",
+          "flagBearerPace": "FAST",
+          "movements": [
+            {
+              "athleteId": "uuid",
+              "positions": [ { "x": -2.0, "y": 6.0 }, { "x": -1.0, "y": 6.0, "facing": 90.0 } ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+## Regole e semantica
+
+- **Coordinate** in metri. Origine al centro del lato giuria; `x` cresce verso destra vista dalla
+  giuria, `y` cresce allontanandosi dalla giuria. L'asse centrale è `x = 0`; la linea dei 6 metri è
+  a `y = fieldDepth - 6`.
+- **`facing`** (facoltativo): orientamento esplicito in gradi (0 = verso la giuria, senso orario
+  visto dall'alto). Se assente, l'orientamento si ricava dalla direzione di marcia.
+- **Tempo**: i passi delle coreografie si contano in passi lenti; il passo lento *k* cade sul passo
+  veloce *2k − 1*. Una coreografia di N passi lenti dura N passi per chi marcia lento e 2N − 1 per
+  chi marcia veloce.
+- **Numero di posizioni** di uno spostamento = passi dell'andatura dell'atleta + 1 (la posizione
+  iniziale). Lento: N + 1. Veloce: 2N.
+- Un atleta non può avere spostamenti in due coreografie dello stesso brano che si sovrappongono nel
+  tempo. Gli sbandieratori possono avere spostamenti solo nei brani con `flagBearersInvolved`.
+- Iniziali: massimo 2 caratteri, uniche all'interno della categoria.
+- **Esclusi** dal file: utenti, assegnazioni ai progetti, mapping utente↔atleta, versioni salvate,
+  password.
+
+## Import
+
+- **Come nuovo progetto** (solo admin): tutti gli id vengono rigenerati.
+- **Sostituzione di un progetto esistente** (admin/editor con il lock): se `project.id` coincide con
+  il progetto di destinazione gli id vengono mantenuti, così i mapping degli atleti ancora presenti
+  sopravvivono. Altrimenti gli id vengono rigenerati e i mapping persi.
+
+Il file viene validato per intero prima di modificare il database: un file non valido non cambia
+nulla.

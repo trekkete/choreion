@@ -1,0 +1,80 @@
+# API REST (v1)
+
+Base: `/api`. JSON in ingresso e in uscita. Autenticazione: `Authorization: Bearer <token>`, il token
+si ottiene da `POST /api/auth/login`. Gli errori sono *problem details* (RFC 9457) con una proprietà
+`code` stabile da tradurre nel frontend (es. `invalid_credentials`, `lock_required`,
+`locked_by_other`, `initial_taken`, `wrong_position_count`, `overlapping_movement`).
+
+Livelli di accesso a un progetto: **VIEW** (utente base assegnato), **EDIT** (admin, o editor
+assegnato). Le modifiche al contenuto richiedono anche il **lock di modifica** (`423 Locked`
+altrimenti). Un progetto non visibile risponde `404`.
+
+## Sistema e autenticazione
+
+| Metodo | Percorso | Accesso | Note |
+|---|---|---|---|
+| GET | `/system/info` | pubblico | nome e versione |
+| POST | `/auth/login` | pubblico | `{email, password}` → `{token, expiresAt, user}` |
+| GET | `/auth/me` | autenticato | |
+| POST | `/auth/change-password` | autenticato | `{currentPassword, newPassword}` |
+| POST | `/auth/logout` | autenticato | rilascia i lock dell'utente |
+| POST | `/auth/password-reset/request` | pubblico | `{email}`, risponde sempre 202 |
+| POST | `/auth/password-reset/confirm` | pubblico | `{token, newPassword}` |
+
+## Amministrazione (solo ADMIN)
+
+| Metodo | Percorso | Note |
+|---|---|---|
+| GET/POST | `/admin/users` | crea: `{email, fullName, role, password}` |
+| PUT | `/admin/users/{id}` | `{email, fullName, role, enabled}` |
+| PUT | `/admin/users/{id}/password` | `{password}` |
+| DELETE | `/admin/users/{id}` | |
+| GET/PUT | `/admin/smtp` | la password non viene mai restituita (`hasPassword`) |
+| POST | `/admin/smtp/test` | `{to}` invia un'email di prova |
+
+## Progetti
+
+| Metodo | Percorso | Accesso |
+|---|---|---|
+| GET | `/projects` | i propri (admin: tutti), con `access` |
+| POST | `/projects` | admin |
+| GET | `/projects/{id}` | VIEW |
+| PUT | `/projects/{id}` | EDIT + lock (nome, descrizione) |
+| PUT | `/projects/{id}/settings` | EDIT + lock |
+| DELETE | `/projects/{id}` | admin |
+| GET | `/projects/{id}/document` | VIEW: tutto il contenuto in una chiamata |
+| GET | `/projects/{id}/members` | EDIT, con l'atleta mappato |
+| PUT/DELETE | `/projects/{id}/members/{userId}` | admin |
+| PUT/DELETE | `/projects/{id}/members/{userId}/athlete` | EDIT, `{athleteId}` |
+| GET | `/projects/{id}/my-athlete` | VIEW |
+| GET | `/projects/{id}/lock` | VIEW: stato del lock |
+| POST | `/projects/{id}/lock` | EDIT: acquisisce o rinnova (heartbeat) |
+| DELETE | `/projects/{id}/lock[?force=true]` | rilascia; `force` solo admin |
+
+## Contenuto (lettura VIEW, scrittura EDIT + lock)
+
+| Metodo | Percorso |
+|---|---|
+| GET/POST | `/projects/{id}/athletes` |
+| PUT/DELETE | `/projects/{id}/athletes/{athleteId}` |
+| GET/POST | `/projects/{id}/pieces` |
+| PUT | `/projects/{id}/pieces/order` (`{ids: [...]}`) |
+| PUT/DELETE | `/projects/{id}/pieces/{pieceId}` |
+| GET/POST | `/projects/{id}/pieces/{pieceId}/choreographies` |
+| PUT/DELETE | `/projects/{id}/choreographies/{choreographyId}` |
+| GET/PUT | `/projects/{id}/choreographies/{choreographyId}/movements` (PUT: più atleti insieme) |
+| PUT/DELETE | `/projects/{id}/choreographies/{choreographyId}/movements/{athleteId}` |
+
+Cambiando durata o andatura di una coreografia, gli spostamenti esistenti vengono ricampionati sul
+nuovo numero di passi mantenendo i punti di partenza e di arrivo.
+
+## File e versioni
+
+| Metodo | Percorso | Accesso |
+|---|---|---|
+| GET | `/projects/{id}/export` | EDIT: scarica il `.choreion` |
+| POST | `/projects/import` | admin, multipart `file`: nuovo progetto |
+| POST | `/projects/{id}/import` | EDIT + lock, multipart `file`: sostituisce il contenuto |
+| GET/POST | `/projects/{id}/snapshots` | EDIT: elenco / salva versione `{name}` |
+| POST | `/projects/{id}/snapshots/{sid}/restore` | EDIT + lock |
+| DELETE | `/projects/{id}/snapshots/{sid}` | EDIT |

@@ -1,0 +1,170 @@
+// Types mirroring the backend API (docs/api.md) and the project document (docs/file-format.md).
+
+export type Role = 'ADMIN' | 'EDITOR' | 'USER'
+export type AthleteCategory = 'FLAG_BEARER' | 'WIND' | 'PERCUSSION'
+export type PieceSection = 'WINDS' | 'PERCUSSION' | 'BOTH'
+export type Pace = 'FAST' | 'SLOW'
+export type MeritClass = 'E' | 'D' | 'C' | 'B' | 'A'
+export type AccessLevel = 'VIEW' | 'EDIT'
+export type SmtpSecurity = 'NONE' | 'STARTTLS' | 'SSL'
+
+export const CATEGORIES: AthleteCategory[] = ['WIND', 'PERCUSSION', 'FLAG_BEARER']
+export const SECTIONS: PieceSection[] = ['BOTH', 'WINDS', 'PERCUSSION']
+export const MERIT_CLASSES: MeritClass[] = ['E', 'D', 'C', 'B', 'A']
+export const ROLES: Role[] = ['ADMIN', 'EDITOR', 'USER']
+
+export interface User {
+  id: string
+  email: string
+  fullName: string
+  role: Role
+  enabled: boolean
+  createdAt: string
+}
+
+export interface LoginResponse {
+  token: string
+  expiresAt: string
+  user: User
+}
+
+export interface ProjectSettings {
+  fieldWidth: number
+  fieldDepth: number
+  snapStep: number
+  gridVisible: boolean
+  gridSize: number
+  categoryColors: Record<AthleteCategory, string>
+}
+
+export interface Project {
+  id: string
+  name: string
+  description: string | null
+  settings: ProjectSettings
+  createdAt: string
+  updatedAt: string
+  access: AccessLevel
+}
+
+export interface Athlete {
+  id: string
+  name: string
+  initial: string
+  category: AthleteCategory
+  sortOrder: number
+}
+
+export interface Position {
+  x: number
+  y: number
+  facing?: number | null
+}
+
+export interface Movement {
+  athleteId: string
+  positions: Position[]
+}
+
+export interface ChoreographyDoc {
+  id: string
+  name: string
+  startStep: number
+  lengthSteps: number
+  windPace: Pace
+  percussionPace: Pace
+  flagBearerPace: Pace
+  movements: Movement[]
+}
+
+export interface PieceDoc {
+  id: string
+  name: string
+  sortOrder: number
+  section: PieceSection
+  bpm: number
+  durationSeconds: number
+  meritClassOverride: MeritClass | null
+  flagBearersInvolved: boolean
+  choreographies: ChoreographyDoc[]
+}
+
+export interface ProjectDocument {
+  project: { id: string; name: string; description: string | null; settings: ProjectSettings }
+  athletes: Athlete[]
+  pieces: PieceDoc[]
+}
+
+export interface PieceRequest {
+  name: string
+  section: PieceSection
+  bpm: number
+  durationSeconds: number
+  meritClassOverride: MeritClass | null
+  flagBearersInvolved: boolean
+}
+
+export interface ChoreographyRequest {
+  name: string
+  startStep: number
+  lengthSteps: number
+  windPace?: Pace
+  percussionPace?: Pace
+  flagBearerPace?: Pace
+}
+
+export interface AthleteRequest {
+  name: string
+  initial: string
+  category: AthleteCategory
+  sortOrder?: number
+}
+
+export interface LockStatus {
+  locked: boolean
+  holderId: string | null
+  holderName: string | null
+  mine: boolean
+  acquiredAt: string | null
+  expiresAt: string | null
+}
+
+export interface Member {
+  userId: string
+  email: string
+  fullName: string
+  role: Role
+  enabled: boolean
+  athleteId: string | null
+}
+
+export interface Snapshot {
+  id: string
+  name: string
+  createdAt: string
+  createdBy: string | null
+}
+
+export interface SmtpSettings {
+  host: string
+  port: number
+  username: string | null
+  hasPassword: boolean
+  security: SmtpSecurity
+  fromAddress: string
+}
+
+export interface SmtpSettingsRequest {
+  host: string
+  port: number
+  username: string | null
+  /** undefined keeps the stored password, '' clears it. */
+  password?: string
+  security: SmtpSecurity
+  fromAddress: string
+}
+
+export interface SystemInfo {
+  name: string
+  version: string
+}
