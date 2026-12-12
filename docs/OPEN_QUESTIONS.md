@@ -253,6 +253,7 @@ Alla fine della trial, se non c'è disdetta, si passa automaticamente a Silver o
 è "pro" = Gold (progetti illimitati) oppure dà un solo progetto?
 **Proposta**: la trial vale come Gold; alla scadenza scatta il piano scelto all'attivazione (Silver
 di default).
+Risposta (parziale): la licenza di prova è **Silver**. Da chiarire se alla scadenza si può scegliere Gold.
 
 ### Q33 — Licenza scaduta o declassata
 Cosa succede ai progetti quando la licenza scade, viene disdetta, o si passa da Gold a Silver con

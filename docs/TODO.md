@@ -239,7 +239,6 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
 
 ## Idee per dopo (non in scope v1)
 
-- Audio del brano sincronizzato al playback
 - Esportazione PDF in stile `Coreo_2026.pdf` (una pagina per brano)
 - Sbandieratori: movimenti/figure con le bandiere, sincronismi
 - Calcolo indicativo del punteggio di Coreografia secondo il regolamento
