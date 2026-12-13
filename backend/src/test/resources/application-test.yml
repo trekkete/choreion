@@ -7,3 +7,4 @@ choreion:
     secret: test-secret-test-secret-test-secret-0123456789
   encryption-key: MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTIzNDU2Nzg5MDE=
   public-url: http://choreion.test
+  guide-url: https://docs.choreion.test/

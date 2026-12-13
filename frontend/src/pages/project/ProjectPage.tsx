@@ -230,7 +230,7 @@ export function ProjectPage() {
         )}
         <HelpLink topic={editAllowed ? 'editing' : 'playback'} size="medium" />
         {canEdit && (
-          <IconButton onClick={(e) => setMenu(e.currentTarget)} aria-label={t('nav.menu')}>
+          <IconButton onClick={(e) => setMenu(e.currentTarget)} aria-label={t('project.menu.label')}>
             <MoreVertIcon />
           </IconButton>
         )}

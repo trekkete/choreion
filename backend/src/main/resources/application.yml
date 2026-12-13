@@ -49,6 +49,8 @@ choreion:
   encryption-key: ${CHOREION_ENCRYPTION_KEY:}
   # Public URL of the app, used in emails (password reset links).
   public-url: ${CHOREION_PUBLIC_URL:http://localhost:8080}
+  # Where the user guide site is published (repository choreion-docs); empty = no guide links.
+  guide-url: ${CHOREION_GUIDE_URL:}
   # The edit lock expires after this long without heartbeats (closed browser).
   lock-ttl: ${CHOREION_LOCK_TTL:2m}
   password-reset-ttl: 1h

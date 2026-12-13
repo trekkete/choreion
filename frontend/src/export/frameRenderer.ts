@@ -29,6 +29,8 @@ export interface ExportScene {
   overlay: boolean
   /** Texts of the overlay for a beat (translated by the caller). */
   overlayText: (beat: number) => { title: string; subtitle: string }
+  /** Label of the jury side of the field (translated by the caller). */
+  juryLabel: string
 }
 
 const ATHLETE_RADIUS = 0.42
@@ -198,7 +200,7 @@ export function createFrameRenderer(scene: ExportScene) {
     ctx.rotate((-(view.rotation + juryLabelRotation(view.rotation)) * Math.PI) / 180)
     ctx.fillStyle = COLORS.jury
     ctx.font = `${Math.max(9, Math.round(0.75 * view.scale))}px Roboto, sans-serif`
-    ctx.fillText('GIURIA', 0, 0)
+    ctx.fillText(scene.juryLabel, 0, 0)
     ctx.restore()
 
     if (scene.overlay) {

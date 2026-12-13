@@ -190,6 +190,7 @@
     "mappedTo": "Collegato a {{name}}",
     "you": "tu",
     "menu": {
+      "label": "Menu del progetto",
       "settings": "Impostazioni",
       "members": "Utenti e atleti",
       "versions": "Versioni",
@@ -459,14 +460,31 @@
   "help": {
     "title": "Guida",
     "open": "Guida: {{title}}",
-    "contents": "Indice della guida",
-    "language": "Lingua",
-    "backToApp": "Vai all'app",
-    "groups": {
-      "everyone": "Per tutti",
-      "editors": "Per editor",
-      "admins": "Per amministratori",
-      "reference": "Riferimento"
+    "topics": {
+      "start": "Primi passi",
+      "roles": "Ruoli e permessi",
+      "playback": "Riproduzione",
+      "views": "Viste",
+      "export": "Video e GIF",
+      "mobile": "Da telefono",
+      "editing": "Modificare un progetto",
+      "pieces": "Brani, tempo e audio",
+      "choreographies": "Coreografie",
+      "athletes": "Atleti",
+      "drawing": "Strumenti di disegno",
+      "distribute": "Distribuzione del movimento",
+      "warnings": "Avvisi di regolamento",
+      "versions": "Versioni e file",
+      "project-settings": "Impostazioni e utenti del progetto",
+      "admin": "Amministrazione",
+      "glossary": "Glossario"
     }
+  },
+  "language": {
+    "switch": "English",
+    "label": "Lingua"
+  },
+  "field": {
+    "jury": "GIURIA"
   }
 }

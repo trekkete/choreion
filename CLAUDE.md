@@ -163,6 +163,8 @@ deploy/nginx/       template di configurazione nginx (SPA + reverse proxy /api)
 docker-compose.yml  db (postgres) + backend + frontend (nginx, unico servizio esposto)
 .github/workflows/  ci.yml (build/test), release.yml (tag vX.Y.Z → immagini GHCR + release)
 docs/               regolamento e esempi (PDF, non versionati), TODO, questioni aperte, formato file
+e2e/                prove end-to-end (Playwright) e screenshot della guida
+../choreion-docs/   guida utente (repository a parte, privato): testi it/en e sito statico
 ```
 
 Package backend: `it.trekkete.choreion`, organizzato per funzionalità (`system`, `auth`, `project`, …).
@@ -203,12 +205,13 @@ test slice in `org.springframework.boot.<modulo>.test.autoconfigure` (es. `webmv
     stesse funzioni di `domain/` (va tenuto allineato a `FieldCanvas` quando cambia la grafica),
     `plan` (fotogrammi per battito), `encoders` (`mediabunny` per MP4/WebM, `gifenc` per GIF),
     `ExportDialog`. La codifica non gira in jsdom: si verifica in un browser vero
-  - `help/` guida utente (#40, D75): testi Markdown in `help/content/<it|en>/<argomento>.md` (titolo =
-    prima intestazione `# `, link tra argomenti come `[Viste](views)`), elenco e gruppi in `topics.ts`,
-    `GuidePage` (rotta pubblica `/guida/:topic?`, caricata su richiesta), `HelpLink` (il "?" accanto alle
-    funzioni, apre l'argomento in una nuova scheda). Sito autonomo con le stesse pagine:
-    `npm run build:guide` → `dist-guide/` (entry `guide/index.html` + `src/guide-main.tsx`, rotte hash).
-    **Quando cambia una funzione visibile, aggiornare anche la guida nelle due lingue**
+  - `help/` collegamenti alla **guida utente**, che è un sito a parte (repository privato
+    `trekkete/choreion-docs`, cartella sorella `../choreion-docs`, D78): `HelpLink` (il "?" accanto
+    alle funzioni) e la voce Guida aprono `<guideUrl>/#/<lingua>/<argomento>` in una nuova scheda;
+    `guideUrl` viene da `/api/system/info` (`CHOREION_GUIDE_URL`; senza, nessun link). Gli id degli
+    argomenti in `topics.ts` devono esistere in choreion-docs (titoli per i tooltip in `help.topics.*`)
+  - lingua dell'interfaccia (italiano/inglese) dal menu utente, ricordata nel browser
+    (`i18n/index.ts`, chiave `choreion.language`)
   - `auth/` sessione (Zustand); `app/` provider, tema MUI, router, guardie, `useApiMutation`
   - `pages/` login/recupero password/profilo, progetti, admin, `project/` (pagina progetto, pannelli,
     dialoghi, `projectUi` store della selezione, `useEditLock`)
@@ -246,9 +249,22 @@ docker compose down                      # (-v per cancellare anche il database)
 npm install
 npm run dev
 npm run lint && npm run format:check && npm test && npm run build
-npm run build:guide                                   # guida autonoma in dist-guide/ (VITE_APP_URL=link all'app)
 npx vitest run src/App.test.tsx                       # singolo file di test
+
+# Prove end-to-end e screenshot della guida (dalla cartella e2e/, #15, D79) — serve Docker
+npm ci && npx playwright install chromium   # oppure CHROMIUM_PATH=/usr/bin/chromium
+./stack.sh up                               # stack usa e getta "choreion-e2e" su :18190, costruito da qui
+npm test                                    # desktop + mobile, dati inventati da fixtures/show.json
+npm run screenshots                         # screenshots-out/<it|en>/<desktop|mobile>/<nome>.png
+./stack.sh down                             # cancella anche il database
 ```
+
+Prove end-to-end (`e2e/`, Playwright): `support/seed.ts` ricarica a ogni esecuzione il progetto
+"Spettacolo di prova" da `fixtures/show.json` (atleti, brani e figure **inventati**, generati da
+`fixtures/generate.py`: nessun contatto, spostamenti ≥ 1,2 m) e crea gli utenti di prova; i test
+girano uno alla volta (condividono il lock). In CI (`e2e`) bloccano la PR. Gli screenshot per la
+guida (`screenshots/guide.spec.ts`, testi presi da `frontend/src/i18n`) **non si salvano qui**: li
+genera la pubblicazione di choreion-docs; i nomi citati dalla guida devono esistere in quello spec.
 
 I test d'integrazione estendono `support/IntegrationTest` (MockMvc + PostgreSQL Testcontainers,
 profilo `test`); il database è condiviso tra le classi di test, quindi ogni test crea dati con nomi
@@ -256,7 +272,8 @@ univoci (`unique(...)`).
 
 Variabili d'ambiente del backend (vedi `.env.example`): `CHOREION_DB_*`, `CHOREION_ADMIN_*`,
 `CHOREION_JWT_SECRET` (≥ 32 caratteri), `CHOREION_ENCRYPTION_KEY` (32 byte Base64, cifra la password
-SMTP), `CHOREION_PUBLIC_URL` (link nelle email), `CHOREION_LOCK_TTL`, `CHOREION_JWT_TTL`.
+SMTP), `CHOREION_PUBLIC_URL` (link nelle email), `CHOREION_GUIDE_URL` (sito della guida),
+`CHOREION_LOCK_TTL`, `CHOREION_JWT_TTL`.
 
 Il compose crea al primo avvio un **admin bootstrap** da `CHOREION_ADMIN_EMAIL` /
 `CHOREION_ADMIN_PASSWORD`, solo se non esiste già alcun admin. Nessun segreto committato: `.env` è
@@ -290,3 +307,11 @@ Il lavoro va annotato su GitHub **mentre si sviluppa** (richiesta dell'utente):
   `project` del token di `gh`).
 - `docs/TODO.md` resta il registro delle decisioni e il piano; le voci aperte rimandano alla loro issue.
 - Aggiornare `docs/TODO.md` quando si completa un task o si prende una decisione.
+- **Documentazione utente automatica** (richiesta dell'utente, 2026-12-13): ogni funzionalità aggiunta o
+  cambiata in modo visibile ha, senza bisogno di chiederlo, la sua pagina nella guida (repository
+  `choreion-docs`, italiano e inglese, con screenshot se utile) in una PR collegata, oltre alla voce nel
+  `CHANGELOG.md`; se servono screenshot nuovi si aggiungono a `e2e/screenshots/guide.spec.ts`. Una
+  funzione visibile senza guida non è completa.
+- Il repository **choreion-docs** si gestisce allo stesso modo (develop/master, issue, milestone uguali
+  alle versioni dell'app, bacheca condivisa); la sua versione coincide con quella dell'app documentata
+  e si rilascia dopo l'app (`RELEASE.md` di quel repository).

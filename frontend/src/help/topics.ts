@@ -1,54 +1,29 @@
-// Topics of the user guide (#40, D75). The texts are Markdown files in content/<lang>/<topic>.md:
-// the title of a topic is the first "# " heading of its file.
-
-export const TOPIC_GROUPS = [
-  { id: 'everyone', topics: ['start', 'roles', 'playback', 'views', 'export', 'mobile'] },
-  {
-    id: 'editors',
-    topics: [
-      'editing',
-      'pieces',
-      'choreographies',
-      'athletes',
-      'drawing',
-      'distribute',
-      'warnings',
-      'versions',
-      'project-settings',
-    ],
-  },
-  { id: 'admins', topics: ['admin'] },
-  { id: 'reference', topics: ['glossary'] },
+// Topics of the user guide, published as a separate site (repository choreion-docs, #49): the app
+// only links to them, as `<guide url>/#/<lang>/<topic>`. The ids must exist in that repository
+// (src/topics.ts there); titles for the tooltips are in i18n `help.topics.<id>`.
+export const TOPICS = [
+  'start',
+  'roles',
+  'playback',
+  'views',
+  'export',
+  'mobile',
+  'editing',
+  'pieces',
+  'choreographies',
+  'athletes',
+  'drawing',
+  'distribute',
+  'warnings',
+  'versions',
+  'project-settings',
+  'admin',
+  'glossary',
 ] as const
 
-export type TopicId = (typeof TOPIC_GROUPS)[number]['topics'][number]
+export type TopicId = (typeof TOPICS)[number]
 
-export const TOPICS: TopicId[] = TOPIC_GROUPS.flatMap((g) => [...g.topics])
-
-export const DEFAULT_TOPIC: TopicId = 'start'
-
-const files = import.meta.glob<string>('./content/*/*.md', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-})
-
-export const GUIDE_LANGUAGES = ['it', 'en'] as const
-
-/** Markdown of a topic in the language (falls back to Italian). */
-export function topicMarkdown(topic: TopicId, language: string): string {
-  const lang = GUIDE_LANGUAGES.find((l) => language.startsWith(l)) ?? 'it'
-  return files[`./content/${lang}/${topic}.md`] ?? files[`./content/it/${topic}.md`] ?? ''
+/** Link to a topic of the guide in the given language (Italian unless English). */
+export function topicUrl(guideUrl: string, lang: string, topic: TopicId = 'start'): string {
+  return `${guideUrl.replace(/\/+$/, '')}/#/${lang.startsWith('en') ? 'en' : 'it'}/${topic}`
 }
-
-export function topicTitle(topic: TopicId, language: string): string {
-  const heading = topicMarkdown(topic, language).match(/^# (.+)$/m)
-  return heading ? heading[1].trim() : topic
-}
-
-export function isTopic(value: string | undefined): value is TopicId {
-  return !!value && (TOPICS as string[]).includes(value)
-}
-
-/** Path of a topic inside the app and in the standalone guide (same routes). */
-export const topicPath = (topic: TopicId) => `/guida/${topic}`

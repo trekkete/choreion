@@ -15,6 +15,8 @@ class AuthIntegrationTests extends IntegrationTest {
         Response r = get("/api/system/info", null);
         assertThat(r.status()).isEqualTo(200);
         assertThat(r.json().path("name").asString()).isEqualTo("choreion");
+        // Configured with a trailing slash, exposed without.
+        assertThat(r.json().path("guideUrl").asString()).isEqualTo("https://docs.choreion.test");
     }
 
     @Test

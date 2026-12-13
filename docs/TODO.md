@@ -84,6 +84,8 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
 | D73 | 2026-12-13 | Audio del brano nel database (tabella `piece_audio`, max 20 MB, mp3/ogg/wav/flac/m4a/aac/webm) con scostamento fine in ms nel brano; tempo audio del battito = mappa dei tempi + 3 movimenti di stacco + scostamento; in riproduzione l'audio è l'orologio di riferimento, segue play/pausa/velocità (intonazione mantenuta) e, dall'inizio del brano, fa sentire lo stacco con gli atleti fermi; nel file `.choreion` come voce `audio/…`; le versioni con nome conservano l'audio dei brani esistenti | #13, brano di riferimento Sepol (scostamento misurato ~50 ms) |
 | D74 | 2026-12-13 | Distribuzione del movimento: dialogo "Distribuzione del movimento" (sostituisce "Pausa all'inizio o alla fine") che ridistribuisce il percorso esistente lungo la stessa forma, concentrandolo tra due passi lenti della coreografia (convertiti per andatura: lento = passo, veloce = battito 2k − 1) o in automatico ("Deciso": passi necessari a un passo naturale di 0,65 m veloce / 1 m lento, centrati); prima e dopo fermo o con piccoli spostamenti (velocità relativa 0–30%); arrivo rivolto alla giuria. Interruttore "Arrivo rivolto alla giuria" (attivo di default): i percorsi nuovi degli strumenti di disegno hanno orientamento 0 nelle posizioni di arrivo, salvo orientamento impostato a mano | #37, richiesta 2026-12-13 |
 | D75 | 2026-12-13 | Guida utente: testi Markdown nel repository (`frontend/src/help/content/<lingua>/`, italiano e inglese, un file per argomento, gruppi per tipo di utente), mostrati nella rotta pubblica `/guida/:argomento` dell'app (caricata su richiesta) e pubblicabili come sito statico autonomo dagli stessi file (`npm run build:guide`, rotte hash, es. docs.choreion.com); pulsanti "?" accanto alle funzioni principali aprono l'argomento in una nuova scheda; screenshot rimandati alla prova end-to-end (#15) | #40, richiesta 2026-12-13 |
+| D78 | 2026-12-13 | Guida utente in un repository a parte, privato (`trekkete/choreion-docs`, cartella sorella): solo la guida utente (i documenti tecnici restano qui); sito statico con rotte `#/<lingua>/<argomento>`; l'app apre il sito con un link (menu, accesso, "?") costruito da `guideUrl` di `/api/system/info` (`CHOREION_GUIDE_URL`), niente più `/guida` nell'app; stessa gestione GitHub dell'app, versione = versione dell'app documentata, pubblicazione dopo l'app; ogni funzionalità visibile ha la sua pagina in una PR collegata | #49, richiesta 2026-12-13 |
+| D79 | 2026-12-13 | Prove end-to-end con Playwright (`e2e/`) contro uno stack `docker compose` usa e getta costruito dal commit; dati **inventati** (`fixtures/show.json` generato da `generate.py`, niente audio, nessuna figura reale perché il repository è pubblico) ricaricati a ogni esecuzione; job CI `e2e` (sostituisce `images`) bloccante; screenshot della guida (italiano e inglese, desktop e mobile) dallo stesso pacchetto, mai salvati nei repository: li genera la pubblicazione di choreion-docs. Lingua dell'interfaccia scelta dall'utente (serve anche per gli screenshot in inglese) | #15, richiesta 2026-12-13 |
 
 ## Fase 0 — Fondamenta
 
@@ -156,7 +158,7 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
 - [x] Continuità automatica tra spostamenti (D56) e schieramento iniziale (D57)
 - [x] Undo/redo e salvataggio automatico con indicatore (D58)
 - [x] Test: unitari di geometria, linea temporale, orientamento, formazioni, avvisi, store e operazioni; prova end-to-end in Chromium headless (tutti gli strumenti, salvataggio, lock, mobile)
-- [ ] Prova end-to-end automatizzata nel repository e in CI (oggi è uno script locale) → #15
+- [x] Prova end-to-end automatizzata nel repository e in CI → #15 (D79)
 
 ### Strumenti aggiuntivi (tutti in v1, D25)
 
@@ -197,7 +199,7 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
 - [x] Procedura di rilascio documentata (`docs/RELEASE.md`), `CHANGELOG.md`
 - [x] Backup/restore del DB documentato (`docs/OPERATIONS.md`)
 - [x] `v1.0.0`
-- [ ] Prova end-to-end automatizzata nel repository e in CI (oggi è uno script locale con Chromium headless) → #15
+- [x] Prova end-to-end automatizzata nel repository e in CI → #15 (D79)
 
 ## Dopo la v1
 
@@ -229,7 +231,7 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
 - [x] **Guida utente nel sito** (#40, D75; richiesta 2026-12-13): sezione `/guida` dell'app con la
       documentazione per argomento (primi passi, ruoli, riproduzione e viste, editor e strumenti, brani/tempi/
       audio, versioni e file, amministrazione, glossario), "?" accanto alle funzioni principali e sito
-      autonomo dagli stessi testi (`npm run build:guide`). Da fare: screenshot automatici con #15.
+      autonomo dagli stessi testi. Poi spostata nel repository choreion-docs con gli screenshot (#49, D78).
 - [x] **Spostamento concentrato in un intervallo** (#37, D74; richiesta 2026-12-13): nell'editor, scegliere
       in quali passi della coreografia l'atleta (o il gruppo) si muove, con la forma del percorso ricampionata solo
       lì e passi sul posto prima e dopo (si preferiscono spostamenti decisi a movimenti molto lenti); generalizza
