@@ -37,6 +37,7 @@ import {
   editContext,
   fitPath,
   groupEntries,
+  withArrivalFacing,
   positionCount,
   setMovements,
   startOf,
@@ -135,7 +136,7 @@ export function FieldCanvas({
 
   const primaryId = useProjectUi((s) => s.athleteId)
   const selectAthlete = useProjectUi((s) => s.selectAthlete)
-  const { tool, snap, group, angle, formation, stepIndex } = useEditor()
+  const { tool, snap, group, angle, formation, stepIndex, faceJury } = useEditor()
   const { apply, undo, redo, setBeat, toggleGroup, setGroup, setStepIndex } = useEditor()
 
   // ------------------------------------------------------------------ size & view
@@ -239,7 +240,7 @@ export function FieldCanvas({
     const entries = withGroup
       ? groupEntries(ctx, primary.id, fittedPath, group)
       : [{ athleteId: primary.id, positions: fittedPath }]
-    apply(setMovements(ctx, entries, label))
+    apply(setMovements(ctx, withArrivalFacing(entries, faceJury), label))
     setDraft(null)
     setCloneSource(null)
   }
@@ -344,7 +345,7 @@ export function FieldCanvas({
             athleteId: a.id,
             positions: arcPath(s!.point, w, angle, positionCount(ctx, a)),
           }))
-        apply(setMovements(ctx, entries, 'rotate'))
+        apply(setMovements(ctx, withArrivalFacing(entries, faceJury), 'rotate'))
         break
       }
       case 'formation': {
@@ -360,7 +361,7 @@ export function FieldCanvas({
           athleteId: a.id,
           positions: linePath(s!.point, targets[assignment[i]], positionCount(ctx, a)),
         }))
-        apply(setMovements(ctx, entries, 'formation'))
+        apply(setMovements(ctx, withArrivalFacing(entries, faceJury), 'formation'))
         break
       }
       default:

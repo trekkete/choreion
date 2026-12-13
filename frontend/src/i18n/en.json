@@ -27,7 +27,8 @@
     "actions": "Actions",
     "none": "None",
     "seconds": "{{value}} s",
-    "confirmTitle": "Are you sure?"
+    "confirmTitle": "Are you sure?",
+    "apply": "Apply"
   },
   "auth": {
     "login": "Log in",
@@ -57,7 +58,8 @@
     "smtp": "Email (SMTP)",
     "administration": "Administration",
     "menu": "Menu",
-    "licenses": "Licenses"
+    "licenses": "Licenses",
+    "guide": "Guide"
   },
   "roles": {
     "ADMIN": "Administrator",
@@ -394,11 +396,6 @@
     "undo": "Undo",
     "redo": "Redo",
     "standStill": "Stand still for the whole choreography",
-    "hold": "Pause at the start or at the end",
-    "holdStart_one": "Still for {{count}} step at the start",
-    "holdStart_other": "Still for {{count}} steps at the start",
-    "holdEnd_one": "Still for {{count}} step at the end",
-    "holdEnd_other": "Still for {{count}} steps at the end",
     "copyFigure": "Reach the final figure of another choreography",
     "deleteMovement": "Delete the movement",
     "group": "Group of {{count}} athletes",
@@ -425,6 +422,27 @@
       "collision": "Too close (< {{min}} m) at step {{step}}: {{names}}",
       "out_of_field": "Leaving the field: {{names}}",
       "discontinuity": "Not starting where the previous movement ended: {{names}}"
+    },
+    "faceJury": "Arrive facing the jury: new paths end facing the jury",
+    "distribute": {
+      "button": "Movement timing: when to move within the choreography",
+      "title": "Movement timing",
+      "intro_one": "Choose in which steps the athlete moves towards the destination: the shape of the path stays the same.",
+      "intro_other": "Choose in which steps the {{count}} selected athletes move towards the destination: the shape of the paths stays the same.",
+      "presets": {
+        "decisive": "Decisive",
+        "all": "Whole",
+        "start": "Start",
+        "middle": "Middle",
+        "end": "End"
+      },
+      "decisiveHint": "Decisive: for each athlete the steps needed at a natural stride, in the middle of the choreography",
+      "range": "Moves from slow step {{from}} to {{to}}",
+      "from": "Movement start",
+      "to": "Movement end",
+      "drift": "Before and after: still or small moves (speed relative to the main movement)",
+      "still": "Still",
+      "faceJury": "Face the jury on arrival"
     }
   },
   "playback": {
@@ -485,5 +503,18 @@
     "progress": "Creating… {{percent}}%",
     "done": "Export completed",
     "failed": "Export failed: {{message}}"
+  },
+  "help": {
+    "title": "Guide",
+    "open": "Guide: {{title}}",
+    "contents": "Guide contents",
+    "language": "Language",
+    "backToApp": "Go to the app",
+    "groups": {
+      "everyone": "For everyone",
+      "editors": "For editors",
+      "admins": "For administrators",
+      "reference": "Reference"
+    }
   }
 }

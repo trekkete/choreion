@@ -1,7 +1,20 @@
 import { beforeEach, describe, expect, it } from 'vitest'
+import type { Position } from '../api/types'
 import { choreo, documentWith, piece, straight } from '../test/fixtures'
 import { effectiveDocument, movementKey, movementOf, useEditor } from './editorStore'
-import { editContext, fitPath, groupEntries, setMovements, startOf } from './operations'
+import {
+  decisiveRange,
+  distributeMovement,
+  editContext,
+  faceJuryOnArrival,
+  fitPath,
+  groupEntries,
+  indexAfterSlowSteps,
+  presetRange,
+  setMovements,
+  startOf,
+  withArrivalFacing,
+} from './operations'
 
 const doc = documentWith([
   piece('p1', 1, [
@@ -106,5 +119,57 @@ describe('editing operations', () => {
     expect(fitted).toHaveLength(3)
     expect(fitted[0]).toEqual({ x: 4, y: 5 })
     expect(fitted[2]).toEqual({ x: 4, y: 9 })
+  })
+})
+
+describe('movement distribution (D74)', () => {
+  const longDoc = documentWith([
+    piece('p1', 1, [
+      choreo('a', 1, 8, [
+        { athleteId: 'w1', positions: straight(9, 0, 5, 0.5) },
+        { athleteId: 'd1', positions: straight(16, 0, 8, 0.2) },
+      ]),
+    ]),
+  ])
+
+  it('maps slow steps to position indices for both paces', () => {
+    expect([0, 1, 4, 8].map((s) => indexAfterSlowSteps(9, 8, s))).toEqual([0, 1, 4, 8])
+    expect([0, 1, 4, 8].map((s) => indexAfterSlowSteps(16, 8, s))).toEqual([0, 1, 7, 15])
+  })
+
+  it('offers presets and a decisive range at a natural stride', () => {
+    expect(presetRange('all', 8)).toEqual([0, 8])
+    expect(presetRange('start', 8)).toEqual([0, 4])
+    expect(presetRange('middle', 8)).toEqual([2, 6])
+    expect(presetRange('end', 8)).toEqual([4, 8])
+    // 3 m at 1 m per step: 3 steps centred among 8.
+    expect(decisiveRange(straight(9, 0, 0, 3 / 8), 1)).toEqual({ from: 2, to: 5 })
+  })
+
+  it('moves in the chosen slow steps and arrives facing the jury', () => {
+    const ctx = editContext(longDoc, 'p1', 'a')!
+    const wind = distributeMovement(ctx, 'w1', { range: [2, 6], drift: 0, faceJury: true })!
+    expect(wind.map((p) => p.x)).toEqual([0, 0, 0, 1, 2, 3, 4, 4, 4])
+    expect(wind.slice(6).every((p) => p.facing === 0)).toBe(true)
+    expect(wind[3].facing).toBeUndefined()
+    const drum = distributeMovement(ctx, 'd1', { range: [2, 6], drift: 0, faceJury: false })!
+    expect(drum).toHaveLength(16)
+    expect(drum[3].x).toBe(0)
+    expect(drum[11].x).toBeCloseTo(3)
+    expect(drum.some((p) => p.facing !== undefined)).toBe(false)
+  })
+
+  it('makes drawn paths end facing the jury when enabled', () => {
+    const path = [...straight(3, 0, 0, 1), { x: 2, y: 0 }]
+    expect(faceJuryOnArrival(path).map((p) => p.facing)).toEqual([undefined, undefined, 0, 0])
+    expect(
+      faceJuryOnArrival([
+        { x: 0, y: 0 },
+        { x: 1, y: 0, facing: 90 },
+      ])[1].facing,
+    ).toBe(90)
+    const entries = [{ athleteId: 'w1', positions: straight(2, 0, 0, 1) }]
+    expect(withArrivalFacing(entries, false)).toBe(entries)
+    expect((withArrivalFacing(entries, true)[0].positions[1] as Position).facing).toBe(0)
   })
 })

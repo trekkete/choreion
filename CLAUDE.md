@@ -203,6 +203,12 @@ test slice in `org.springframework.boot.<modulo>.test.autoconfigure` (es. `webmv
     stesse funzioni di `domain/` (va tenuto allineato a `FieldCanvas` quando cambia la grafica),
     `plan` (fotogrammi per battito), `encoders` (`mediabunny` per MP4/WebM, `gifenc` per GIF),
     `ExportDialog`. La codifica non gira in jsdom: si verifica in un browser vero
+  - `help/` guida utente (#40, D75): testi Markdown in `help/content/<it|en>/<argomento>.md` (titolo =
+    prima intestazione `# `, link tra argomenti come `[Viste](views)`), elenco e gruppi in `topics.ts`,
+    `GuidePage` (rotta pubblica `/guida/:topic?`, caricata su richiesta), `HelpLink` (il "?" accanto alle
+    funzioni, apre l'argomento in una nuova scheda). Sito autonomo con le stesse pagine:
+    `npm run build:guide` → `dist-guide/` (entry `guide/index.html` + `src/guide-main.tsx`, rotte hash).
+    **Quando cambia una funzione visibile, aggiornare anche la guida nelle due lingue**
   - `auth/` sessione (Zustand); `app/` provider, tema MUI, router, guardie, `useApiMutation`
   - `pages/` login/recupero password/profilo, progetti, admin, `project/` (pagina progetto, pannelli,
     dialoghi, `projectUi` store della selezione, `useEditLock`)
@@ -240,6 +246,7 @@ docker compose down                      # (-v per cancellare anche il database)
 npm install
 npm run dev
 npm run lint && npm run format:check && npm test && npm run build
+npm run build:guide                                   # guida autonoma in dist-guide/ (VITE_APP_URL=link all'app)
 npx vitest run src/App.test.tsx                       # singolo file di test
 ```
 

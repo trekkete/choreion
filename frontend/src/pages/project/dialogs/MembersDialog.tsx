@@ -27,6 +27,7 @@ import { errorMessage } from '../../../app/errors'
 import { useApiMutation } from '../../../app/hooks'
 import { CenteredSpinner } from '../../../components/CenteredSpinner'
 import { ConfirmDialog } from '../../../components/ConfirmDialog'
+import { HelpLink } from '../../../help/HelpLink'
 
 interface Props {
   projectId: string
@@ -68,7 +69,10 @@ export function MembersDialog({ projectId, athletes, admin, onClose }: Props) {
 
   return (
     <Dialog open onClose={onClose} maxWidth="md">
-      <DialogTitle>{t('project.members.title')}</DialogTitle>
+      <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+        {t('project.members.title')}
+        <HelpLink topic="project-settings" />
+      </DialogTitle>
       <DialogContent>
         <Typography variant="body2" color="text.secondary">
           {t('project.members.hint')}

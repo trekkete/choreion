@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next'
 import { contentApi } from '../../../api/endpoints'
 import { CATEGORIES, type Athlete, type AthleteCategory } from '../../../api/types'
 import { useApiMutation } from '../../../app/hooks'
+import { HelpLink } from '../../../help/HelpLink'
 
 interface Props {
   projectId: string
@@ -45,7 +46,10 @@ export function AthleteDialog({ projectId, athlete, defaultCategory, onClose }: 
 
   return (
     <Dialog open onClose={onClose} maxWidth="xs">
-      <DialogTitle>{athlete ? t('project.editAthlete') : t('project.addAthlete')}</DialogTitle>
+      <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+        {athlete ? t('project.editAthlete') : t('project.addAthlete')}
+        <HelpLink topic="athletes" />
+      </DialogTitle>
       <DialogContent>
         <TextField
           label={t('common.name')}

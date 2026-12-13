@@ -50,6 +50,7 @@ import { PieceOverview } from './PieceOverview'
 import { PiecesPanel } from './PiecesPanel'
 import { useProjectUi, type Mode } from './projectUi'
 import { HEARTBEAT_MS, useEditLock } from './useEditLock'
+import { HelpLink } from '../../help/HelpLink'
 
 type OpenDialog = 'settings' | 'members' | 'versions' | 'rename' | 'importReplace' | null
 
@@ -227,6 +228,7 @@ export function ProjectPage() {
             </ToggleButton>
           </ToggleButtonGroup>
         )}
+        <HelpLink topic={editAllowed ? 'editing' : 'playback'} size="medium" />
         {canEdit && (
           <IconButton onClick={(e) => setMenu(e.currentTarget)} aria-label={t('nav.menu')}>
             <MoreVertIcon />

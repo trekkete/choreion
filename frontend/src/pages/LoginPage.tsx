@@ -71,6 +71,10 @@ export function LoginPage() {
           <Link component={RouterLink} to="/forgot-password" variant="body2">
             {t('auth.forgotPassword')}
           </Link>
+          {' · '}
+          <Link component={RouterLink} to="/guida" variant="body2">
+            {t('nav.guide')}
+          </Link>
         </Box>
       </Box>
     </AuthCard>

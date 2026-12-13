@@ -25,6 +25,7 @@ import { usePlayback } from '../playback/playbackStore'
 import { availableFormats, encode, FORMAT_INFO, type ExportFormat } from './encoders'
 import { createFrameRenderer } from './frameRenderer'
 import { planFrames, safeFileName } from './plan'
+import { HelpLink } from '../help/HelpLink'
 
 type SizeKey = 'hd' | 'fullhd' | 'small' | 'vertical'
 const SIZES: Record<SizeKey, { width: number; height: number }> = {
@@ -152,7 +153,10 @@ export function ExportDialog({
   const busy = progress !== null
   return (
     <Dialog open onClose={busy ? undefined : onClose}>
-      <DialogTitle>{t('export.title')}</DialogTitle>
+      <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+        {t('export.title')}
+        <HelpLink topic="export" />
+      </DialogTitle>
       <DialogContent>
         <Typography variant="body2" color="text.secondary" gutterBottom>
           {t('export.hint', { view: t(`playback.views.${playback.view}`) })}

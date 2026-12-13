@@ -1,6 +1,7 @@
 import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings'
 import AccountCircleIcon from '@mui/icons-material/AccountCircle'
 import FolderIcon from '@mui/icons-material/Folder'
+import MenuBookIcon from '@mui/icons-material/MenuBook'
 import LogoutIcon from '@mui/icons-material/Logout'
 import MailIcon from '@mui/icons-material/Mail'
 import MenuIcon from '@mui/icons-material/Menu'
@@ -121,7 +122,10 @@ export function AppLayout() {
             <Typography variant="h6">{t('app.title')}</Typography>
           </Toolbar>
           <Divider />
-          <List>{navItem('/', t('nav.projects'), <FolderIcon />)}</List>
+          <List>
+            {navItem('/', t('nav.projects'), <FolderIcon />)}
+            {navItem('/guida', t('nav.guide'), <MenuBookIcon />)}
+          </List>
           {isAdmin(user) && (
             <List subheader={<ListSubheader>{t('nav.administration')}</ListSubheader>}>
               {navItem('/admin/users', t('nav.users'), <PeopleIcon />)}
