@@ -28,6 +28,7 @@ import {
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { HelpLink } from '../../help/HelpLink'
 import { adminApi } from '../../api/endpoints'
 import {
   LICENSE_PLANS,
@@ -137,9 +138,10 @@ export function AdminLicensesPage() {
   return (
     <Box sx={{ p: 3, maxWidth: 1200, width: '100%', mx: 'auto' }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1, flexWrap: 'wrap' }}>
-        <Typography variant="h5" sx={{ flex: 1 }}>
-          {t('admin.licenses.title')}
-        </Typography>
+        <Box sx={{ flex: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Typography variant="h5">{t('admin.licenses.title')}</Typography>
+          <HelpLink topic="admin" />
+        </Box>
         <FormControlLabel
           control={
             <Switch checked={activeOnly} onChange={(e) => setActiveOnly(e.target.checked)} />

@@ -22,6 +22,19 @@ To send password recovery emails, configure the mail server: host, port, user, p
 (none, STARTTLS or SSL/TLS) and sender. **Send test** checks that it works. The password is stored
 encrypted and never shown again.
 
+## Licenses
+
+On the **Licenses** page the administrator sees users' licenses (**Active only** hides expired or
+revoked ones) and **assigns** one by hand to an existing account:
+
+- **Plan**: _Trial_ (works as Silver; without an end date it lasts the configured trial days),
+  _Silver_ (up to the configured number of projects) or _Gold_ (unlimited projects);
+- an optional **project limit**, to override the plan's one (not for Gold);
+- **start**, optional **end**, and a **note**.
+
+Licenses assigned by hand can be **edited** or **revoked**. For now licenses do not limit anything
+yet: they prepare the ground for subscriptions.
+
 ## Locked projects
 
 If a project stays locked by someone who is no longer editing it, the administrator frees it with

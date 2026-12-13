@@ -22,6 +22,19 @@ Per inviare le email di recupero password, configura il server di posta: server,
 password, sicurezza (nessuna, STARTTLS o SSL/TLS) e mittente. Con **Invia prova** controlli che
 funzioni. La password è salvata cifrata e non viene più mostrata.
 
+## Licenze
+
+Nella pagina **Licenze** l'amministratore vede le licenze degli utenti (con **Solo attive** nasconde
+quelle scadute o revocate) e ne **assegna** una a mano a un account esistente:
+
+- **Piano**: _Prova_ (vale come Silver; senza data di fine dura i giorni di prova configurati),
+  _Silver_ (fino al numero di progetti configurato) o _Gold_ (progetti illimitati);
+- **limite di progetti** facoltativo, per cambiare quello del piano (non per Gold);
+- **inizio** e **fine** facoltativa, e una **nota**.
+
+Le licenze assegnate a mano si possono **modificare** o **revocare**. Per ora le licenze non limitano
+ancora nulla: servono a preparare gli abbonamenti.
+
 ## Progetti bloccati
 
 Se un progetto resta bloccato da qualcuno che non lo sta più modificando, l'amministratore lo libera

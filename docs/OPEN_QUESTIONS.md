@@ -247,6 +247,7 @@ preferenze fiscali diverse.
 Prezzi di Silver e Gold? Abbonamento mensile, annuale o entrambi? Prezzi configurabili da
 interfaccia o solo dal fornitore di pagamento?
 **Proposta**: piani e prezzi definiti nel fornitore; nell'app solo durata della trial e N di Silver.
+Risposta: si nel fornitore
 
 ### Q32 — Piano dopo la trial
 Alla fine della trial, se non c'è disdetta, si passa automaticamente a Silver o a Gold? La trial
@@ -254,6 +255,7 @@ Alla fine della trial, se non c'è disdetta, si passa automaticamente a Silver o
 **Proposta**: la trial vale come Gold; alla scadenza scatta il piano scelto all'attivazione (Silver
 di default).
 Risposta (parziale): la licenza di prova è **Silver**. Da chiarire se alla scadenza si può scegliere Gold.
+Il tipo di licenza si sceglie prima, non è obbligatorio passare per la free trial. se anche si sceglie la gold, fino alla free trial la licenza è silver e poi passa a gold nel momento in cui si arriva al primo pagamento
 
 ### Q33 — Licenza scaduta o declassata
 Cosa succede ai progetti quando la licenza scade, viene disdetta, o si passa da Gold a Silver con
@@ -261,6 +263,7 @@ più progetti di N?
 **Proposta**: nessuna cancellazione; i progetti oltre il limite (o tutti, se la licenza è scaduta)
 diventano in sola lettura per il proprietario, mentre gli atleti invitati continuano a consultarli.
 Esportazione `.choreion` sempre consentita.
+Risposta: progetti bloccati, esportazione non consentita fuori dal periodo di licenza, ma nessuna cancellazione
 
 ### Q34 — Ruoli nei progetti
 Con l'auto-registrazione, i ruoli globali EDITOR/USER vanno sostituiti da ruoli per progetto
@@ -268,12 +271,14 @@ Con l'auto-registrazione, i ruoli globali EDITOR/USER vanno sostituiti da ruoli 
 questi devono avere una licenza?
 **Proposta**: ruoli per progetto; il proprietario (con licenza) invita editor e atleti; gli editor
 non hanno bisogno di licenza (conta quella del proprietario); ADMIN resta un ruolo di piattaforma.
+Risposta: si
 
 ### Q35 — Utenti e progetti esistenti
 Come si migrano gli utenti attuali? I progetti creati dall'admin a chi appartengono, e con quale
 licenza?
 **Proposta**: l'admin diventa proprietario dei progetti esistenti con una licenza Gold manuale
 illimitata; gli EDITOR esistenti diventano editor dei progetti a cui erano assegnati, gli USER atleti.
+Risposta: si. L'admin ha una licenza perpetua ma non può visualizzare i progetti di cui non è proprietario senza approvazione del proprietario del progetto, a cui deve fare richiesta
 
 ### Q36 — Link di invito
 Il link vale per un solo uso o per più persone? Scade? Cosa succede se l'atleta è già collegato a un
@@ -281,20 +286,25 @@ altro utente? Si può invitare anche come editor?
 **Proposta**: un link per atleta, monouso, con scadenza configurabile (default 14 giorni),
 revocabile e rigenerabile; se l'atleta è già collegato il link non è valido; invito come editor con
 un link separato senza atleta.
+Risposta: si
 
 ### Q37 — Una trial per persona
 Come evitare trial ripetute con email diverse?
 **Proposta**: una trial per account e per carta (il fornitore espone l'impronta della carta);
 email verificata obbligatoria.
+Risposta: si. L'import/export di progetti non è consentito in free trial.
 
 ### Q38 — Licenze manuali dell'admin
 Le licenze assegnate a mano dall'admin hanno una scadenza? Sono gratuite (es. per società
 sportive) e non passano dal fornitore di pagamento?
 **Proposta**: sì, licenze manuali gratuite con scadenza facoltativa, distinte da quelle pagate e
 modificabili solo dall'admin.
+Risposta: si
 
 ### Q39 — Aspetti legali
 Chi è il titolare del trattamento e il venditore (persona fisica, associazione, società)? Servono
 termini d'uso, informativa privacy e cookie prima di aprire la registrazione. Le società FISB
 pagherebbero con fattura elettronica?
 **Proposta**: da chiarire prima di andare in produzione; la parte tecnica può procedere in parallelo.
+Risposta: creami un file apposito in cui mi elenchi tutto quello che c'è da considerare su questi aspetti per andare in produzione, i vincoli legali e gli aspetti normativi, soprattutto con la questione dei pagamenti
+→ `docs/legal-production.md`.
