@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "build:guide": "tsc -b && vite build --config vite.guide.config.ts"
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",
@@ -27,7 +28,9 @@
     "react-dom": "^19.3.1",
     "react-i18next": "^18.0.3",
     "react-konva": "^19.3.2",
+    "react-markdown": "^10.1.0",
     "react-router": "^8.5.4",
+    "remark-gfm": "^4.0.1",
     "zustand": "^5.1.0"
   },
   "devDependencies": {

@@ -47,6 +47,7 @@ import {
   setMovements,
   startOf,
 } from './operations'
+import { HelpLink } from '../help/HelpLink'
 
 const TOOLS: Array<{ tool: Tool; icon: React.ReactNode }> = [
   { tool: 'select', icon: <NearMeIcon fontSize="small" /> },
@@ -327,6 +328,7 @@ export function EditorToolbar({ doc, pieceId, choreographyId }: Props) {
           onClose={() => setDistributing(false)}
         />
       )}
+      <HelpLink topic="drawing" />
       <Tooltip title={t('editor.faceJury')}>
         <ToggleButton
           size="small"

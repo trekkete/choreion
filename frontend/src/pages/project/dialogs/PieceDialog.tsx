@@ -32,6 +32,7 @@ import {
 import { useApiMutation } from '../../../app/hooks'
 import { MidiError, parseMidi, pieceTempoFromMidi, type MidiWarning } from '../../../domain/midi'
 import { meritClassOf, pieceDurationSeconds } from '../../../domain/rules'
+import { HelpLink } from '../../../help/HelpLink'
 
 interface Props {
   projectId: string
@@ -151,7 +152,10 @@ export function PieceDialog({ projectId, piece, onClose }: Props) {
 
   return (
     <Dialog open onClose={onClose}>
-      <DialogTitle>{piece ? t('project.editPiece') : t('project.addPiece')}</DialogTitle>
+      <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+        {piece ? t('project.editPiece') : t('project.addPiece')}
+        <HelpLink topic="pieces" />
+      </DialogTitle>
       <DialogContent>
         <TextField
           label={t('common.name')}

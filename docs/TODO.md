@@ -83,6 +83,7 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
 | D72 | 2026-12-13 | Mappa dei tempi nel brano: `tempoChanges` = `[{battito, BPM}]` sulla linea temporale, il BPM del brano vale dall'inizio (stacco compreso) al primo cambio; tutte le conversioni battiti↔secondi (durata e classe, riproduzione, contatore, esportazione) passano dalla mappa. Importazione dal MIDI di MuseScore: prima battuta = stacco, battito = movimento MIDI − 3, BPM iniziale = BPM del brano, ultima nota = ultimo passo lento. Formato file schema 3 | #14, Q27–Q29, brano di riferimento Sepol |
 | D73 | 2026-12-13 | Audio del brano nel database (tabella `piece_audio`, max 20 MB, mp3/ogg/wav/flac/m4a/aac/webm) con scostamento fine in ms nel brano; tempo audio del battito = mappa dei tempi + 3 movimenti di stacco + scostamento; in riproduzione l'audio è l'orologio di riferimento, segue play/pausa/velocità (intonazione mantenuta) e, dall'inizio del brano, fa sentire lo stacco con gli atleti fermi; nel file `.choreion` come voce `audio/…`; le versioni con nome conservano l'audio dei brani esistenti | #13, brano di riferimento Sepol (scostamento misurato ~50 ms) |
 | D74 | 2026-12-13 | Distribuzione del movimento: dialogo "Distribuzione del movimento" (sostituisce "Pausa all'inizio o alla fine") che ridistribuisce il percorso esistente lungo la stessa forma, concentrandolo tra due passi lenti della coreografia (convertiti per andatura: lento = passo, veloce = battito 2k − 1) o in automatico ("Deciso": passi necessari a un passo naturale di 0,65 m veloce / 1 m lento, centrati); prima e dopo fermo o con piccoli spostamenti (velocità relativa 0–30%); arrivo rivolto alla giuria. Interruttore "Arrivo rivolto alla giuria" (attivo di default): i percorsi nuovi degli strumenti di disegno hanno orientamento 0 nelle posizioni di arrivo, salvo orientamento impostato a mano | #37, richiesta 2026-12-13 |
+| D75 | 2026-12-13 | Guida utente: testi Markdown nel repository (`frontend/src/help/content/<lingua>/`, italiano e inglese, un file per argomento, gruppi per tipo di utente), mostrati nella rotta pubblica `/guida/:argomento` dell'app (caricata su richiesta) e pubblicabili come sito statico autonomo dagli stessi file (`npm run build:guide`, rotte hash, es. docs.choreion.com); pulsanti "?" accanto alle funzioni principali aprono l'argomento in una nuova scheda; screenshot rimandati alla prova end-to-end (#15) | #40, richiesta 2026-12-13 |
 
 ## Fase 0 — Fondamenta
 
@@ -225,11 +226,10 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
   - impatto: proprietario del progetto e ruoli per progetto al posto dei ruoli globali EDITOR/USER (con migrazione),
     entità `License` e `Invitation`, fornitore di pagamento esterno con webhook (nessun dato di carta sul server),
     limiti verificati nel backend, licenza scaduta → progetti in sola lettura, privacy/termini (GDPR).
-- [ ] **Guida utente nel sito** (#40, Backlog; richiesta 2026-12-13): una sezione dell'app con la documentazione
-      che spiega come muoversi, cosa si può fare e come: primi passi, cosa può fare ogni ruolo (atleta, editor, admin),
-      riproduzione e viste, editor e strumenti di disegno (con scorciatoie), brani/tempi/audio, versioni e file,
-      amministrazione, glossario. Da decidere: pagine nella SPA (es. `/guida`, con link contestuali "?") o sito a
-      parte, testi Markdown tradotti (it/en), screenshot generati dalla prova end-to-end (#15).
+- [x] **Guida utente nel sito** (#40, D75; richiesta 2026-12-13): sezione `/guida` dell'app con la
+      documentazione per argomento (primi passi, ruoli, riproduzione e viste, editor e strumenti, brani/tempi/
+      audio, versioni e file, amministrazione, glossario), "?" accanto alle funzioni principali e sito
+      autonomo dagli stessi testi (`npm run build:guide`). Da fare: screenshot automatici con #15.
 - [x] **Spostamento concentrato in un intervallo** (#37, D74; richiesta 2026-12-13): nell'editor, scegliere
       in quali passi della coreografia l'atleta (o il gruppo) si muove, con la forma del percorso ricampionata solo
       lì e passi sul posto prima e dopo (si preferiscono spostamenti decisi a movimenti molto lenti); generalizza

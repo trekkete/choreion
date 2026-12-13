@@ -30,6 +30,7 @@ import { useApiMutation } from '../app/hooks'
 import { isAdmin, useAuth } from '../auth/authStore'
 import { CenteredSpinner } from '../components/CenteredSpinner'
 import { ConfirmDialog } from '../components/ConfirmDialog'
+import { HelpLink } from '../help/HelpLink'
 
 export function ProjectsPage() {
   const { t, i18n } = useTranslation()
@@ -59,9 +60,9 @@ export function ProjectsPage() {
   return (
     <Box sx={{ p: 3, maxWidth: 1100, width: '100%', mx: 'auto' }}>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2, flexWrap: 'wrap' }}>
-        <Typography variant="h5" sx={{ flex: 1 }}>
-          {t('projects.title')}
-        </Typography>
+        <Typography variant="h5">{t('projects.title')}</Typography>
+        <HelpLink topic="start" />
+        <Box sx={{ flex: 1 }} />
         {admin && (
           <>
             <Button startIcon={<UploadFileIcon />} onClick={() => fileInput.current?.click()}>

@@ -10,6 +10,9 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
   il gruppo selezionato) si sposta, con la stessa forma del percorso: spostamento deciso automatico,
   tutta la coreografia, inizio, centro, fine o un intervallo a piacere; prima e dopo fermo o con
   piccoli spostamenti. Sostituisce "Pausa all'inizio o alla fine".
+- **Guida utente** in italiano e inglese, all'indirizzo `/guida` (anche senza accesso, dal menu e
+  dalla pagina di accesso), con un **?** accanto alle funzioni principali che apre la sezione
+  relativa. La stessa guida si può pubblicare come sito separato (`npm run build:guide`).
 - **Arrivo rivolto alla giuria**: i percorsi nuovi finiscono girati verso la giuria (interruttore
   nella barra dell'editor, attivo di default).
 

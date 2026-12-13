@@ -57,7 +57,8 @@
     "users": "Utenti",
     "smtp": "Email (SMTP)",
     "administration": "Amministrazione",
-    "menu": "Menu"
+    "menu": "Menu",
+    "guide": "Guida"
   },
   "roles": {
     "ADMIN": "Amministratore",
@@ -454,5 +455,18 @@
     "progress": "Creazione in corso… {{percent}}%",
     "done": "Esportazione completata",
     "failed": "Esportazione non riuscita: {{message}}"
+  },
+  "help": {
+    "title": "Guida",
+    "open": "Guida: {{title}}",
+    "contents": "Indice della guida",
+    "language": "Lingua",
+    "backToApp": "Vai all'app",
+    "groups": {
+      "everyone": "Per tutti",
+      "editors": "Per editor",
+      "admins": "Per amministratori",
+      "reference": "Riferimento"
+    }
   }
 }

@@ -18,6 +18,7 @@ import { adminApi } from '../../api/endpoints'
 import type { SmtpSecurity, SmtpSettings } from '../../api/types'
 import { useApiMutation } from '../../app/hooks'
 import { CenteredSpinner } from '../../components/CenteredSpinner'
+import { HelpLink } from '../../help/HelpLink'
 
 const SECURITY: SmtpSecurity[] = ['STARTTLS', 'SSL', 'NONE']
 
@@ -73,9 +74,10 @@ function SmtpForm({ initial }: { initial: SmtpSettings | null }) {
 
   return (
     <Box sx={{ p: 3, maxWidth: 640, width: '100%', mx: 'auto' }}>
-      <Typography variant="h5" gutterBottom>
-        {t('admin.smtp.title')}
-      </Typography>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 1 }}>
+        <Typography variant="h5">{t('admin.smtp.title')}</Typography>
+        <HelpLink topic="admin" />
+      </Box>
       <Typography variant="body2" color="text.secondary" gutterBottom>
         {t('admin.smtp.hint')}
       </Typography>

@@ -22,6 +22,7 @@ import {
   type DistributePreset,
   type EditContext,
 } from './operations'
+import { HelpLink } from '../help/HelpLink'
 
 interface Props {
   ctx: EditContext
@@ -69,7 +70,10 @@ export function DistributeDialog({ ctx, athleteIds, onClose }: Props) {
 
   return (
     <Dialog open onClose={onClose} maxWidth="sm" fullWidth>
-      <DialogTitle>{t('editor.distribute.title')}</DialogTitle>
+      <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+        {t('editor.distribute.title')}
+        <HelpLink topic="distribute" />
+      </DialogTitle>
       <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
         <Typography variant="body2" color="text.secondary">
           {t('editor.distribute.intro', { count: athleteIds.length })}

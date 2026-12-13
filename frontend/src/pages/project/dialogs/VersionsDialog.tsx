@@ -25,6 +25,7 @@ import { errorMessage } from '../../../app/errors'
 import { useApiMutation } from '../../../app/hooks'
 import { CenteredSpinner } from '../../../components/CenteredSpinner'
 import { ConfirmDialog } from '../../../components/ConfirmDialog'
+import { HelpLink } from '../../../help/HelpLink'
 
 interface Props {
   projectId: string
@@ -61,7 +62,10 @@ export function VersionsDialog({ projectId, editing, onClose }: Props) {
 
   return (
     <Dialog open onClose={onClose}>
-      <DialogTitle>{t('project.versions.title')}</DialogTitle>
+      <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+        {t('project.versions.title')}
+        <HelpLink topic="versions" />
+      </DialogTitle>
       <DialogContent>
         <Typography variant="body2" color="text.secondary">
           {t('project.versions.hint')}
