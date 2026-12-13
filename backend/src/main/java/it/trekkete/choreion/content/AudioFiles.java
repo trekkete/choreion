@@ -3,12 +3,13 @@ package it.trekkete.choreion.content;
 import java.util.Locale;
 import java.util.Map;
 
+import org.springframework.http.HttpStatus;
+
 import it.trekkete.choreion.common.ApiException;
+import it.trekkete.choreion.common.ApiExceptionWithDetails;
 
 /** Accepted audio formats and the rules for uploads (D73). */
 public final class AudioFiles {
-
-    public static final int MAX_BYTES = 20 * 1024 * 1024;
 
     private static final Map<String, String> EXTENSIONS = Map.of(
             "mp3", "audio/mpeg", "ogg", "audio/ogg", "oga", "audio/ogg", "wav", "audio/wav",
@@ -33,9 +34,11 @@ public final class AudioFiles {
                 .sorted().findFirst().orElse("bin");
     }
 
-    public static void checkSize(long size) {
-        if (size <= 0 || size > MAX_BYTES) {
-            throw ApiException.badRequest("audio_too_large", "Audio files must be at most 20 MB");
+    /** The limit is set on the Configuration page (AppSettingsService.audioMaxMb). */
+    public static void checkSize(long size, int maxMb) {
+        if (size <= 0 || size > (long) maxMb * 1024 * 1024) {
+            throw new ApiExceptionWithDetails(HttpStatus.BAD_REQUEST, "audio_too_large",
+                    "Audio files must be at most " + maxMb + " MB", Map.of("maxMb", maxMb));
         }
     }
 }

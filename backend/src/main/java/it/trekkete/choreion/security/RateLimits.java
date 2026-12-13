@@ -6,6 +6,8 @@ import java.time.Duration;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+import it.trekkete.choreion.settings.AppSettingsService;
+
 /**
  * Brute-force and abuse protection: failed logins per email and per client address, and password
  * reset emails per address.
@@ -13,19 +15,17 @@ import org.springframework.stereotype.Component;
 @Component
 public class RateLimits {
 
-    public static final int LOGIN_FAILURES_PER_EMAIL = 5;
-    public static final int LOGIN_FAILURES_PER_CLIENT = 20;
-    public static final int RESET_REQUESTS_PER_EMAIL = 3;
-
     private final AttemptLimiter loginByEmail;
     private final AttemptLimiter loginByClient;
     private final AttemptLimiter resetByEmail;
 
-    public RateLimits(Clock clock) {
+    /** The limits come from the Configuration page (AppSettingsService) and apply immediately. */
+    public RateLimits(AppSettingsService settings, Clock clock) {
         Duration quarter = Duration.ofMinutes(15);
-        this.loginByEmail = new AttemptLimiter("too_many_attempts", LOGIN_FAILURES_PER_EMAIL, quarter, clock);
-        this.loginByClient = new AttemptLimiter("too_many_attempts", LOGIN_FAILURES_PER_CLIENT, quarter, clock);
-        this.resetByEmail = new AttemptLimiter("too_many_attempts", RESET_REQUESTS_PER_EMAIL, Duration.ofHours(1), clock);
+        this.loginByEmail = new AttemptLimiter("too_many_attempts", settings::loginFailuresPerEmail, quarter, clock);
+        this.loginByClient = new AttemptLimiter("too_many_attempts", settings::loginFailuresPerClient, quarter, clock);
+        this.resetByEmail = new AttemptLimiter("too_many_attempts", settings::resetRequestsPerEmail,
+                Duration.ofHours(1), clock);
     }
 
     public void checkLogin(String email, String client) {

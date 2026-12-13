@@ -41,6 +41,17 @@ docker compose exec -T db pg_restore -U choreion -d choreion --clean --if-exists
 docker compose start backend
 ```
 
+## Configurazione dall'app
+
+Nel `.env` restano solo database, segreti (`CHOREION_JWT_SECRET`, `CHOREION_ENCRYPTION_KEY`),
+amministratore iniziale e porta. Il resto si imposta da **Amministrazione → Configurazione** ed è
+valido subito, senza riavviare: indirizzo pubblico dell'app (link nelle email), indirizzo della
+guida, durata della sessione, scadenza del blocco di modifica, validità del link di recupero
+password, limiti contro i tentativi di accesso, dimensione massima dell'audio (fino a 45 MB: il
+server accetta caricamenti fino a 50 MB). L'SMTP si configura da **Email (SMTP)**.
+Le variabili `CHOREION_PUBLIC_URL`, `CHOREION_GUIDE_URL`, `CHOREION_JWT_TTL` e `CHOREION_LOCK_TTL`,
+se presenti, valgono solo come valori predefiniti finché l'amministratore non li cambia.
+
 ## Guida utente
 
 La guida è un sito statico a parte, nel repository privato `trekkete/choreion-docs` (rotte con `#`,
@@ -48,9 +59,9 @@ es. `https://docs.choreion.com/#/it/playback`, quindi nessuna regola di riscritt
 della guida coincide con quella dell'app e il suo workflow `publish.yml` produce il sito, con gli
 screenshot generati dall'app, come zip allegato alla release (o su GitHub Pages).
 
-Per collegarla all'app imposta `CHOREION_GUIDE_URL` nel `.env` (es. `https://docs.choreion.com`):
-il menu Guida, il link nella pagina di accesso e i "?" aprono il sito nella lingua dell'app. Senza la
-variabile i link non compaiono. Un esempio con nginx per il sito:
+Per collegarla all'app imposta l'indirizzo in **Amministrazione → Configurazione** (es.
+`https://docs.choreion.com`): il menu Guida, il link nella pagina di accesso e i "?" aprono il sito
+nella lingua dell'app. Senza indirizzo i link non compaiono. Un esempio con nginx per il sito:
 
 ```nginx
 server {

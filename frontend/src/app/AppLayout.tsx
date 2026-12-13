@@ -9,6 +9,7 @@ import PeopleIcon from '@mui/icons-material/People'
 import OpenInNewIcon from '@mui/icons-material/OpenInNew'
 import PersonIcon from '@mui/icons-material/Person'
 import TranslateIcon from '@mui/icons-material/Translate'
+import TuneIcon from '@mui/icons-material/Tune'
 import {
   AppBar,
   Box,
@@ -159,6 +160,7 @@ export function AppLayout() {
             <List subheader={<ListSubheader>{t('nav.administration')}</ListSubheader>}>
               {navItem('/admin/users', t('nav.users'), <PeopleIcon />)}
               {navItem('/admin/smtp', t('nav.smtp'), <MailIcon />)}
+              {navItem('/admin/settings', t('nav.settings'), <TuneIcon />)}
             </List>
           )}
           <Box sx={{ flex: 1 }} />

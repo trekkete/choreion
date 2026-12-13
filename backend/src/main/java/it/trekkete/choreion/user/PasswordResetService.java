@@ -16,7 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import it.trekkete.choreion.common.ApiException;
-import it.trekkete.choreion.common.ChoreionProperties;
+import it.trekkete.choreion.settings.AppSettingsService;
 import it.trekkete.choreion.mail.MailService;
 
 /**
@@ -31,17 +31,17 @@ public class PasswordResetService {
     private final PasswordResetTokenRepository tokens;
     private final UserService userService;
     private final MailService mailService;
-    private final ChoreionProperties properties;
+    private final AppSettingsService settings;
     private final Clock clock;
     private final SecureRandom random = new SecureRandom();
 
     public PasswordResetService(UserRepository users, PasswordResetTokenRepository tokens,
-            UserService userService, MailService mailService, ChoreionProperties properties, Clock clock) {
+            UserService userService, MailService mailService, AppSettingsService settings, Clock clock) {
         this.users = users;
         this.tokens = tokens;
         this.userService = userService;
         this.mailService = mailService;
-        this.properties = properties;
+        this.settings = settings;
         this.clock = clock;
     }
 
@@ -58,14 +58,14 @@ public class PasswordResetService {
         byte[] raw = new byte[32];
         random.nextBytes(raw);
         String token = Base64.getUrlEncoder().withoutPadding().encodeToString(raw);
-        Instant expiresAt = Instant.now(clock).plus(properties.passwordResetTtl());
+        Instant expiresAt = Instant.now(clock).plus(settings.passwordResetTtl());
         tokens.save(new PasswordResetToken(user.getId(), sha256(token), expiresAt));
-        String link = properties.publicUrl().replaceAll("/+$", "") + "/reset-password?token=" + token;
+        String link = settings.publicUrl() + "/reset-password?token=" + token;
         try {
             mailService.send(user.getEmail(), "Choreion: reimpostazione password",
                     "Ciao " + user.getFullName() + ",\n\n"
                             + "per reimpostare la password di Choreion apri questo link (valido "
-                            + properties.passwordResetTtl().toMinutes() + " minuti):\n\n" + link + "\n\n"
+                            + settings.passwordResetTtl().toMinutes() + " minuti):\n\n" + link + "\n\n"
                             + "Se non hai richiesto tu la reimpostazione, ignora questa email.");
         } catch (ApiException e) {
             // Do not reveal delivery problems to the (anonymous) caller.

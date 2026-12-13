@@ -14,7 +14,6 @@ export CHOREION_ADMIN_NAME="Ada Admin"
 export CHOREION_JWT_SECRET=e2e-secret-e2e-secret-e2e-secret-e2e-secret
 export CHOREION_ENCRYPTION_KEY=MDEyMzQ1Njc4OTAxMjM0NTY3ODkwMTIzNDU2Nzg5MDE=
 export CHOREION_PUBLIC_URL="http://localhost:${CHOREION_HTTP_PORT}"
-export CHOREION_GUIDE_URL="${E2E_GUIDE_URL:-https://docs.example.test}"
 export CHOREION_IMAGE_PREFIX=choreion-e2e
 # Compose would otherwise read the developer's .env as well.
 ENV_FILE=(--env-file /dev/null)

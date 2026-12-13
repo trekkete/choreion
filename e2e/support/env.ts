@@ -15,6 +15,9 @@ export const USERS = {
 } as const
 export type UserKey = keyof typeof USERS
 
+/** Guide site set by the seed on the Configuration page. */
+export const GUIDE_URL = 'https://docs.example.test'
+
 export const PROJECT_NAME = 'Spettacolo di prova'
 /** The athlete user is linked to this athlete of the show. */
 export const MAPPED_ATHLETE = 'WIND|L'

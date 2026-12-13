@@ -1,11 +1,12 @@
 package it.trekkete.choreion.system;
 
 import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.info.BuildProperties;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import it.trekkete.choreion.settings.AppSettingsService;
 
 /**
  * Public, unauthenticated endpoint exposing the running application version and where the user
@@ -16,19 +17,17 @@ import org.springframework.web.bind.annotation.RestController;
 public class SystemInfoController {
 
     private final String version;
-    private final String guideUrl;
+    private final AppSettingsService settings;
 
-    public SystemInfoController(ObjectProvider<BuildProperties> buildProperties,
-            @Value("${choreion.guide-url:}") String guideUrl) {
+    public SystemInfoController(ObjectProvider<BuildProperties> buildProperties, AppSettingsService settings) {
         BuildProperties props = buildProperties.getIfAvailable();
         this.version = props != null ? props.getVersion() : "unknown";
-        String trimmed = guideUrl == null ? "" : guideUrl.strip().replaceAll("/+$", "");
-        this.guideUrl = trimmed.isEmpty() ? null : trimmed;
+        this.settings = settings;
     }
 
     @GetMapping("/info")
     public SystemInfo info() {
-        return new SystemInfo("choreion", version, guideUrl);
+        return new SystemInfo("choreion", version, settings.guideUrl());
     }
 
     public record SystemInfo(String name, String version, String guideUrl) {
