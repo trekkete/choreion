@@ -164,6 +164,7 @@ docker-compose.yml  db (postgres) + backend + frontend (nginx, unico servizio es
 .github/workflows/  ci.yml (build/test), release.yml (tag vX.Y.Z → immagini GHCR + release)
 docs/               regolamento e esempi (PDF, non versionati), TODO, questioni aperte, formato file
 e2e/                prove end-to-end (Playwright) e screenshot della guida
+design/logo/        logo (#59): generatore dei file in frontend/public/brand e icons
 ../choreion-docs/   guida utente (repository a parte, privato): testi it/en e sito statico
 ```
 
@@ -214,6 +215,10 @@ test slice in `org.springframework.boot.<modulo>.test.autoconfigure` (es. `webmv
     `onboarding.slides.<id>`), `OnboardingDialog` montato in `AppLayout`, si apre da sola se
     `user.onboardingSeen` è falso e si rivede dal menu utente. Quando nasce una funzionalità importante,
     valutare se aggiornare le schede (e gli screenshot `onboarding-*`)
+  - logo e PWA (#59, #60, D82, D83): `components/Logo` (file in `public/brand/`, generati da
+    `design/logo/build_logo.py`); app installabile con `vite-plugin-pwa` (manifest e icone in
+    `vite.config.ts`): il service worker mette in cache solo l'interfaccia, **mai `/api`**
+    (`navigateFallbackDenylist`), e si aggiorna da solo a ogni rilascio
   - lingua dell'interfaccia (italiano/inglese) dal menu utente, ricordata nel browser
     (`i18n/index.ts`, chiave `choreion.language`)
   - `auth/` sessione (Zustand); `app/` provider, tema MUI, router, guardie, `useApiMutation`

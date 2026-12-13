@@ -5,6 +5,14 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 ## [Unreleased]
 
+## [1.7.0] — 2026-12-13
+
+### Aggiunto
+- **Nuovo logo**: «io» di Choreion disegnato come una chiarina e un tamburo, nella barra dell'app, nella
+  pagina di accesso, come favicon e come icona.
+- **App installabile** (PWA): da telefono o computer si aggiunge alla schermata Home e si apre a tutto
+  schermo come un'app. Si aggiorna da sola; i dati arrivano sempre dal server.
+
 ## [1.6.0] — 2026-12-13
 
 ### Aggiunto

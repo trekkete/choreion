@@ -14,6 +14,7 @@ import TuneIcon from '@mui/icons-material/Tune'
 import {
   AppBar,
   Box,
+  ButtonBase,
   Divider,
   Drawer,
   IconButton,
@@ -32,6 +33,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Outlet, useLocation, useNavigate } from 'react-router'
 import { isAdmin, useAuth } from '../auth/authStore'
+import { Logo } from '../components/Logo'
 import { VersionInfo } from '../components/VersionInfo'
 import { useGuide } from '../help/useGuide'
 import { OnboardingDialog } from '../onboarding/OnboardingDialog'
@@ -71,14 +73,15 @@ export function AppLayout() {
           >
             <MenuIcon />
           </IconButton>
-          <Typography
-            variant="h6"
-            component="div"
-            sx={{ flexGrow: 1, ml: 1, cursor: 'pointer' }}
-            onClick={() => navigate('/')}
-          >
-            {t('app.title')}
-          </Typography>
+          <Box sx={{ flexGrow: 1, ml: 1, display: 'flex', alignItems: 'center' }}>
+            <ButtonBase
+              onClick={() => navigate('/')}
+              aria-label={t('nav.projects')}
+              sx={{ borderRadius: 1, p: 0.5 }}
+            >
+              <Logo height={30} variant="white" />
+            </ButtonBase>
+          </Box>
           <Tooltip title={user?.fullName ?? ''}>
             <IconButton
               color="inherit"
@@ -150,7 +153,7 @@ export function AppLayout() {
       <Drawer open={drawerOpen} onClose={() => setDrawerOpen(false)}>
         <Box sx={{ width: 260, display: 'flex', flexDirection: 'column', height: '100%' }}>
           <Toolbar variant="dense">
-            <Typography variant="h6">{t('app.title')}</Typography>
+            <Logo height={26} />
           </Toolbar>
           <Divider />
           <List>
