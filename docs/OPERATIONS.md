@@ -41,6 +41,13 @@ docker compose exec -T db pg_restore -U choreion -d choreion --clean --if-exists
 docker compose start backend
 ```
 
+## App installabile (PWA)
+
+Il frontend pubblica `manifest.webmanifest` e un service worker (`sw.js`): da telefono o computer l'app
+si installa come un'app. Serve **HTTPS** (in locale basta `localhost`). nginx serve `sw.js`,
+`manifest.webmanifest` e `index.html` senza cache (`Cache-Control: no-cache`), così un nuovo rilascio
+arriva agli utenti alla riapertura; il service worker non mette mai in cache `/api`.
+
 ## Configurazione dall'app
 
 Nel `.env` restano solo database, segreti (`CHOREION_JWT_SECRET`, `CHOREION_ENCRYPTION_KEY`),
