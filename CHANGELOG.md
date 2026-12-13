@@ -5,6 +5,8 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 ## [Unreleased]
 
+## [1.7.2] — 2026-12-13
+
 ### Corretto
 - Email: se l'invio non riesce, la pagina Email (SMTP) dice perché (server irraggiungibile o porta
   bloccata, nome sbagliato, utente o password rifiutati, connessione sicura non riuscita) e come
