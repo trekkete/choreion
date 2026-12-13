@@ -5,6 +5,8 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 ## [Unreleased]
 
+## [1.7.0] — 2026-12-13
+
 ### Aggiunto
 - **Nuovo logo**: «io» di Choreion disegnato come una chiarina e un tamburo, nella barra dell'app, nella
   pagina di accesso, come favicon e come icona.
