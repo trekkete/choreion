@@ -27,7 +27,8 @@
     "actions": "Azioni",
     "none": "Nessuno",
     "seconds": "{{value}} s",
-    "confirmTitle": "Sei sicuro?"
+    "confirmTitle": "Sei sicuro?",
+    "apply": "Applica"
   },
   "auth": {
     "login": "Accedi",
@@ -56,7 +57,8 @@
     "users": "Utenti",
     "smtp": "Email (SMTP)",
     "administration": "Amministrazione",
-    "menu": "Menu"
+    "menu": "Menu",
+    "guide": "Guida"
   },
   "roles": {
     "ADMIN": "Amministratore",
@@ -346,11 +348,6 @@
     "undo": "Annulla",
     "redo": "Ripeti",
     "standStill": "Resta fermo per tutta la coreografia",
-    "hold": "Pausa all'inizio o alla fine",
-    "holdStart_one": "Fermo {{count}} passo all'inizio",
-    "holdStart_other": "Fermo {{count}} passi all'inizio",
-    "holdEnd_one": "Fermo {{count}} passo alla fine",
-    "holdEnd_other": "Fermo {{count}} passi alla fine",
     "copyFigure": "Arriva alla figura finale di un'altra coreografia",
     "deleteMovement": "Elimina lo spostamento",
     "group": "Gruppo di {{count}} atleti",
@@ -377,6 +374,27 @@
       "collision": "Troppo vicini (< {{min}} m) al passo {{step}}: {{names}}",
       "out_of_field": "Escono dal campo: {{names}}",
       "discontinuity": "Non partono da dove era finito lo spostamento precedente: {{names}}"
+    },
+    "faceJury": "Arrivo rivolto alla giuria: i percorsi nuovi finiscono girati verso la giuria",
+    "distribute": {
+      "button": "Distribuzione del movimento: quando muoversi nella coreografia",
+      "title": "Distribuzione del movimento",
+      "intro_one": "Scegli in quali passi l'atleta si sposta verso la destinazione: la forma del percorso resta la stessa.",
+      "intro_other": "Scegli in quali passi i {{count}} atleti selezionati si spostano verso la destinazione: la forma dei percorsi resta la stessa.",
+      "presets": {
+        "decisive": "Deciso",
+        "all": "Tutta",
+        "start": "Inizio",
+        "middle": "Centro",
+        "end": "Fine"
+      },
+      "decisiveHint": "Deciso: per ogni atleta i passi necessari a un passo naturale, al centro della coreografia",
+      "range": "Si muove dal passo lento {{from}} al {{to}}",
+      "from": "Inizio del movimento",
+      "to": "Fine del movimento",
+      "drift": "Prima e dopo: fermo o piccoli spostamenti (velocità rispetto al movimento principale)",
+      "still": "Fermo",
+      "faceJury": "All'arrivo rivolto alla giuria"
     }
   },
   "playback": {
@@ -437,5 +455,18 @@
     "progress": "Creazione in corso… {{percent}}%",
     "done": "Esportazione completata",
     "failed": "Esportazione non riuscita: {{message}}"
+  },
+  "help": {
+    "title": "Guida",
+    "open": "Guida: {{title}}",
+    "contents": "Indice della guida",
+    "language": "Lingua",
+    "backToApp": "Vai all'app",
+    "groups": {
+      "everyone": "Per tutti",
+      "editors": "Per editor",
+      "admins": "Per amministratori",
+      "reference": "Riferimento"
+    }
   }
 }

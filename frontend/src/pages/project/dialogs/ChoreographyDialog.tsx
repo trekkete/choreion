@@ -25,6 +25,7 @@ import {
 } from '../../../domain/rules'
 import { choreographySeconds } from '../../../domain/tempo'
 import { useProjectUi } from '../projectUi'
+import { HelpLink } from '../../../help/HelpLink'
 
 interface Props {
   projectId: string
@@ -101,8 +102,9 @@ export function ChoreographyDialog({ projectId, piece, choreography, onClose }: 
 
   return (
     <Dialog open onClose={onClose}>
-      <DialogTitle>
+      <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
         {choreography ? t('project.editChoreography') : t('project.addChoreography')}
+        <HelpLink topic="choreographies" />
       </DialogTitle>
       <DialogContent>
         <TextField

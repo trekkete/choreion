@@ -15,6 +15,7 @@ import { useTranslation } from 'react-i18next'
 import { projectApi } from '../../../api/endpoints'
 import { CATEGORIES, type ProjectSettings } from '../../../api/types'
 import { useApiMutation } from '../../../app/hooks'
+import { HelpLink } from '../../../help/HelpLink'
 
 interface Props {
   projectId: string
@@ -49,7 +50,10 @@ export function SettingsDialog({ projectId, settings, onClose }: Props) {
 
   return (
     <Dialog open onClose={onClose}>
-      <DialogTitle>{t('project.settings.title')}</DialogTitle>
+      <DialogTitle sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+        {t('project.settings.title')}
+        <HelpLink topic="project-settings" />
+      </DialogTitle>
       <DialogContent>
         <Typography variant="subtitle2" sx={{ mt: 1 }}>
           {t('project.settings.field')}

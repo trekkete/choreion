@@ -53,6 +53,8 @@ interface EditorState {
   angle: number
   /** Formation tool settings (the centre comes from the click). */
   formation: Omit<FormationSpec, 'center'>
+  /** New paths end facing the jury (D74). */
+  faceJury: boolean
   reset: () => void
   apply: (command: Command) => void
   undo: () => void
@@ -65,6 +67,7 @@ interface EditorState {
   toggleGroup: (id: string) => void
   setAngle: (angle: number) => void
   setFormation: (formation: Omit<FormationSpec, 'center'>) => void
+  setFaceJury: (faceJury: boolean) => void
   /** Called after a successful save of `sent` values. */
   confirm: (sent: Record<MovementKey, MovementValue>) => void
   /** Drops local values for keys that the server refused. */
@@ -93,6 +96,7 @@ export const useEditor = create<EditorState>((set, get) => ({
   stepIndex: null,
   angle: 90,
   formation: { kind: 'line', spacing: 1.5, rotation: 0, columns: 4, sweep: 180 },
+  faceJury: true,
   reset: () =>
     set({ pending: {}, dirty: [], history: [], future: [], beat: 0, group: [], stepIndex: null }),
   apply: (command) => {
@@ -132,6 +136,7 @@ export const useEditor = create<EditorState>((set, get) => ({
     })),
   setAngle: (angle) => set({ angle }),
   setFormation: (formation) => set({ formation }),
+  setFaceJury: (faceJury) => set({ faceJury }),
   confirm: (sent) =>
     set((s) => {
       const pending = { ...s.pending }

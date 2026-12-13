@@ -37,6 +37,7 @@ import { useAuth } from '../../auth/authStore'
 import { CenteredSpinner } from '../../components/CenteredSpinner'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { MIN_PASSWORD_LENGTH } from '../ResetPasswordPage'
+import { HelpLink } from '../../help/HelpLink'
 
 interface Form {
   email: string
@@ -97,9 +98,9 @@ export function AdminUsersPage() {
   return (
     <Box sx={{ p: 3, maxWidth: 1100, width: '100%', mx: 'auto' }}>
       <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
-        <Typography variant="h5" sx={{ flex: 1 }}>
-          {t('admin.users.title')}
-        </Typography>
+        <Typography variant="h5">{t('admin.users.title')}</Typography>
+        <HelpLink topic="admin" />
+        <Box sx={{ flex: 1 }} />
         <Button variant="contained" startIcon={<AddIcon />} onClick={() => open('new')}>
           {t('admin.users.create')}
         </Button>

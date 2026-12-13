@@ -31,6 +31,7 @@ import { choreographyAt, formatTime, scopeRange, slowStepAt, type Scope } from '
 import { usePlayback, type ViewMode } from './playbackStore'
 import { usePieceAudio } from './usePieceAudio'
 import { usePlaybackClock } from './usePlaybackClock'
+import { HelpLink } from '../help/HelpLink'
 
 interface Props {
   piece: PieceDoc
@@ -221,6 +222,7 @@ export function PlaybackBar({
           }
           label={t('playback.paths')}
         />
+        <HelpLink topic="playback" />
       </Box>
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
         <ToggleButtonGroup
@@ -235,6 +237,7 @@ export function PlaybackBar({
           </ToggleButton>
           <ToggleButton value="free">{t('playback.views.free')}</ToggleButton>
         </ToggleButtonGroup>
+        <HelpLink topic="views" />
         {pb.view !== 'jury' && (
           <>
             <IconButton
