@@ -20,6 +20,8 @@ export function useApiMutation<TVariables, TResult = unknown>(
     invalidate?: QueryKey[]
     success?: string
     onSuccess?: (result: TResult) => void
+    /** The page shows the error itself (e.g. next to the button), so no snackbar. */
+    inlineError?: boolean
   } = {},
 ) {
   const { t } = useTranslation()
@@ -33,6 +35,8 @@ export function useApiMutation<TVariables, TResult = unknown>(
       if (options.success) notify(options.success)
       options.onSuccess?.(result)
     },
-    onError: (error) => notify(errorMessage(t, error), 'error'),
+    onError: (error) => {
+      if (!options.inlineError) notify(errorMessage(t, error), 'error')
+    },
   })
 }

@@ -323,13 +323,17 @@
     "invalid_document": "The file content is not valid",
     "unsupported_file_version": "The file was created by a newer version of Choreion",
     "smtp_not_configured": "The email server is not configured",
-    "mail_failed": "Sending the email failed",
+    "mail_failed": "Sending the email failed: {{reason}}",
     "encryption_key_missing": "The server encryption key is missing (CHOREION_ENCRYPTION_KEY)",
     "integrity_violation": "The operation conflicts with existing data",
     "too_many_attempts": "Too many attempts: try again in {{retryAfterSeconds}} seconds",
     "invalid_tempo_changes": "Tempo changes need increasing steps and BPM between 20 and 400",
     "unsupported_audio": "Unsupported audio format (mp3, ogg, wav, flac, m4a, aac, webm)",
-    "audio_too_large": "The audio file exceeds {{maxMb}} MB"
+    "audio_too_large": "The audio file exceeds {{maxMb}} MB",
+    "mail_unreachable": "The email server {{host}} does not answer on port {{port}}. Check server and port; if you use 465 (SSL) try 587 with STARTTLS: some hosting providers block outgoing 465.",
+    "mail_unknown_host": "The email server {{host}} does not exist: check the server name.",
+    "mail_auth_failed": "The email server refused the username or password.",
+    "mail_tls_failed": "Secure connection to {{host}} on port {{port}} failed: check the security setting (usually SSL on 465, STARTTLS on 587)."
   },
   "editor": {
     "tools": {
