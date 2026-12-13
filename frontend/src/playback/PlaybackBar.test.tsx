@@ -1,7 +1,7 @@
 import { act, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { renderWithProviders } from '../test/utils'
+import { renderWithProviders, setDesktop } from '../test/utils'
 import { choreo, documentWith, piece } from '../test/fixtures'
 import { PlaybackBar } from './PlaybackBar'
 import { usePlayback } from './playbackStore'
@@ -63,5 +63,19 @@ describe('PlaybackBar', () => {
       callbacks.shift()?.(now)
     })
     expect(usePlayback.getState().beat).toBeCloseTo(0.2)
+  })
+
+  it('on a phone keeps the athlete arrows and list together and the views full width', () => {
+    setDesktop(false)
+    usePlayback.getState().init({ view: 'athlete', athleteId: doc.athletes[0].id })
+    renderWithProviders(<PlaybackBar piece={p} choreography={null} athletes={doc.athletes} />)
+    const previous = screen.getByRole('button', { name: 'Atleta precedente' })
+    const next = screen.getByRole('button', { name: 'Atleta successivo' })
+    const list = screen.getByRole('combobox', { name: 'Atleta' })
+    const row = previous.parentElement!
+    expect(row).toContainElement(next)
+    expect(row).toContainElement(list)
+    expect(getComputedStyle(row).flexWrap).toBe('nowrap')
+    expect(screen.getByRole('button', { name: 'Giuria' })).toHaveClass('MuiToggleButton-fullWidth')
   })
 })

@@ -5,6 +5,10 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 ## [Unreleased]
 
+### Corretto
+- Da telefono i comandi sotto il campo sono in righe ordinate e centrate; la scelta dell'atleta
+  resta su una riga con le sue frecce.
+
 ## [1.7.1] — 2026-12-13
 
 ### Corretto
