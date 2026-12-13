@@ -5,6 +5,8 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 ## [Unreleased]
 
+## [1.6.0] — 2026-12-13
+
 ### Aggiunto
 - **Introduzione al primo accesso**: alcune schede spiegano le caratteristiche principali, diverse per
   atleti, editor e amministratori, con il link alla guida. Si può saltare e rivedere dal menu utente.
