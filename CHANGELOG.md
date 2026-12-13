@@ -5,6 +5,14 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 ## [Unreleased]
 
+### Aggiunto
+- **Distribuzione del movimento** nell'editor: si sceglie in quali passi della coreografia l'atleta (o
+  il gruppo selezionato) si sposta, con la stessa forma del percorso: spostamento deciso automatico,
+  tutta la coreografia, inizio, centro, fine o un intervallo a piacere; prima e dopo fermo o con
+  piccoli spostamenti. Sostituisce "Pausa all'inizio o alla fine".
+- **Arrivo rivolto alla giuria**: i percorsi nuovi finiscono girati verso la giuria (interruttore
+  nella barra dell'editor, attivo di default).
+
 ## [1.3.0] — 2026-12-12
 
 ### Aggiunto

@@ -156,3 +156,55 @@ export function centroid(points: Point[]): Point {
     y: points.reduce((s, p) => s + p.y, 0) / n,
   }
 }
+
+/** Point at arc length `target` along `path` (clamped to the ends). */
+function pointAtLength(path: Point[], cumulative: number[], target: number): Point {
+  if (target <= 0) return path[0]
+  const total = cumulative[cumulative.length - 1]
+  if (target >= total) return path[path.length - 1]
+  let i = 1
+  while (i < path.length - 1 && cumulative[i] < target) i++
+  const length = cumulative[i] - cumulative[i - 1]
+  const t = length < EPSILON ? 0 : (target - cumulative[i - 1]) / length
+  return lerp(path[i - 1], path[i], t)
+}
+
+/**
+ * Moves along the shape of `path` (same number of positions) with the distance covered at each step
+ * proportional to `weights` (one per step, i.e. `path.length - 1`). The first and last positions,
+ * with their facings, are kept.
+ */
+export function distributeAlong(path: Position[], weights: number[]): Position[] {
+  const count = path.length
+  if (count < 2) return path
+  const cumulative = [0]
+  for (let i = 1; i < count; i++)
+    cumulative.push(cumulative[i - 1] + distance(path[i - 1], path[i]))
+  const total = cumulative[count - 1]
+  const sum = weights.reduce((s, w) => s + Math.max(0, w), 0)
+  if (total < EPSILON || sum <= 0) return path
+  const result: Position[] = [pos(path[0], path[0].facing)]
+  let covered = 0
+  for (let k = 1; k < count - 1; k++) {
+    covered += Math.max(0, weights[k - 1] ?? 0)
+    result.push(pos(pointAtLength(path, cumulative, (total * covered) / sum)))
+  }
+  result.push(pos(path[count - 1], path[count - 1].facing))
+  return result
+}
+
+/**
+ * Concentrates the movement between the positions `from` and `to` (indices): the shape of the path
+ * is kept, the athlete covers it decisively in those steps. Outside them the athlete stands still
+ * (`drift` 0) or keeps moving slightly, at `drift` times the main speed (0–1), so that it is clear
+ * that it is moving (D74).
+ */
+export function concentrate(path: Position[], from: number, to: number, drift = 0): Position[] {
+  const last = path.length - 1
+  if (last < 1) return path
+  const a = Math.max(0, Math.min(Math.round(from), last - 1))
+  const b = Math.max(a + 1, Math.min(Math.round(to), last))
+  const slow = Math.max(0, Math.min(drift, 1))
+  const weights = Array.from({ length: last }, (_, i) => (i >= a && i < b ? 1 : slow))
+  return distributeAlong(path, weights)
+}

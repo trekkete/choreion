@@ -1,6 +1,13 @@
 // Editing operations: each returns a Command (undoable) that keeps movements continuous (D17).
 import type { Athlete, ChoreographyDoc, PieceDoc, Position, ProjectDocument } from '../api/types'
-import { samePoint, translatePath, resample, type Point } from '../domain/geometry'
+import {
+  concentrate,
+  pathLength,
+  samePoint,
+  translatePath,
+  resample,
+  type Point,
+} from '../domain/geometry'
 import { paceFor, positionsFor } from '../domain/rules'
 import {
   buildTracks,
@@ -155,4 +162,100 @@ export function fitPath(ctx: EditContext, athleteId: string, path: Position[]): 
     adjusted = translatePath(path, start.point.x - path[0].x, start.point.y - path[0].y)
   }
   return stripNullFacing(resample(adjusted, positionCount(ctx, athlete)))
+}
+
+/** Natural stride for a decisive movement, per step of the pace (D74). */
+export const NATURAL_STRIDE_M = { FAST: 0.65, SLOW: 1 } as const
+
+/**
+ * Position index reached after `slowStep` slow steps of the choreography (0 = start), for a movement
+ * with `count` positions: slow pace has one position per slow step, fast pace one per beat (the
+ * slow step k ends on beat 2k - 1).
+ */
+export function indexAfterSlowSteps(count: number, lengthSteps: number, slowStep: number): number {
+  const s = Math.max(0, Math.min(slowStep, lengthSteps))
+  if (count === lengthSteps + 1) return s
+  return s === 0 ? 0 : Math.min(count - 1, 2 * s - 1)
+}
+
+/** Steps needed to cover the path at a natural stride, centred in the choreography (D74). */
+export function decisiveRange(path: Position[], stride: number): { from: number; to: number } {
+  const last = path.length - 1
+  const steps = Math.max(1, Math.min(last, Math.ceil(pathLength(path) / stride - 1e-9)))
+  const from = Math.floor((last - steps) / 2)
+  return { from, to: from + steps }
+}
+
+export interface DistributeOptions {
+  /** Slow steps of the choreography between which the athlete moves; null = decisive, automatic. */
+  range: [number, number] | null
+  /** Speed outside the range relative to the main movement (0 = still). */
+  drift: number
+  faceJury: boolean
+}
+
+/** Redistributes the existing movement of the athlete over the choreography (D74). */
+export function distributeMovement(
+  ctx: EditContext,
+  athleteId: string,
+  options: DistributeOptions,
+): Position[] | null {
+  const athlete = athleteById(ctx, athleteId)
+  const path = movementOf(ctx.doc, ctx.choreography.id, athleteId)
+  if (!athlete || !path) return null
+  const pace = paceFor(ctx.choreography, athlete.category)
+  const n = ctx.choreography.lengthSteps
+  const { from, to } = options.range
+    ? {
+        from: indexAfterSlowSteps(path.length, n, options.range[0]),
+        to: indexAfterSlowSteps(path.length, n, options.range[1]),
+      }
+    : decisiveRange(path, NATURAL_STRIDE_M[pace])
+  const result = concentrate(path, from, to, options.drift)
+  if (!options.faceJury) return stripNullFacing(result)
+  const arrived = result.map((p, i) => (i >= to ? { x: p.x, y: p.y, facing: 0 } : p))
+  return stripNullFacing(arrived)
+}
+
+/**
+ * Arrival facing the jury (D74): the positions where the athlete has arrived (the final run of
+ * positions equal to the last one, at least the last) face the jury, unless set by hand.
+ */
+export function faceJuryOnArrival(path: Position[]): Position[] {
+  if (path.length === 0) return path
+  const end = path[path.length - 1]
+  let first = path.length - 1
+  while (first > 0 && samePoint(path[first - 1], end, 1e-6)) first--
+  return path.map((p, i) =>
+    i >= first && (p.facing === undefined || p.facing === null) ? { ...p, facing: 0 } : p,
+  )
+}
+
+/** Applies the arrival facing to every entry when enabled in the editor. */
+export function withArrivalFacing<T extends { positions: Position[] }>(
+  entries: T[],
+  enabled: boolean,
+): T[] {
+  return enabled
+    ? entries.map((e) => ({ ...e, positions: faceJuryOnArrival(e.positions) }))
+    : entries
+}
+
+export type DistributePreset = 'all' | 'start' | 'middle' | 'end'
+
+/** Ranges (in slow steps) of the presets for a choreography of `n` slow steps. */
+export function presetRange(preset: DistributePreset, n: number): [number, number] {
+  const part = Math.max(1, Math.round(n / 2))
+  switch (preset) {
+    case 'all':
+      return [0, n]
+    case 'start':
+      return [0, part]
+    case 'end':
+      return [n - part, n]
+    case 'middle': {
+      const from = Math.floor((n - part) / 2)
+      return [from, from + part]
+    }
+  }
 }
