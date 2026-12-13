@@ -271,7 +271,9 @@ npm run screenshots                         # screenshots-out/<it|en>/<desktop|m
 Prove end-to-end (`e2e/`, Playwright): `support/seed.ts` ricarica a ogni esecuzione il progetto
 "Spettacolo di prova" da `fixtures/show.json` (atleti, brani e figure **inventati**, generati da
 `fixtures/generate.py`: nessun contatto, spostamenti ≥ 1,2 m) e crea gli utenti di prova; i test
-girano uno alla volta (condividono il lock). In CI (`e2e`) bloccano la PR. Gli screenshot per la
+girano uno alla volta (condividono il lock). In CI (`e2e`) bloccano la PR, ma girano solo se
+cambia il codice (`backend/`, `frontend/`, `e2e/`, `deploy/`, compose, workflow) e non sui passi di
+rilascio develop → master, già provati su develop (D84). Gli screenshot per la
 guida (`screenshots/guide.spec.ts`, testi presi da `frontend/src/i18n`) **non si salvano qui**: li
 genera la pubblicazione di choreion-docs; i nomi citati dalla guida devono esistere in quello spec.
 

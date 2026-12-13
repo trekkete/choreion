@@ -7,6 +7,31 @@ on:
     branches: [develop, master]
 
 jobs:
+  # Whether code changed (#66): the end-to-end job needs the whole stack (3-4 minutes) and is not
+  # worth running again on changes to documentation, VERSION or CHANGELOG alone.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
+        run: |
+          if ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            echo "code=true" >> "$GITHUB_OUTPUT"; exit 0   # first push of a branch: test everything
+          fi
+          changed=$(git diff --name-only "$BASE"...HEAD)
+          echo "$changed"
+          if echo "$changed" | grep -qE '^(backend|frontend|e2e|deploy)/|^docker-compose\.yml$|^\.github/workflows/'; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "code=false" >> "$GITHUB_OUTPUT"
+          fi
+
   backend:
     runs-on: ubuntu-latest
     steps:
@@ -43,7 +68,13 @@ jobs:
     # this also checks that the images build), then the guide screenshots, which must keep working
     # for the documentation site (repository choreion-docs).
     runs-on: ubuntu-latest
-    needs: [backend, frontend]
+    needs: [changes, backend, frontend]
+    # Skipped (which counts as passed for the required check) when no code changed, and on the
+    # release steps develop → master: that code was already tested on develop (#66, D84).
+    if: >-
+      needs.changes.outputs.code == 'true'
+      && github.ref != 'refs/heads/master'
+      && !(github.event_name == 'pull_request' && github.base_ref == 'master' && github.head_ref == 'develop')
     defaults:
       run:
         working-directory: e2e

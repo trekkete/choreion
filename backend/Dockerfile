@@ -5,7 +5,12 @@ COPY VERSION ./
 COPY backend/.mvn backend/.mvn
 COPY backend/mvnw backend/pom.xml backend/
 WORKDIR /src/backend
-RUN ./mvnw -B -q -Drevision="$(cat ../VERSION)" dependency:go-offline
+# The wrapper downloads Maven and the dependencies from Maven Central, which now and then fails
+# for a moment (#64): retry a few times, waiting longer each time, before giving up.
+RUN for attempt in 1 2 3 4 5; do \
+      ./mvnw -B -q -Drevision="$(cat ../VERSION)" dependency:go-offline && exit 0; \
+      echo "Maven download failed (attempt $attempt), retrying"; sleep $((attempt * 10)); \
+    done; exit 1
 COPY backend/src src
 RUN ./mvnw -B -q -Drevision="$(cat ../VERSION)" -DskipTests package \
     && cp target/choreion-backend-*.jar /app.jar
