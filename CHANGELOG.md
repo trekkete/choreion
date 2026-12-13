@@ -5,6 +5,8 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 ## [Unreleased]
 
+## [1.5.0] — 2026-12-13
+
 ### Aggiunto
 - **Configurazione dall'app** (Amministrazione → Configurazione): indirizzo pubblico, indirizzo della
   guida, durata della sessione, scadenza del blocco di modifica, validità del link di recupero
