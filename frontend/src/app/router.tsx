@@ -1,4 +1,5 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
+import { AdminSettingsPage } from '../pages/admin/AdminSettingsPage'
 import { AdminSmtpPage } from '../pages/admin/AdminSmtpPage'
 import { AdminUsersPage } from '../pages/admin/AdminUsersPage'
 import { ForgotPasswordPage } from '../pages/ForgotPasswordPage'
@@ -29,6 +30,14 @@ export const routes: RouteObject[] = [
         element: (
           <RequireAdmin>
             <AdminUsersPage />
+          </RequireAdmin>
+        ),
+      },
+      {
+        path: 'admin/settings',
+        element: (
+          <RequireAdmin>
+            <AdminSettingsPage />
           </RequireAdmin>
         ),
       },

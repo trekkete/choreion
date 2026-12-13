@@ -208,7 +208,7 @@ test slice in `org.springframework.boot.<modulo>.test.autoconfigure` (es. `webmv
   - `help/` collegamenti alla **guida utente**, che è un sito a parte (repository privato
     `trekkete/choreion-docs`, cartella sorella `../choreion-docs`, D78): `HelpLink` (il "?" accanto
     alle funzioni) e la voce Guida aprono `<guideUrl>/#/<lingua>/<argomento>` in una nuova scheda;
-    `guideUrl` viene da `/api/system/info` (`CHOREION_GUIDE_URL`; senza, nessun link). Gli id degli
+    `guideUrl` viene da `/api/system/info` (pagina Configurazione; senza, nessun link). Gli id degli
     argomenti in `topics.ts` devono esistere in choreion-docs (titoli per i tooltip in `help.topics.*`)
   - lingua dell'interfaccia (italiano/inglese) dal menu utente, ricordata nel browser
     (`i18n/index.ts`, chiave `choreion.language`)
@@ -270,10 +270,13 @@ I test d'integrazione estendono `support/IntegrationTest` (MockMvc + PostgreSQL 
 profilo `test`); il database è condiviso tra le classi di test, quindi ogni test crea dati con nomi
 univoci (`unique(...)`).
 
-Variabili d'ambiente del backend (vedi `.env.example`): `CHOREION_DB_*`, `CHOREION_ADMIN_*`,
-`CHOREION_JWT_SECRET` (≥ 32 caratteri), `CHOREION_ENCRYPTION_KEY` (32 byte Base64, cifra la password
-SMTP), `CHOREION_PUBLIC_URL` (link nelle email), `CHOREION_GUIDE_URL` (sito della guida),
-`CHOREION_LOCK_TTL`, `CHOREION_JWT_TTL`.
+Variabili d'ambiente del backend (vedi `.env.example`), **solo ciò che serve prima dell'avvio o è
+segreto**: `CHOREION_DB_*`, `CHOREION_ADMIN_*`, `CHOREION_JWT_SECRET` (≥ 32 caratteri),
+`CHOREION_ENCRYPTION_KEY` (32 byte Base64, cifra la password SMTP), `CHOREION_HTTP_PORT`.
+Tutto il resto si configura da **Amministrazione → Configurazione** (#51, D80: tabella `app_settings`,
+`settings/AppSettingsService`, valori validi subito; vuoto = predefinito, che può venire dalle vecchie
+variabili facoltative `CHOREION_PUBLIC_URL`, `CHOREION_GUIDE_URL`, `CHOREION_JWT_TTL`, `CHOREION_LOCK_TTL`)
+e da **Email (SMTP)**. Una nuova impostazione modificabile va lì, non in una nuova variabile.
 
 Il compose crea al primo avvio un **admin bootstrap** da `CHOREION_ADMIN_EMAIL` /
 `CHOREION_ADMIN_PASSWORD`, solo se non esiste già alcun admin. Nessun segreto committato: `.env` è

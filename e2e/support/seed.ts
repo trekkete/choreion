@@ -5,7 +5,15 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Api, waitForStack } from './api'
-import { ADMIN, MAPPED_ATHLETE, PASSWORD, PROJECT_NAME, USERS, type UserKey } from './env'
+import {
+  ADMIN,
+  GUIDE_URL,
+  MAPPED_ATHLETE,
+  PASSWORD,
+  PROJECT_NAME,
+  USERS,
+  type UserKey,
+} from './env'
 
 const here = dirname(fileURLToPath(import.meta.url))
 export const STATE_FILE = join(here, '..', '.state', 'seed.json')
@@ -60,6 +68,8 @@ export default async function seed() {
   await waitForStack()
   const show = JSON.parse(readFileSync(join(here, '..', 'fixtures', 'show.json'), 'utf8')) as Show
   const admin = await Api.login(ADMIN.email, ADMIN.password)
+  // Configuration page (#51): back to the defaults, with a guide site so that the links show.
+  await admin.call('PUT', '/admin/settings', { guideUrl: GUIDE_URL })
 
   const projects = await admin.get<Array<{ id: string; name: string }>>('/projects')
   for (const old of projects.filter((p) => p.name === PROJECT_NAME)) {

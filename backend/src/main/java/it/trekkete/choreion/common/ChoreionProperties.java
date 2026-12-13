@@ -5,7 +5,9 @@ import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
- * Application configuration under the {@code choreion.*} prefix (see application.yml).
+ * Application configuration under the {@code choreion.*} prefix (see application.yml). Public URL,
+ * guide URL and the durations are only initial defaults: the administrator can change them from the
+ * Configuration page ({@code settings.AppSettingsService}).
  */
 @ConfigurationProperties(prefix = "choreion")
 public record ChoreionProperties(
@@ -13,6 +15,7 @@ public record ChoreionProperties(
         Jwt jwt,
         String encryptionKey,
         String publicUrl,
+        String guideUrl,
         Duration lockTtl,
         Duration passwordResetTtl) {
 

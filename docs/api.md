@@ -31,6 +31,7 @@ altrimenti). Un progetto non visibile risponde `404`.
 | DELETE | `/admin/users/{id}` | |
 | GET/PUT | `/admin/smtp` | la password non viene mai restituita (`hasPassword`) |
 | POST | `/admin/smtp/test` | `{to}` invia un'email di prova |
+| GET/PUT | `/admin/settings` | configurazione (#51): `{stored, defaults, effective, updatedAt}`; PUT con i valori (`null` = predefinito): `publicUrl`, `guideUrl`, `sessionMinutes` 15–43200, `lockTtlSeconds` 30–3600, `passwordResetMinutes` 10–10080, `loginFailuresPerEmail` 3–100, `loginFailuresPerClient` 5–1000, `resetRequestsPerEmail` 1–20, `audioMaxMb` 1–45 |
 
 ## Progetti
 

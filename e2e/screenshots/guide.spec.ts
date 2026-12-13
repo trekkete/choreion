@@ -123,6 +123,15 @@ const SHOTS: Shot[] = [
     },
   },
   {
+    name: 'admin-settings',
+    device: 'desktop',
+    who: 'admin',
+    run: async (page, t) => {
+      await page.goto('/admin/settings')
+      await page.getByRole('heading', { name: t('admin.settings.title') }).waitFor()
+    },
+  },
+  {
     name: 'projects',
     device: 'mobile',
     who: 'athlete',
