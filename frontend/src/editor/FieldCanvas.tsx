@@ -97,6 +97,41 @@ function useSmoothedAngle(target: number, animate: boolean): number {
 
 const flat = (points: Point[]) => points.flatMap((p) => [p.x, p.y])
 
+/**
+ * Text centred in a box given in metres (#77). Drawn in screen pixels: tiny font sizes in metres
+ * are measured differently by each browser (on phones the jury label left its box), and Konva can
+ * then centre it vertically in the box.
+ */
+function BoxedText(props: {
+  x: number
+  y: number
+  width: number
+  height: number
+  scale: number
+  text: string
+  fontSize: number
+  fill: string
+  fontStyle?: string
+}) {
+  const k = props.scale
+  return (
+    <Group x={props.x} y={props.y} scaleX={1 / k} scaleY={1 / k}>
+      <Text
+        width={props.width * k}
+        height={props.height * k}
+        align="center"
+        verticalAlign="middle"
+        wrap="none"
+        text={props.text}
+        fontSize={props.fontSize * k}
+        fontStyle={props.fontStyle}
+        fontFamily="Roboto, sans-serif"
+        fill={props.fill}
+      />
+    </Group>
+  )
+}
+
 export function FieldCanvas({
   doc,
   piece,
@@ -656,15 +691,15 @@ export function FieldCanvas({
                   strokeScaleEnabled={false}
                   cornerRadius={0.2}
                 />
-                <Text
+                <BoxedText
                   x={-4}
-                  y={-0.38}
+                  y={-0.7}
                   width={8}
-                  align="center"
+                  height={1.4}
+                  scale={view.scale}
                   text={t('field.jury')}
                   fontSize={0.75}
                   fill="#DC2626"
-                  fontFamily="Roboto, sans-serif"
                 />
               </Group>
 
@@ -783,15 +818,15 @@ export function FieldCanvas({
                       strokeScaleEnabled={false}
                     />
                     <Group scaleY={-1} rotation={upright}>
-                      <Text
+                      <BoxedText
                         x={-0.6}
-                        y={-0.27}
+                        y={-0.6}
                         width={1.2}
-                        align="center"
+                        height={1.2}
+                        scale={view.scale}
                         text={athlete.initial}
                         fontSize={0.52}
                         fontStyle="bold"
-                        fontFamily="Roboto, sans-serif"
                         fill="#fff"
                       />
                     </Group>

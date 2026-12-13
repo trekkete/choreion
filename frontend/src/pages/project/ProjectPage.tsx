@@ -54,11 +54,31 @@ import { HelpLink } from '../../help/HelpLink'
 
 type OpenDialog = 'settings' | 'members' | 'versions' | 'rename' | 'importReplace' | null
 
+// "Only playback on this screen" can be closed, and stays closed on this device (#78).
+const READ_ONLY_NOTICE_KEY = 'choreion.mobileReadOnlyClosed'
+
+function noticeClosed(): boolean {
+  try {
+    return localStorage.getItem(READ_ONLY_NOTICE_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+function rememberNoticeClosed() {
+  try {
+    localStorage.setItem(READ_ONLY_NOTICE_KEY, '1')
+  } catch {
+    // storage unavailable: closed until the page is reloaded
+  }
+}
+
 export function ProjectPage() {
   const { projectId = '' } = useParams()
   const { t } = useTranslation()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+  const [readOnlyNoticeClosed, setReadOnlyNoticeClosed] = useState(noticeClosed)
   const isDesktop = useIsDesktop()
   const user = useAuth((s) => s.user)
   const admin = isAdmin(user)
@@ -310,8 +330,16 @@ export function ProjectPage() {
           {t('project.lock.editingByOther', { name: otherHolder })}
         </Alert>
       )}
-      {canEdit && !isDesktop && (
-        <Alert severity="info" square>
+      {canEdit && !isDesktop && !readOnlyNoticeClosed && (
+        <Alert
+          severity="info"
+          square
+          onClose={() => {
+            setReadOnlyNoticeClosed(true)
+            rememberNoticeClosed()
+          }}
+          slotProps={{ closeButton: { 'aria-label': t('common.close') } }}
+        >
           {t('project.mobileReadOnly')}
         </Alert>
       )}
