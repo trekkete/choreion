@@ -132,6 +132,11 @@ export default async function seed() {
   await admin.call('PUT', p(`/members/${users.athlete.id}/athlete`), {
     athleteId: athletes[MAPPED_ATHLETE],
   })
+  // The introduction of the first access (#55) is covered by its own test: here it is already seen.
+  await admin.call('POST', '/auth/onboarding-seen')
+  for (const key of Object.keys(USERS) as UserKey[]) {
+    await (await Api.login(USERS[key].email, PASSWORD)).call('POST', '/auth/onboarding-seen')
+  }
 
   const state: SeedState = { projectId, users, athletes }
   mkdirSync(dirname(STATE_FILE), { recursive: true })

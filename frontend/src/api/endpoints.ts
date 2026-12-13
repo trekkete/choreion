@@ -32,6 +32,7 @@ export const authApi = {
   login: (email: string, password: string) =>
     api<LoginResponse>('/auth/login', { method: 'POST', body: { email, password } }),
   me: () => api<User>('/auth/me'),
+  onboardingSeen: () => api<void>('/auth/onboarding-seen', { method: 'POST' }),
   logout: () => api<void>('/auth/logout', { method: 'POST' }),
   changePassword: (currentPassword: string, newPassword: string) =>
     api<void>('/auth/change-password', { method: 'POST', body: { currentPassword, newPassword } }),

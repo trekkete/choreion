@@ -516,5 +516,140 @@
   },
   "field": {
     "jury": "GIURIA"
+  },
+  "onboarding": {
+    "menu": "Introduzione",
+    "progress": "{{current}} di {{total}}",
+    "skip": "Salta",
+    "back": "Indietro",
+    "next": "Avanti",
+    "start": "Inizia",
+    "openGuide": "Apri la guida",
+    "slides": {
+      "welcomeAthlete": {
+        "title": "Benvenuto in Choreion, {{name}}!",
+        "text": "Qui trovi le coreografie della tua Grande Squadra, sempre aggiornate da chi le prepara.",
+        "points": [
+          "Vedi i progetti a cui sei assegnato, con i loro brani e le coreografie",
+          "Puoi consultare tutto quando vuoi, senza rischio di modificare niente"
+        ]
+      },
+      "playback": {
+        "title": "Rivedi ogni movimento",
+        "text": "Fai partire il brano e guarda dove va ogni atleta, passo dopo passo.",
+        "points": [
+          "Riproduci, metti in pausa o vai avanti un passo alla volta",
+          "Il contatore mostra passo lento, battito e coreografia in corso",
+          "Movimento fluido o a scatti, percorsi visibili, velocità e audio del brano quando c'è"
+        ]
+      },
+      "views": {
+        "title": "Il campo visto da te",
+        "text": "Nella vista Atleta il campo è centrato su di te e ruota con la tua direzione di marcia, come lo vedi in piazza.",
+        "points": [
+          "Giuria: il campo visto dal lato della giuria",
+          "Atleta: segui te stesso o un compagno",
+          "Libera: sposta, ingrandisci e ruota a piacere"
+        ]
+      },
+      "phone": {
+        "title": "Anche dal telefono",
+        "text": "Choreion funziona anche dallo smartphone: ripassa la coreografia ovunque, anche in piazza prima della prova.",
+        "points": []
+      },
+      "video": {
+        "title": "Video e GIF",
+        "text": "Esporta una coreografia o un brano intero come video o GIF, con la vista che preferisci, per rivederlo o condividerlo.",
+        "points": []
+      },
+      "welcomeEditor": {
+        "title": "Benvenuto in Choreion, {{name}}!",
+        "text": "Choreion ti aiuta a progettare le coreografie dei Musici e a farle studiare a tutta la squadra.",
+        "points": [
+          "Disegni gli spostamenti su un campo di gara a misura di regolamento",
+          "Gli atleti li ripassano dal telefono, centrati su sé stessi"
+        ]
+      },
+      "project": {
+        "title": "Come è fatto un progetto",
+        "text": "Un progetto contiene i brani; ogni brano ha una o più coreografie; ogni coreografia dice come si sposta ogni atleta, passo dopo passo.",
+        "points": [
+          "Atleti divisi per categoria: sbandieratori, fiati e tamburi",
+          "Le coreografie si susseguono: ognuna parte da dove è finita la precedente"
+        ]
+      },
+      "tempo": {
+        "title": "Brani e tempi",
+        "text": "Per ogni brano imposti BPM e durata in passi lenti: la durata in secondi e la classe di merito si calcolano da sole.",
+        "points": [
+          "Importi tempi e cambi di tempo dal MIDI di MuseScore",
+          "Carichi l'audio del brano e la riproduzione lo segue a tempo"
+        ]
+      },
+      "edit": {
+        "title": "Un editor alla volta",
+        "text": "Per disegnare passa a Modifica: il progetto si blocca per te e gli altri lo vedono in sola lettura finché non torni a Riproduzione.",
+        "points": [
+          "Ogni modifica si salva da sola",
+          "Si disegna da computer; dal telefono c'è solo la riproduzione"
+        ]
+      },
+      "draw": {
+        "title": "Strumenti di disegno",
+        "text": "Scegli un atleta, o un gruppo con Maiusc+clic, e disegna il suo spostamento.",
+        "points": [
+          "Passo per passo, mano libera, linea retta e curva",
+          "Clona, specchia e ruota percorsi; formazioni pronte (linea, blocco, arco, cerchio, V)",
+          "Annulla e ripeti con Ctrl+Z e Ctrl+Maiusc+Z"
+        ]
+      },
+      "distribute": {
+        "title": "Movimenti decisi",
+        "text": "Con la distribuzione del movimento scegli in quali passi l'atleta si sposta: deciso verso la destinazione, con piccoli spostamenti prima e dopo.",
+        "points": [
+          "I percorsi nuovi arrivano rivolti alla giuria",
+          "La forma del percorso resta la stessa"
+        ]
+      },
+      "warnings": {
+        "title": "Avvisi di regolamento",
+        "text": "Mentre disegni, Choreion controlla le regole principali e ti avvisa.",
+        "points": [
+          "Durata minima dello spostamento e almeno 1 m per ogni atleta",
+          "Atleti troppo vicini o fuori dal campo",
+          "Clic su un avviso per selezionare gli atleti coinvolti"
+        ]
+      },
+      "versions": {
+        "title": "Versioni e file",
+        "text": "Salva una versione con nome prima di un grande cambiamento e ripristinala quando vuoi.",
+        "points": [
+          "Esporta il progetto in un file .choreion e riaprilo identico",
+          "Esporta video e GIF della riproduzione"
+        ]
+      },
+      "playbackEditor": {
+        "title": "Fai studiare la squadra",
+        "text": "Collega ogni utente al suo atleta: aprendo il progetto vedrà la coreografia centrata su di sé, anche dal telefono.",
+        "points": [
+          "Viste Giuria, Atleta e Libera",
+          "Riproduzione con contatore dei passi e audio del brano"
+        ]
+      },
+      "admin": {
+        "title": "Amministrazione",
+        "text": "Come amministratore crei i progetti e gli account e configuri la piattaforma.",
+        "points": [
+          "Utenti e assegnazione ai progetti",
+          "Email per il recupero password e Configurazione dell'app",
+          "Sblocchi i progetti rimasti bloccati"
+        ]
+      },
+      "ready": {
+        "title": "Tutto pronto!",
+        "text": "Accanto alle funzioni principali trovi un ? che apre la parte della guida che ne parla. Puoi rivedere questa introduzione dal menu in alto a destra.",
+        "points": []
+      }
+    }
   }
 }

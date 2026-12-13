@@ -210,6 +210,10 @@ test slice in `org.springframework.boot.<modulo>.test.autoconfigure` (es. `webmv
     alle funzioni) e la voce Guida aprono `<guideUrl>/#/<lingua>/<argomento>` in una nuova scheda;
     `guideUrl` viene da `/api/system/info` (pagina Configurazione; senza, nessun link). Gli id degli
     argomenti in `topics.ts` devono esistere in choreion-docs (titoli per i tooltip in `help.topics.*`)
+  - `onboarding/` introduzione del primo accesso (#55, D81): schede per ruolo in `slides.ts` (testi in
+    `onboarding.slides.<id>`), `OnboardingDialog` montato in `AppLayout`, si apre da sola se
+    `user.onboardingSeen` è falso e si rivede dal menu utente. Quando nasce una funzionalità importante,
+    valutare se aggiornare le schede (e gli screenshot `onboarding-*`)
   - lingua dell'interfaccia (italiano/inglese) dal menu utente, ricordata nel browser
     (`i18n/index.ts`, chiave `choreion.language`)
   - `auth/` sessione (Zustand); `app/` provider, tema MUI, router, guardie, `useApiMutation`
