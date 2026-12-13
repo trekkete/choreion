@@ -15,11 +15,6 @@ export const routes: RouteObject[] = [
   { path: '/forgot-password', element: <ForgotPasswordPage /> },
   { path: '/reset-password', element: <ResetPasswordPage /> },
   {
-    // Public user guide (#40), loaded on demand.
-    path: '/guida/:topic?',
-    lazy: async () => ({ Component: (await import('../help/GuidePage')).GuidePage }),
-  },
-  {
     element: (
       <RequireAuth>
         <AppLayout />

@@ -1,6 +1,7 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { renderWithProviders } from '../test/utils'
 import { choreo, documentWith, piece, straight } from '../test/fixtures'
 import { DistributeDialog } from './DistributeDialog'
 import { effectiveDocument, movementOf, useEditor } from './editorStore'
@@ -15,7 +16,7 @@ describe('DistributeDialog', () => {
 
   it('concentrates the movement of the selection in the chosen part of the choreography', async () => {
     const onClose = vi.fn()
-    render(
+    renderWithProviders(
       <DistributeDialog ctx={editContext(doc, 'p1', 'a')!} athleteIds={['w1']} onClose={onClose} />,
     )
     await userEvent.click(screen.getByRole('button', { name: 'Fine' }))

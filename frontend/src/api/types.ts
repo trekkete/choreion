@@ -195,4 +195,6 @@ export interface SmtpSettingsRequest {
 export interface SystemInfo {
   name: string
   version: string
+  /** User guide site (CHOREION_GUIDE_URL), null if not configured. */
+  guideUrl?: string | null
 }

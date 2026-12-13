@@ -13,7 +13,7 @@ altrimenti). Un progetto non visibile risponde `404`.
 
 | Metodo | Percorso | Accesso | Note |
 |---|---|---|---|
-| GET | `/system/info` | pubblico | nome e versione |
+| GET | `/system/info` | pubblico | nome, versione e `guideUrl` (sito della guida, `null` se non configurato) |
 | POST | `/auth/login` | pubblico | `{email, password}` → `{token, expiresAt, user}` |
 | GET | `/auth/me` | autenticato | |
 | POST | `/auth/change-password` | autenticato | `{currentPassword, newPassword}` |
