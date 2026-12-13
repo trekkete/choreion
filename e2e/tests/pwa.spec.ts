@@ -3,6 +3,7 @@ import { expect, test } from '../support/fixtures'
 test('the app can be installed: manifest, icons and service worker', async ({ page, request }) => {
   const manifest = await request.get('/manifest.webmanifest')
   expect(manifest.ok()).toBe(true)
+  expect(manifest.headers()['content-type']).toContain('application/manifest+json')
   const body = (await manifest.json()) as {
     name: string
     display: string
