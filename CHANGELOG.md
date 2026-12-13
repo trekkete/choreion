@@ -8,6 +8,8 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 ### Corretto
 - Da telefono i comandi sotto il campo sono in righe ordinate e centrate; la scelta dell'atleta
   resta su una riga con le sue frecce.
+- La build dell'immagine del backend usa il Maven già presente nell'immagine di base invece di
+  scaricarlo: su alcune macchine della CI il download falliva sempre.
 
 ## [1.7.1] — 2026-12-13
 
