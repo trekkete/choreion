@@ -208,7 +208,8 @@ test slice in `org.springframework.boot.<modulo>.test.autoconfigure` (es. `webmv
     `GuidePage` (rotta pubblica `/guida/:topic?`, caricata su richiesta), `HelpLink` (il "?" accanto alle
     funzioni, apre l'argomento in una nuova scheda). Sito autonomo con le stesse pagine:
     `npm run build:guide` → `dist-guide/` (entry `guide/index.html` + `src/guide-main.tsx`, rotte hash).
-    **Quando cambia una funzione visibile, aggiornare anche la guida nelle due lingue**
+    **Ogni funzione nuova o modificata visibile all'utente si documenta nella guida (it e en) nella
+    stessa PR**, con un "?" (`HelpLink`) accanto alla funzione quando è tra le principali
   - `auth/` sessione (Zustand); `app/` provider, tema MUI, router, guardie, `useApiMutation`
   - `pages/` login/recupero password/profilo, progetti, admin, `project/` (pagina progetto, pannelli,
     dialoghi, `projectUi` store della selezione, `useEditLock`)
@@ -290,3 +291,6 @@ Il lavoro va annotato su GitHub **mentre si sviluppa** (richiesta dell'utente):
   `project` del token di `gh`).
 - `docs/TODO.md` resta il registro delle decisioni e il piano; le voci aperte rimandano alla loro issue.
 - Aggiornare `docs/TODO.md` quando si completa un task o si prende una decisione.
+- **Documentazione utente automatica** (richiesta dell'utente, 2026-12-13): ogni funzionalità aggiunta o
+  cambiata include, senza bisogno di chiederlo, la pagina della guida (`frontend/src/help/content/`, it e en)
+  e la voce nel `CHANGELOG.md`; una PR senza guida per una funzione visibile non è completa.
