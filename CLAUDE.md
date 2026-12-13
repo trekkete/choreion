@@ -215,8 +215,9 @@ test slice in `org.springframework.boot.<modulo>.test.autoconfigure` (es. `webmv
     `onboarding.slides.<id>`), `OnboardingDialog` montato in `AppLayout`, si apre da sola se
     `user.onboardingSeen` è falso e si rivede dal menu utente. Quando nasce una funzionalità importante,
     valutare se aggiornare le schede (e gli screenshot `onboarding-*`)
-  - logo e PWA (#59, #60, D82, D83): `components/Logo` (file in `public/brand/`, generati da
-    `design/logo/build_logo.py`); app installabile con `vite-plugin-pwa` (manifest e icone in
+  - logo e PWA (#82, #60, D85, D83): `components/Logo` (`full` = logo D2 nella pagina di accesso,
+    `bar`/`menu` = "Choreion" con C normale; file in `public/brand/`, generati da
+    `design/logo/build_logo.py`); favicon e icone = la C D2; app installabile con `vite-plugin-pwa` (manifest e icone in
     `vite.config.ts`): il service worker mette in cache solo l'interfaccia, **mai `/api`**
     (`navigateFallbackDenylist`), e si aggiorna da solo a ogni rilascio
   - lingua dell'interfaccia (italiano/inglese) dal menu utente, ricordata nel browser

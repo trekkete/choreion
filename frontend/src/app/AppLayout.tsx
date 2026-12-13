@@ -79,7 +79,7 @@ export function AppLayout() {
               aria-label={t('nav.projects')}
               sx={{ borderRadius: 1, p: 0.5 }}
             >
-              <Logo height={30} variant="white" />
+              <Logo height={24} variant="bar" />
             </ButtonBase>
           </Box>
           <Tooltip title={user?.fullName ?? ''}>
@@ -153,7 +153,7 @@ export function AppLayout() {
       <Drawer open={drawerOpen} onClose={() => setDrawerOpen(false)}>
         <Box sx={{ width: 260, display: 'flex', flexDirection: 'column', height: '100%' }}>
           <Toolbar variant="dense">
-            <Logo height={26} />
+            <Logo height={22} variant="menu" />
           </Toolbar>
           <Divider />
           <List>

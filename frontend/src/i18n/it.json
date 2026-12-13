@@ -1,7 +1,7 @@
 {
   "app": {
     "title": "Choreion",
-    "subtitle": "Coreografie per la Grande Squadra FISB",
+    "subtitle": "Coreografie per la Grande Squadra",
     "frontendVersion": "Frontend v{{version}}",
     "backendVersion": "Backend v{{version}}",
     "backendChecking": "Backend: verifica in corso…",
@@ -270,7 +270,7 @@
     "durationComputed": "Durata risultante: {{seconds}} s",
     "tempo": {
       "title": "Tempo",
-      "importMidi": "Importa da MIDI (MuseScore)",
+      "importMidi": "Importa da MIDI",
       "midiInvalid": "Il file non è un MIDI valido.",
       "midiImported_one": "Dal MIDI: {{bpm}} BPM, {{steps}} passi lenti, {{count}} cambio di tempo. Controlla e salva.",
       "midiImported_other": "Dal MIDI: {{bpm}} BPM, {{steps}} passi lenti, {{count}} cambi di tempo. Controlla e salva.",
@@ -586,7 +586,7 @@
         "title": "Brani e tempi",
         "text": "Per ogni brano imposti BPM e durata in passi lenti: la durata in secondi e la classe di merito si calcolano da sole.",
         "points": [
-          "Importi tempi e cambi di tempo dal MIDI di MuseScore",
+          "Importi tempi e cambi di tempo dal MIDI della partitura",
           "Carichi l'audio del brano e la riproduzione lo segue a tempo"
         ]
       },

@@ -19,7 +19,7 @@ export function AuthCard({ title, children }: { title: string; children: React.R
       }}
     >
       <Box component="h1" sx={{ m: 0 }}>
-        <Logo height={52} />
+        <Logo height={84} variant="full" />
       </Box>
       <Typography variant="body2" color="text.secondary">
         {t('app.subtitle')}

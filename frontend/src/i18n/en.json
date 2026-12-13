@@ -1,7 +1,7 @@
 {
   "app": {
     "title": "Choreion",
-    "subtitle": "Choreographies for the FISB Grande Squadra",
+    "subtitle": "Choreographies for the Grande Squadra",
     "frontendVersion": "Frontend v{{version}}",
     "backendVersion": "Backend v{{version}}",
     "backendChecking": "Backend: checking…",
@@ -270,7 +270,7 @@
     "durationComputed": "Resulting duration: {{seconds}} s",
     "tempo": {
       "title": "Tempo",
-      "importMidi": "Import from MIDI (MuseScore)",
+      "importMidi": "Import from MIDI",
       "midiInvalid": "The file is not a valid MIDI file.",
       "midiImported_one": "From MIDI: {{bpm}} BPM, {{steps}} slow steps, {{count}} tempo change. Check and save.",
       "midiImported_other": "From MIDI: {{bpm}} BPM, {{steps}} slow steps, {{count}} tempo changes. Check and save.",
@@ -586,7 +586,7 @@
         "title": "Pieces and tempo",
         "text": "For each piece set the BPM and the length in slow steps: the length in seconds and the merit class are worked out for you.",
         "points": [
-          "Import tempo and tempo changes from the MuseScore MIDI",
+          "Import tempo and tempo changes from the score's MIDI",
           "Upload the piece's audio and playback follows it in time"
         ]
       },
