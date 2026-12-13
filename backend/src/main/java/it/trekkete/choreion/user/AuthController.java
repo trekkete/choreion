@@ -70,6 +70,13 @@ public class AuthController {
         return UserDto.of(userService.get(user.id()));
     }
 
+    /** The introduction of the first access was shown (or skipped): do not open it again (#55). */
+    @PostMapping("/onboarding-seen")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void onboardingSeen(@AuthenticationPrincipal AuthUser user) {
+        userService.markOnboardingSeen(user.id());
+    }
+
     @PostMapping("/change-password")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void changePassword(@AuthenticationPrincipal AuthUser user,

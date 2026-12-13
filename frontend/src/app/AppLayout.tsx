@@ -8,6 +8,7 @@ import MenuIcon from '@mui/icons-material/Menu'
 import PeopleIcon from '@mui/icons-material/People'
 import OpenInNewIcon from '@mui/icons-material/OpenInNew'
 import PersonIcon from '@mui/icons-material/Person'
+import SlideshowIcon from '@mui/icons-material/Slideshow'
 import TranslateIcon from '@mui/icons-material/Translate'
 import TuneIcon from '@mui/icons-material/Tune'
 import {
@@ -33,6 +34,8 @@ import { Outlet, useLocation, useNavigate } from 'react-router'
 import { isAdmin, useAuth } from '../auth/authStore'
 import { VersionInfo } from '../components/VersionInfo'
 import { useGuide } from '../help/useGuide'
+import { OnboardingDialog } from '../onboarding/OnboardingDialog'
+import { useOnboarding } from '../onboarding/onboardingStore'
 
 export function AppLayout() {
   const { t, i18n } = useTranslation()
@@ -42,6 +45,7 @@ export function AppLayout() {
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [userMenu, setUserMenu] = useState<HTMLElement | null>(null)
   const guide = useGuide()
+  const showOnboarding = useOnboarding((s) => s.show)
 
   const go = (path: string) => {
     setDrawerOpen(false)
@@ -104,6 +108,17 @@ export function AppLayout() {
                 <PersonIcon fontSize="small" />
               </ListItemIcon>
               {t('auth.profile')}
+            </MenuItem>
+            <MenuItem
+              onClick={() => {
+                setUserMenu(null)
+                showOnboarding()
+              }}
+            >
+              <ListItemIcon>
+                <SlideshowIcon fontSize="small" />
+              </ListItemIcon>
+              {t('onboarding.menu')}
             </MenuItem>
             <MenuItem
               aria-label={`${t('language.label')}: ${t('language.switch')}`}
@@ -176,6 +191,7 @@ export function AppLayout() {
         sx={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'auto' }}
       >
         <Outlet />
+        <OnboardingDialog />
       </Box>
     </Box>
   )

@@ -18,6 +18,7 @@ altrimenti). Un progetto non visibile risponde `404`.
 | GET | `/auth/me` | autenticato | |
 | POST | `/auth/change-password` | autenticato | `{currentPassword, newPassword}` |
 | POST | `/auth/logout` | autenticato | rilascia i lock dell'utente |
+| POST | `/auth/onboarding-seen` | autenticato | l'introduzione del primo accesso è stata vista (o saltata): nell'utente `onboardingSeen` diventa `true` |
 | POST | `/auth/password-reset/request` | pubblico | `{email}`, risponde sempre 202 |
 | POST | `/auth/password-reset/confirm` | pubblico | `{token, newPassword}` |
 

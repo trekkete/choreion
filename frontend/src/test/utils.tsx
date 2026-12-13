@@ -52,6 +52,7 @@ export const ADMIN: User = {
   role: 'ADMIN',
   enabled: true,
   createdAt: '2026-01-01T00:00:00Z',
+  onboardingSeen: true,
 }
 export const EDITOR: User = {
   ...ADMIN,

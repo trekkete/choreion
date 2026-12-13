@@ -14,6 +14,8 @@ interface AuthState {
   logout: () => Promise<void>
   /** Local logout without calling the server (expired token). */
   clear: () => void
+  /** The introduction of the first access was shown: remember it on the server (#55). */
+  markOnboardingSeen: () => Promise<void>
 }
 
 export const useAuth = create<AuthState>((set, get) => ({
@@ -56,6 +58,17 @@ export const useAuth = create<AuthState>((set, get) => ({
   clear: () => {
     setToken(null)
     set({ status: 'anonymous', user: null })
+  },
+
+  markOnboardingSeen: async () => {
+    const user = get().user
+    if (!user || user.onboardingSeen) return
+    set({ user: { ...user, onboardingSeen: true } })
+    try {
+      await authApi.onboardingSeen()
+    } catch {
+      // Not critical: at worst the introduction opens again at the next access.
+    }
   },
 }))
 

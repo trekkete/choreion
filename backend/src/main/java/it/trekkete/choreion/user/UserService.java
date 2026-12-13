@@ -35,6 +35,14 @@ public class UserService {
         return users.findAllByOrderByFullNameAsc().stream().map(UserDto::of).toList();
     }
 
+    /** Records that the user saw (or skipped) the introduction; the first time only. */
+    public void markOnboardingSeen(UUID id) {
+        User user = get(id);
+        if (user.getOnboardingSeenAt() == null) {
+            user.setOnboardingSeenAt(Instant.now(clock));
+        }
+    }
+
     @Transactional(readOnly = true)
     public User get(UUID id) {
         return users.findById(id).orElseThrow(() -> ApiException.notFound("User"));

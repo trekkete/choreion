@@ -22,6 +22,17 @@ async function stepTo(page: Page, t: T, steps: number) {
   for (let i = 0; i < steps; i++) await page.getByRole('button', { name: t('editor.next') }).click()
 }
 
+/** The introduction of the first access (#55), opened again from the user menu, at a card. */
+async function openIntroduction(page: Page, t: T, card: number) {
+  await page.goto('/')
+  await page.getByRole('button', { name: t('auth.profile') }).click()
+  await page.getByRole('menuitem', { name: t('onboarding.menu') }).click()
+  const dialog = page.getByRole('dialog')
+  for (let i = 0; i < card; i++)
+    await dialog.getByRole('button', { name: t('onboarding.next') }).click()
+  return dialog
+}
+
 const SHOTS: Shot[] = [
   {
     name: 'login',
@@ -121,6 +132,24 @@ const SHOTS: Shot[] = [
       await page.goto('/admin/users')
       await page.getByRole('heading', { name: t('admin.users.title') }).waitFor()
     },
+  },
+  {
+    name: 'onboarding-athlete',
+    device: 'desktop',
+    who: 'athlete',
+    run: (page, t) => openIntroduction(page, t, 2),
+  },
+  {
+    name: 'onboarding-editor',
+    device: 'desktop',
+    who: 'editor',
+    run: (page, t) => openIntroduction(page, t, 4),
+  },
+  {
+    name: 'onboarding',
+    device: 'mobile',
+    who: 'athlete',
+    run: (page, t) => openIntroduction(page, t, 0),
   },
   {
     name: 'admin-settings',
