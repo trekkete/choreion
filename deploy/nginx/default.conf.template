@@ -32,6 +32,13 @@ server {
         try_files $uri $uri/ /index.html;
     }
 
+    # The image's mime.types does not know .webmanifest (#65); like index.html, never cached.
+    location = /manifest.webmanifest {
+        default_type application/manifest+json;
+        add_header Cache-Control "no-cache";
+        try_files $uri =404;
+    }
+
     location = /healthz {
         access_log off;
         return 200 "ok\n";

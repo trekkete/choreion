@@ -5,6 +5,15 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 ## [Unreleased]
 
+## [1.7.1] — 2026-12-13
+
+### Corretto
+- Il manifest dell'app installabile ora è servito con il tipo `application/manifest+json`.
+- La build dell'immagine del backend riprova se il download di Maven fallisce per un momento.
+
+### Cambiato
+- CI: i test end-to-end girano solo quando cambia il codice, non sui passi di rilascio.
+
 ## [1.7.0] — 2026-12-13
 
 ### Aggiunto
