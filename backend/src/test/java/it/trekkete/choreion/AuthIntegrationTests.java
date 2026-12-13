@@ -131,4 +131,16 @@ class AuthIntegrationTests extends IntegrationTest {
         Response kept = put("/api/admin/smtp", adminToken(), settings);
         assertThat(kept.json().path("hasPassword").asBoolean()).isTrue();
     }
+
+    @Test
+    void aMailServerThatDoesNotAnswerIsReportedWithHostAndPort() throws Exception {
+        // Nothing listens on port 1: like a port blocked by the hosting (#71).
+        assertThat(put("/api/admin/smtp", adminToken(), Map.of("host", "127.0.0.1", "port", 1,
+                "security", "SSL", "fromAddress", "noreply@test.local")).status()).isEqualTo(200);
+        Response test = post("/api/admin/smtp/test", adminToken(), Map.of("to", "someone@test.local"));
+        assertThat(test.status()).isEqualTo(400);
+        assertThat(test.code()).isEqualTo("mail_unreachable");
+        assertThat(test.json().path("host").asString()).isEqualTo("127.0.0.1");
+        assertThat(test.json().path("port").asInt()).isEqualTo(1);
+    }
 }

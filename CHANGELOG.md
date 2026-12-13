@@ -6,6 +6,10 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 ## [Unreleased]
 
 ### Corretto
+- Email: se l'invio non riesce, la pagina Email (SMTP) dice perché (server irraggiungibile o porta
+  bloccata, nome sbagliato, utente o password rifiutati, connessione sicura non riuscita) e come
+  rimediare; l'errore finisce anche nei log del server.
+- Email con STARTTLS (porta 587): la connessione sicura ora si avvia sempre.
 - Da telefono i comandi sotto il campo sono in righe ordinate e centrate; la scelta dell'atleta
   resta su una riga con le sue frecce.
 - La build dell'immagine del backend usa il Maven già presente nell'immagine di base invece di
