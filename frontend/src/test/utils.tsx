@@ -68,6 +68,13 @@ export const BASE_USER: User = {
   role: 'USER',
 }
 
+/** Renders a component with the providers it may need (query client, theme, i18n). */
+export function renderWithProviders(ui: React.ReactElement) {
+  const queryClient = createQueryClient()
+  queryClient.setDefaultOptions({ queries: { retry: false } })
+  return render(<Providers queryClient={queryClient}>{ui}</Providers>)
+}
+
 /** Renders the whole app at `path`, logged in as `user` (or anonymous). */
 export function renderApp(path: string, user: User | null) {
   setToken(user ? 'test-token' : null)

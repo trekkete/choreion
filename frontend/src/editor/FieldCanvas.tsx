@@ -1,6 +1,7 @@
 import { Box } from '@mui/material'
 import type Konva from 'konva'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Circle, Group, Layer, Line, Rect, Stage, Text, RegularPolygon } from 'react-konva'
 import type { Athlete, ChoreographyDoc, PieceDoc, Position, ProjectDocument } from '../api/types'
 import { assignTargets, formationPoints } from '../domain/formations'
@@ -136,6 +137,7 @@ export function FieldCanvas({
 
   const primaryId = useProjectUi((s) => s.athleteId)
   const selectAthlete = useProjectUi((s) => s.selectAthlete)
+  const { t } = useTranslation()
   const { tool, snap, group, angle, formation, stepIndex, faceJury } = useEditor()
   const { apply, undo, redo, setBeat, toggleGroup, setGroup, setStepIndex } = useEditor()
 
@@ -659,7 +661,7 @@ export function FieldCanvas({
                   y={-0.38}
                   width={8}
                   align="center"
-                  text="GIURIA"
+                  text={t('field.jury')}
                   fontSize={0.75}
                   fill="#DC2626"
                   fontFamily="Roboto, sans-serif"

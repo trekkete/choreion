@@ -6,7 +6,10 @@ import LogoutIcon from '@mui/icons-material/Logout'
 import MailIcon from '@mui/icons-material/Mail'
 import MenuIcon from '@mui/icons-material/Menu'
 import PeopleIcon from '@mui/icons-material/People'
+import OpenInNewIcon from '@mui/icons-material/OpenInNew'
 import PersonIcon from '@mui/icons-material/Person'
+import TranslateIcon from '@mui/icons-material/Translate'
+import TuneIcon from '@mui/icons-material/Tune'
 import {
   AppBar,
   Box,
@@ -29,14 +32,16 @@ import { useTranslation } from 'react-i18next'
 import { Outlet, useLocation, useNavigate } from 'react-router'
 import { isAdmin, useAuth } from '../auth/authStore'
 import { VersionInfo } from '../components/VersionInfo'
+import { useGuide } from '../help/useGuide'
 
 export function AppLayout() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const location = useLocation()
   const { user, logout } = useAuth()
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [userMenu, setUserMenu] = useState<HTMLElement | null>(null)
+  const guide = useGuide()
 
   const go = (path: string) => {
     setDrawerOpen(false)
@@ -101,6 +106,18 @@ export function AppLayout() {
               {t('auth.profile')}
             </MenuItem>
             <MenuItem
+              aria-label={`${t('language.label')}: ${t('language.switch')}`}
+              onClick={() => {
+                setUserMenu(null)
+                void i18n.changeLanguage(i18n.language === 'en' ? 'it' : 'en')
+              }}
+            >
+              <ListItemIcon>
+                <TranslateIcon fontSize="small" />
+              </ListItemIcon>
+              {t('language.switch')}
+            </MenuItem>
+            <MenuItem
               onClick={async () => {
                 setUserMenu(null)
                 await logout()
@@ -123,12 +140,27 @@ export function AppLayout() {
           <Divider />
           <List>
             {navItem('/', t('nav.projects'), <FolderIcon />)}
-            {navItem('/guida', t('nav.guide'), <MenuBookIcon />)}
+            {guide && (
+              <ListItemButton
+                component="a"
+                href={guide()}
+                target="_blank"
+                rel="noopener"
+                onClick={() => setDrawerOpen(false)}
+              >
+                <ListItemIcon>
+                  <MenuBookIcon />
+                </ListItemIcon>
+                <ListItemText primary={t('nav.guide')} />
+                <OpenInNewIcon fontSize="small" color="action" />
+              </ListItemButton>
+            )}
           </List>
           {isAdmin(user) && (
             <List subheader={<ListSubheader>{t('nav.administration')}</ListSubheader>}>
               {navItem('/admin/users', t('nav.users'), <PeopleIcon />)}
               {navItem('/admin/smtp', t('nav.smtp'), <MailIcon />)}
+              {navItem('/admin/settings', t('nav.settings'), <TuneIcon />)}
             </List>
           )}
           <Box sx={{ flex: 1 }} />

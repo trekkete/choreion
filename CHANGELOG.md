@@ -5,6 +5,28 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 ## [Unreleased]
 
+## [1.5.0] — 2026-12-13
+
+### Aggiunto
+- **Configurazione dall'app** (Amministrazione → Configurazione): indirizzo pubblico, indirizzo della
+  guida, durata della sessione, scadenza del blocco di modifica, validità del link di recupero
+  password, limiti dei tentativi di accesso, dimensione massima dell'audio. Valida subito, senza
+  modificare `.env` o compose; nel `.env` restano solo database, segreti, admin iniziale e porta.
+- **Lingua dell'interfaccia**: italiano o inglese dal menu utente, ricordata nel browser.
+- **Prove end-to-end** (Playwright) in CI su tutto lo stack: accesso, riproduzione e viste, utente
+  atleta, disegno passo per passo, distribuzione del movimento con annulla, salvataggio automatico,
+  un solo editor alla volta, esportazione GIF, telefono. Dati di prova inventati.
+- Screenshot della guida generati dall'app, in italiano e inglese, desktop e mobile.
+
+### Cambiato
+- La **guida utente** è un sito a parte (repository choreion-docs): il menu Guida, il link nella
+  pagina di accesso e i "?" lo aprono nella lingua dell'app. Indirizzo nella pagina Configurazione
+  (senza, i link non compaiono); la pagina `/guida` dell'app non c'è più.
+
+### Corretto
+- La scritta "GIURIA" sul campo e nei video ora è tradotta.
+- Il menu del progetto aveva lo stesso nome ("Menu") di quello principale per i lettori di schermo.
+
 ## [1.4.0] — 2026-12-13
 
 ### Aggiunto

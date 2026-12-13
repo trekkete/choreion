@@ -58,7 +58,8 @@
     "smtp": "Email (SMTP)",
     "administration": "Administration",
     "menu": "Menu",
-    "guide": "Guide"
+    "guide": "Guide",
+    "settings": "Configuration"
   },
   "roles": {
     "ADMIN": "Administrator",
@@ -129,6 +130,35 @@
       "sendTest": "Send test",
       "testSent": "Test email sent",
       "notConfigured": "SMTP not configured yet: password recovery by email does not work."
+    },
+    "settings": {
+      "title": "Configuration",
+      "hint": "Application settings, applied at once without restarting the server. An empty field uses the default (from the server's environment variable, if any).",
+      "addresses": "Addresses",
+      "publicUrl": "Public address of the app",
+      "publicUrlHint": "Used in email links (password recovery).",
+      "useCurrent": "Use this address",
+      "guideUrl": "Guide address",
+      "guideUrlHint": "User guide site: without an address the Guide menu and the \"?\" do not appear.",
+      "sessions": "Sessions and editing",
+      "sessionMinutes": "Session length (minutes)",
+      "sessionMinutesHint": "After this time users sign in again. Applies to new sign-ins.",
+      "lockTtlSeconds": "Edit lock expiry (seconds)",
+      "lockTtlSecondsHint": "If the editor's browser closes, the project is freed after this time.",
+      "security": "Security",
+      "passwordResetMinutes": "Password recovery link validity (minutes)",
+      "loginFailuresPerEmail": "Failed sign-ins per account (in 15 minutes)",
+      "loginFailuresPerClient": "Failed sign-ins per device (in 15 minutes)",
+      "resetRequestsPerEmail": "Password recovery requests per account (in an hour)",
+      "audio": "Audio of the pieces",
+      "audioMaxMb": "Maximum audio size (MB)",
+      "default": "Default: {{value}}",
+      "none": "none",
+      "range": "from {{min}} to {{max}}",
+      "saved": "Configuration saved",
+      "updated": "Last change: {{date}}",
+      "envOnly": "Only database, secrets, initial administrator and port remain in the server's .env file.",
+      "invalidUrl": "Enter an address starting with http:// or https://"
     }
   },
   "project": {
@@ -190,6 +220,7 @@
     "mappedTo": "Linked to {{name}}",
     "you": "you",
     "menu": {
+      "label": "Project menu",
       "settings": "Settings",
       "members": "Users and athletes",
       "versions": "Versions",
@@ -298,7 +329,7 @@
     "too_many_attempts": "Too many attempts: try again in {{retryAfterSeconds}} seconds",
     "invalid_tempo_changes": "Tempo changes need increasing steps and BPM between 20 and 400",
     "unsupported_audio": "Unsupported audio format (mp3, ogg, wav, flac, m4a, aac, webm)",
-    "audio_too_large": "The audio file exceeds 20 MB"
+    "audio_too_large": "The audio file exceeds {{maxMb}} MB"
   },
   "editor": {
     "tools": {
@@ -459,14 +490,31 @@
   "help": {
     "title": "Guide",
     "open": "Guide: {{title}}",
-    "contents": "Guide contents",
-    "language": "Language",
-    "backToApp": "Go to the app",
-    "groups": {
-      "everyone": "For everyone",
-      "editors": "For editors",
-      "admins": "For administrators",
-      "reference": "Reference"
+    "topics": {
+      "start": "Getting started",
+      "roles": "Roles and permissions",
+      "playback": "Playback",
+      "views": "Views",
+      "export": "Video and GIF",
+      "mobile": "On a phone",
+      "editing": "Editing a project",
+      "pieces": "Pieces, tempo and audio",
+      "choreographies": "Choreographies",
+      "athletes": "Athletes",
+      "drawing": "Drawing tools",
+      "distribute": "Movement timing",
+      "warnings": "Rule warnings",
+      "versions": "Versions and files",
+      "project-settings": "Project settings and users",
+      "admin": "Administration",
+      "glossary": "Glossary"
     }
+  },
+  "language": {
+    "switch": "Italiano",
+    "label": "Language"
+  },
+  "field": {
+    "jury": "JURY"
   }
 }

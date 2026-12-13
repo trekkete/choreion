@@ -173,6 +173,26 @@ export interface Snapshot {
   createdBy: string | null
 }
 
+/** Application configuration (#51): every value optional in `stored` (null = default). */
+export interface AppSettingsValues {
+  publicUrl: string | null
+  guideUrl: string | null
+  sessionMinutes: number | null
+  lockTtlSeconds: number | null
+  passwordResetMinutes: number | null
+  loginFailuresPerEmail: number | null
+  loginFailuresPerClient: number | null
+  resetRequestsPerEmail: number | null
+  audioMaxMb: number | null
+}
+
+export interface AppSettings {
+  stored: AppSettingsValues
+  defaults: AppSettingsValues
+  effective: AppSettingsValues
+  updatedAt: string | null
+}
+
 export interface SmtpSettings {
   host: string
   port: number
@@ -195,4 +215,6 @@ export interface SmtpSettingsRequest {
 export interface SystemInfo {
   name: string
   version: string
+  /** User guide site (CHOREION_GUIDE_URL), null if not configured. */
+  guideUrl?: string | null
 }

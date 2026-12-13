@@ -100,6 +100,7 @@ export function ExportDialog({
       showPaths: playback.showPaths,
       highlightId,
       overlay,
+      juryLabel: t('field.jury'),
       overlayText: (beat) => {
         const running = choreographyAt(piece, beat)
         return {

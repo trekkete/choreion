@@ -58,7 +58,8 @@
     "smtp": "Email (SMTP)",
     "administration": "Amministrazione",
     "menu": "Menu",
-    "guide": "Guida"
+    "guide": "Guida",
+    "settings": "Configurazione"
   },
   "roles": {
     "ADMIN": "Amministratore",
@@ -129,6 +130,35 @@
       "sendTest": "Invia prova",
       "testSent": "Email di prova inviata",
       "notConfigured": "SMTP non ancora configurato: il recupero password via email non funziona."
+    },
+    "settings": {
+      "title": "Configurazione",
+      "hint": "Impostazioni dell'applicazione, valide subito senza riavviare il server. Un campo vuoto usa il valore predefinito (dalla variabile d'ambiente del server, se c'è).",
+      "addresses": "Indirizzi",
+      "publicUrl": "Indirizzo pubblico dell'app",
+      "publicUrlHint": "Usato nei link delle email (recupero password).",
+      "useCurrent": "Usa questo indirizzo",
+      "guideUrl": "Indirizzo della guida",
+      "guideUrlHint": "Sito della guida utente: senza indirizzo il menu Guida e i \"?\" non compaiono.",
+      "sessions": "Sessioni e modifica",
+      "sessionMinutes": "Durata della sessione (minuti)",
+      "sessionMinutesHint": "Dopo questo tempo bisogna accedere di nuovo. Vale per i nuovi accessi.",
+      "lockTtlSeconds": "Scadenza del blocco di modifica (secondi)",
+      "lockTtlSecondsHint": "Se il browser di chi modifica si chiude, il progetto si libera dopo questo tempo.",
+      "security": "Sicurezza",
+      "passwordResetMinutes": "Validità del link di recupero password (minuti)",
+      "loginFailuresPerEmail": "Tentativi di accesso falliti per account (in 15 minuti)",
+      "loginFailuresPerClient": "Tentativi di accesso falliti per dispositivo (in 15 minuti)",
+      "resetRequestsPerEmail": "Richieste di recupero password per account (in un'ora)",
+      "audio": "Audio dei brani",
+      "audioMaxMb": "Dimensione massima dell'audio (MB)",
+      "default": "Predefinito: {{value}}",
+      "none": "nessuno",
+      "range": "da {{min}} a {{max}}",
+      "saved": "Configurazione salvata",
+      "updated": "Ultima modifica: {{date}}",
+      "envOnly": "Restano nel file .env del server solo database, segreti, amministratore iniziale e porta.",
+      "invalidUrl": "Serve un indirizzo che inizi con http:// o https://"
     }
   },
   "project": {
@@ -190,6 +220,7 @@
     "mappedTo": "Collegato a {{name}}",
     "you": "tu",
     "menu": {
+      "label": "Menu del progetto",
       "settings": "Impostazioni",
       "members": "Utenti e atleti",
       "versions": "Versioni",
@@ -298,7 +329,7 @@
     "too_many_attempts": "Troppi tentativi: riprova tra {{retryAfterSeconds}} secondi",
     "invalid_tempo_changes": "I cambi di tempo devono avere passi crescenti e BPM tra 20 e 400",
     "unsupported_audio": "Formato audio non supportato (mp3, ogg, wav, flac, m4a, aac, webm)",
-    "audio_too_large": "Il file audio supera i 20 MB"
+    "audio_too_large": "Il file audio supera i {{maxMb}} MB"
   },
   "editor": {
     "tools": {
@@ -459,14 +490,31 @@
   "help": {
     "title": "Guida",
     "open": "Guida: {{title}}",
-    "contents": "Indice della guida",
-    "language": "Lingua",
-    "backToApp": "Vai all'app",
-    "groups": {
-      "everyone": "Per tutti",
-      "editors": "Per editor",
-      "admins": "Per amministratori",
-      "reference": "Riferimento"
+    "topics": {
+      "start": "Primi passi",
+      "roles": "Ruoli e permessi",
+      "playback": "Riproduzione",
+      "views": "Viste",
+      "export": "Video e GIF",
+      "mobile": "Da telefono",
+      "editing": "Modificare un progetto",
+      "pieces": "Brani, tempo e audio",
+      "choreographies": "Coreografie",
+      "athletes": "Atleti",
+      "drawing": "Strumenti di disegno",
+      "distribute": "Distribuzione del movimento",
+      "warnings": "Avvisi di regolamento",
+      "versions": "Versioni e file",
+      "project-settings": "Impostazioni e utenti del progetto",
+      "admin": "Amministrazione",
+      "glossary": "Glossario"
     }
+  },
+  "language": {
+    "switch": "English",
+    "label": "Lingua"
+  },
+  "field": {
+    "jury": "GIURIA"
   }
 }

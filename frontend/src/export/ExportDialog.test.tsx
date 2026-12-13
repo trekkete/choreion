@@ -1,6 +1,7 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { renderWithProviders } from '../test/utils'
 import { usePlayback } from '../playback/playbackStore'
 import { choreo, documentWith, piece } from '../test/fixtures'
 import { ExportDialog } from './ExportDialog'
@@ -32,7 +33,7 @@ describe('ExportDialog', () => {
 
   it('offers GIF without WebCodecs and exports the selected choreography', async () => {
     const onClose = vi.fn()
-    render(
+    renderWithProviders(
       <ExportDialog
         doc={doc}
         piece={p}
