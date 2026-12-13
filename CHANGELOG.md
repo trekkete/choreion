@@ -5,6 +5,12 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 ## [Unreleased]
 
+### Corretto
+- Da telefono la scritta "GIURIA" e le iniziali degli atleti sono centrate nei loro riquadri.
+
+### Cambiato
+- Da telefono l'avviso "solo riproduzione" si può chiudere e non ricompare su quel dispositivo.
+
 ## [1.7.2] — 2026-12-13
 
 ### Corretto
