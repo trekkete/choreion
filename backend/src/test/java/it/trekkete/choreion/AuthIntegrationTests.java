@@ -20,6 +20,18 @@ class AuthIntegrationTests extends IntegrationTest {
     }
 
     @Test
+    void theIntroductionIsShownUntilSeen() throws Exception {
+        TestUser user = createUser("USER");
+        assertThat(get("/api/auth/me", user.token()).json().path("onboardingSeen").asBoolean()).isFalse();
+        assertThat(post("/api/auth/onboarding-seen", user.token(), null).status()).isEqualTo(204);
+        assertThat(post("/api/auth/onboarding-seen", user.token(), null).status()).isEqualTo(204);
+        assertThat(get("/api/auth/me", user.token()).json().path("onboardingSeen").asBoolean()).isTrue();
+        Response login = post("/api/auth/login", null, java.util.Map.of("email", user.email(), "password", "password-123"));
+        assertThat(login.json().path("user").path("onboardingSeen").asBoolean()).isTrue();
+        assertThat(post("/api/auth/onboarding-seen", null, null).status()).isEqualTo(401);
+    }
+
+    @Test
     void bootstrapAdminCanLogIn() throws Exception {
         Response me = get("/api/auth/me", adminToken());
         assertThat(me.status()).isEqualTo(200);

@@ -20,6 +20,8 @@ export interface User {
   role: Role
   enabled: boolean
   createdAt: string
+  /** The introduction of the first access was already shown (#55). */
+  onboardingSeen: boolean
 }
 
 export interface LoginResponse {

@@ -516,5 +516,137 @@
   },
   "field": {
     "jury": "JURY"
+  },
+  "onboarding": {
+    "menu": "Introduction",
+    "progress": "{{current}} of {{total}}",
+    "skip": "Skip",
+    "back": "Back",
+    "next": "Next",
+    "start": "Get started",
+    "openGuide": "Open the guide",
+    "slides": {
+      "welcomeAthlete": {
+        "title": "Welcome to Choreion, {{name}}!",
+        "text": "Here you find the choreographies of your Grande Squadra, always up to date with the latest changes.",
+        "points": [
+          "See the projects you are assigned to, with their pieces and choreographies",
+          "Look at everything whenever you like, without any risk of changing it"
+        ]
+      },
+      "playback": {
+        "title": "Watch every movement",
+        "text": "Play the piece and see where every athlete goes, step by step.",
+        "points": [
+          "Play, pause or move one step at a time",
+          "The counter shows slow step, beat and the running choreography",
+          "Smooth or stepped movement, visible paths, speed and the piece's audio when there is one"
+        ]
+      },
+      "views": {
+        "title": "The field as you see it",
+        "text": "In the Athlete view the field is centred on you and turns with your direction of travel, as you see it on the square.",
+        "points": [
+          "Jury: the field seen from the jury side",
+          "Athlete: follow yourself or a teammate",
+          "Free: pan, zoom and rotate as you like"
+        ]
+      },
+      "phone": {
+        "title": "On your phone too",
+        "text": "Choreion works on smartphones as well: go over the choreography anywhere, even on the square before rehearsal.",
+        "points": []
+      },
+      "video": {
+        "title": "Video and GIF",
+        "text": "Export a choreography or a whole piece as a video or GIF, in the view you prefer, to watch it again or share it.",
+        "points": []
+      },
+      "welcomeEditor": {
+        "title": "Welcome to Choreion, {{name}}!",
+        "text": "Choreion helps you design the choreographies of the musicians and get the whole team to learn them.",
+        "points": [
+          "Draw the movements on a competition field sized by the rules",
+          "Athletes go over them on their phones, centred on themselves"
+        ]
+      },
+      "project": {
+        "title": "How a project is made",
+        "text": "A project contains the pieces; each piece has one or more choreographies; each choreography tells how every athlete moves, step by step.",
+        "points": [
+          "Athletes by category: flag bearers, winds and drums",
+          "Choreographies follow one another: each starts where the previous one ended"
+        ]
+      },
+      "tempo": {
+        "title": "Pieces and tempo",
+        "text": "For each piece set the BPM and the length in slow steps: the length in seconds and the merit class are worked out for you.",
+        "points": [
+          "Import tempo and tempo changes from the MuseScore MIDI",
+          "Upload the piece's audio and playback follows it in time"
+        ]
+      },
+      "edit": {
+        "title": "One editor at a time",
+        "text": "To draw, switch to Edit: the project is locked for you and the others see it read-only until you go back to Playback.",
+        "points": [
+          "Every change saves itself",
+          "You draw from a computer; on a phone there is playback only"
+        ]
+      },
+      "draw": {
+        "title": "Drawing tools",
+        "text": "Pick an athlete, or a group with Shift+click, and draw their movement.",
+        "points": [
+          "Step by step, freehand, straight line and curve",
+          "Clone, mirror and rotate paths; ready formations (line, block, arc, circle, V)",
+          "Undo and redo with Ctrl+Z and Ctrl+Shift+Z"
+        ]
+      },
+      "distribute": {
+        "title": "Decisive movements",
+        "text": "With movement distribution you choose in which steps the athlete moves: decisively towards the destination, with small moves before and after.",
+        "points": ["New paths arrive facing the jury", "The shape of the path stays the same"]
+      },
+      "warnings": {
+        "title": "Rule warnings",
+        "text": "While you draw, Choreion checks the main rules and warns you.",
+        "points": [
+          "Minimum length of the movement and at least 1 m for each athlete",
+          "Athletes too close or off the field",
+          "Click a warning to select the athletes involved"
+        ]
+      },
+      "versions": {
+        "title": "Versions and files",
+        "text": "Save a named version before a big change and restore it whenever you want.",
+        "points": [
+          "Export the project to a .choreion file and reopen it identical",
+          "Export videos and GIFs of the playback"
+        ]
+      },
+      "playbackEditor": {
+        "title": "Get the team learning",
+        "text": "Link each user to their athlete: opening the project they will see the choreography centred on themselves, also on a phone.",
+        "points": [
+          "Jury, Athlete and Free views",
+          "Playback with step counter and the piece's audio"
+        ]
+      },
+      "admin": {
+        "title": "Administration",
+        "text": "As an administrator you create projects and accounts and configure the platform.",
+        "points": [
+          "Users and project assignments",
+          "Email for password recovery and the app Configuration",
+          "Unlock projects left locked"
+        ]
+      },
+      "ready": {
+        "title": "All set!",
+        "text": "Next to the main features there is a ? that opens the part of the guide about it. You can see this introduction again from the menu at the top right.",
+        "points": []
+      }
+    }
   }
 }
