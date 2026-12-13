@@ -215,6 +215,17 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
       con accelerando/rallentando (oggi il modello assume BPM costante). Dal MIDI si potrebbero anche
       ricavare BPM e passi lenti del brano. Risposte Q27–Q29 → D70.
 
+- [ ] **Licenze a pagamento** (#42, Backlog; richiesta 2026-12-13; ristrutturazione non banale, da suddividere in
+      più issue; domande aperte Q30–Q39):
+  - auto-registrazione degli utenti (supera D10), con verifica dell'email;
+  - inviti via link per unirsi a un progetto come utente base, con il collegamento all'atleta incluso nel link;
+  - free trial della versione pro per creare un proprio progetto, di una settimana (periodo configurabile);
+  - **Silver** a pagamento, al massimo N progetti (default 1); **Gold**, costo maggiore, progetti illimitati;
+  - dati di pagamento chiesti all'attivazione della trial, addebito automatico se non c'è disdetta (rinnovo automatico);
+  - pagina admin delle licenze attive, con attivazione e assegnazione manuale ad account esistenti;
+  - impatto: proprietario del progetto e ruoli per progetto al posto dei ruoli globali EDITOR/USER (con migrazione),
+    entità `License` e `Invitation`, fornitore di pagamento esterno con webhook (nessun dato di carta sul server),
+    limiti verificati nel backend, licenza scaduta → progetti in sola lettura, privacy/termini (GDPR).
 - [x] **Guida utente nel sito** (#40, D75; richiesta 2026-12-13): sezione `/guida` dell'app con la
       documentazione per argomento (primi passi, ruoli, riproduzione e viste, editor e strumenti, brani/tempi/
       audio, versioni e file, amministrazione, glossario), "?" accanto alle funzioni principali e sito
@@ -229,7 +240,6 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
 
 ## Idee per dopo (non in scope v1)
 
-- Audio del brano sincronizzato al playback
 - Esportazione PDF in stile `Coreo_2026.pdf` (una pagina per brano)
 - Sbandieratori: movimenti/figure con le bandiere, sincronismi
 - Calcolo indicativo del punteggio di Coreografia secondo il regolamento
