@@ -9,8 +9,10 @@ import {
   arcPath,
   curvePath,
   distance,
+  gridLines,
   linePath,
   mirrorPath,
+  SIX_METRES,
   snapPoint,
   stillPath,
   translatePath,
@@ -592,16 +594,13 @@ export function FieldCanvas({
     }
   }
 
-  const gridLines: number[][] = []
-  if (settings.gridVisible && settings.gridSize > 0) {
-    for (let x = settings.gridSize; x < settings.fieldWidth / 2; x += settings.gridSize) {
-      gridLines.push([x, 0, x, settings.fieldDepth], [-x, 0, -x, settings.fieldDepth])
-    }
-    for (let y = settings.gridSize; y < settings.fieldDepth; y += settings.gridSize) {
-      gridLines.push([-settings.fieldWidth / 2, y, settings.fieldWidth / 2, y])
-    }
+  const gridSegments: number[][] = []
+  if (settings.gridVisible) {
+    const { xs, ys } = gridLines(settings.fieldWidth, settings.fieldDepth, settings.gridSize)
+    for (const x of xs) gridSegments.push([x, 0, x, settings.fieldDepth])
+    for (const y of ys) gridSegments.push([-settings.fieldWidth / 2, y, settings.fieldWidth / 2, y])
   }
-  const sixMetres = settings.fieldDepth - 6
+  const sixMetres = settings.fieldDepth - SIX_METRES
 
   const cursorStyle = panning ? 'grabbing' : canDraw && tool !== 'select' ? 'crosshair' : 'grab'
 
@@ -649,7 +648,7 @@ export function FieldCanvas({
                 strokeWidth={1.5}
                 strokeScaleEnabled={false}
               />
-              {gridLines.map((points, i) => (
+              {gridSegments.map((points, i) => (
                 <Line
                   key={i}
                   points={points}

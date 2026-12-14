@@ -1,6 +1,7 @@
 // Draws playback frames on a 2D canvas for the video/GIF export, with the same model as the live
 // canvas (positions, facing, views) but without React/Konva, one frame at a time.
 import type { Athlete, PieceDoc, Position, ProjectDocument } from '../api/types'
+import { gridLines, SIX_METRES } from '../domain/geometry'
 import { isVisibleIn } from '../domain/rules'
 import { buildTracks, facingAt, positionAt } from '../domain/timeline'
 import {
@@ -111,17 +112,16 @@ export function createFrameRenderer(scene: ExportScene) {
     ctx.fillRect(-w / 2, 0, w, d)
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
-    if (settings.gridVisible && settings.gridSize > 0) {
+    if (settings.gridVisible) {
+      const { xs, ys } = gridLines(w, d, settings.gridSize)
       ctx.strokeStyle = COLORS.grid
       ctx.lineWidth = px
       ctx.beginPath()
-      for (let x = settings.gridSize; x < w / 2; x += settings.gridSize) {
+      for (const x of xs) {
         ctx.moveTo(x, 0)
         ctx.lineTo(x, d)
-        ctx.moveTo(-x, 0)
-        ctx.lineTo(-x, d)
       }
-      for (let y = settings.gridSize; y < d; y += settings.gridSize) {
+      for (const y of ys) {
         ctx.moveTo(-w / 2, y)
         ctx.lineTo(w / 2, y)
       }
@@ -131,7 +131,7 @@ export function createFrameRenderer(scene: ExportScene) {
     ctx.lineWidth = 1.5 * px
     ctx.strokeRect(-w / 2, 0, w, d)
     line(ctx, 0, 0, 0, d, COLORS.axis, 1.5 * px)
-    line(ctx, -w / 2, d - 6, w / 2, d - 6, COLORS.sixMetres, 2 * px)
+    line(ctx, -w / 2, d - SIX_METRES, w / 2, d - SIX_METRES, COLORS.sixMetres, 2 * px)
     // Jury box (follows the field, text flipped when upside down)
     ctx.strokeStyle = COLORS.jury
     ctx.lineWidth = 1.5 * px
