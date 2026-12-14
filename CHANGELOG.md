@@ -5,6 +5,8 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 ## [Unreleased]
 
+## [1.8.0] — 2026-12-14
+
 ### Cambiato
 - **Nuovo logo**: la C di Choreion è una chiarina con le bacchette da tamburo incrociate dietro. Si
   vede nella pagina di accesso, come favicon e come icona dell'app installata; nella barra in alto e
