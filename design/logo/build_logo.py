@@ -1,14 +1,17 @@
-"""Builds the Choreion logo files (#59) from the approved design: Poppins SemiBold with the syllable
-"io" drawn as instruments (i = single-piston herald trumpet, o = drum seen from above with the
-sticks crossed behind it). Letters become outlines, so the files need no font.
+"""Builds the Choreion logo files from the approved design D2 (#82): the C of "Choreion" is a herald
+trumpet bent round (mouthpiece below, piston on the back, bell above) with the snare sticks crossed
+behind it; it takes the exact place and size of Poppins' C. Letters become outlines, so the files
+need no font.
 
-    python3 -m venv .venv && .venv/bin/pip install fonttools
+    python3 -m venv .venv && .venv/bin/pip install fonttools pillow
     curl -sLo Poppins-SemiBold.ttf https://github.com/google/fonts/raw/main/ofl/poppins/Poppins-SemiBold.ttf
     .venv/bin/python build_logo.py Poppins-SemiBold.ttf ../../frontend/public
 Then PNG icons with rsvg-convert (see README.md).
 """
 import math
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 from fontTools.pens.svgPathPen import SVGPathPen
@@ -16,100 +19,134 @@ from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
 NAVY = '#1F2A44'
-BLUE = '#1F4E9A'
 WHITE = '#FFFFFF'
+LETTER_SPACING = -13.3  # font units, as -2 px at 150 px
 
-# Proportions of the approved design, in px at a 150 px font size (1 em = 1000 font units).
-FS = 150
-U = 1000 / FS  # font units per px
-LETTER_SPACING = -2 * U
-
-
-def chiarina(color):
-    return (f'<g fill="{color}">'
-            '<path d="M2 3 L 38 3 L 38 7 C 30 9, 26.5 19, 26.5 30 L 13.5 30 C 13.5 19, 10 9, 2 7 Z"/>'
-            '<rect x="13.5" y="35" width="13" height="66"/>'
-            '<path d="M13.5 100 L 26.5 100 L 24.5 107 L 15.5 107 Z"/>'
-            '<rect x="14.5" y="106" width="11" height="14" rx="3"/>'
-            '<rect x="10" y="62" width="22" height="12" rx="2"/>'
-            '<rect x="32" y="66" width="4" height="4"/>'
-            '<rect x="36" y="62.5" width="3.5" height="11" rx="1.2"/></g>')
+# The C is drawn in a 100-unit box: centre (CX, CY), the trumpet between radius RI and RO.
+CX, CY, RO, RI = 48, 50, 44, 32
+START, END = 52, 300  # the arc, clockwise in SVG angles (0 = east): open on the right
 
 
-def stick(x, y, angle):
-    return (f'<g transform="translate({x:.2f} {y:.2f}) rotate({angle})">'
-            '<ellipse cx="0" cy="6" rx="3.4" ry="6"/>'
-            '<path d="M-1.6 10 L 1.6 10 L 3 30 L -3 30 Z"/>'
-            '<rect x="-3" y="29" width="6" height="131" rx="3"/></g>')
+def pt(r, deg, cx=CX, cy=CY):
+    a = math.radians(deg)
+    return cx + r * math.cos(a), cy + r * math.sin(a)
 
 
-def drum(color, head):
-    """Drum in a 100x100 box (sticks reach outside it); head = the background colour hiding the sticks."""
-    lug = ('M45.4 8 V5.6 A4.6 3.4 0 0 1 54.6 5.6 V8 Z '
-           'M48.8 4.2 a1.2 1.2 0 1 0 2.4 0 a1.2 1.2 0 1 0 -2.4 0 Z')
-    lugs = ''.join(f'<path d="{lug}" fill-rule="evenodd" transform="rotate({a} 50 50)"/>' for a in range(0, 360, 45))
-    a, top = 23, 80
-    lx, ly = 50 - top * math.sin(math.radians(a)), 50 - top * math.cos(math.radians(a))
-    rx = 50 + top * math.sin(math.radians(a))
-    head_fill = f'<circle cx="50" cy="50" r="40" fill="{head}"/>' if head else ''
-    # Without a head colour (transparent background) the sticks are clipped out of the drum instead.
-    sticks = f'<g fill="{color}">{stick(lx, ly, -a)}{stick(rx, ly, a)}</g>'
-    if not head:
-        sticks = (f'<clipPath id="outside-drum"><path clip-rule="evenodd" d="M-60 -60 H160 V160 H-60 Z '
-                  'M50 10 a40 40 0 1 0 0.001 0 Z"/></clipPath>'
-                  f'<g clip-path="url(#outside-drum)">{sticks}</g>')
-    return (f'{sticks}{head_fill}<g fill="{color}">{lugs}</g>'
-            f'<circle cx="50" cy="50" r="40.5" fill="none" stroke="{color}" stroke-width="8"/>')
+def arc_band(ro, ri, start, end):
+    large = 1 if (end - start) % 360 > 180 else 0
+    o1, o2, i1, i2 = pt(ro, start), pt(ro, end), pt(ri, start), pt(ri, end)
+    return (f'M{o1[0]:.2f} {o1[1]:.2f} A{ro} {ro} 0 {large} 1 {o2[0]:.2f} {o2[1]:.2f} '
+            f'L{i2[0]:.2f} {i2[1]:.2f} A{ri} {ri} 0 {large} 0 {i1[0]:.2f} {i1[1]:.2f} Z')
 
 
-def glyph_path(font, char, x):
-    glyphs = font.getGlyphSet()
-    name = font.getBestCmap()[ord(char)]
-    pen = SVGPathPen(glyphs)
-    glyphs[name].draw(TransformPen(pen, (1, 0, 0, -1, x, 0)))  # y up → y down, baseline at 0
-    return pen.getCommands(), glyphs[name].width
+def bell(x, y, deg, length=20, mouth=32, neck=12):
+    d = (f'M0 {-neck / 2} C {length * 0.55} {-neck / 2}, {length * 0.8} {-mouth / 2 + 2}, {length} {-mouth / 2} '
+         f'L {length + 2.5} {-mouth / 2} L {length + 2.5} {mouth / 2} L {length} {mouth / 2} '
+         f'C {length * 0.8} {mouth / 2 - 2}, {length * 0.55} {neck / 2}, 0 {neck / 2} Z')
+    return f'<path d="{d}" transform="translate({x:.2f} {y:.2f}) rotate({deg:.1f})"/>'
 
 
-def wordmark(font, ink, instr, head=None):
-    parts, x = [], 0.0
-    for ch in 'Chore':
-        d, adv = glyph_path(font, ch, x)
-        parts.append(f'<path d="{d}"/>')
-        x += adv + LETTER_SPACING
-    # i: the herald trumpet, 39x116 px with 4 px margins, bottom on the baseline.
-    x += 4 * U
-    s = 116 / 120 * U
-    parts.append(f'<g transform="translate({x:.1f} {-120 * s:.1f}) scale({s:.4f})">{chiarina(instr)}</g>')
-    x += 39 * U + 4 * U
-    # o: the drum, 82 px, margins 3 and 4 px, the 100-unit box ending on the baseline.
-    x += 3 * U
-    s = 82 / 100 * U
-    parts.append(f'<g transform="translate({x:.1f} {-100 * s:.1f}) scale({s:.4f})">{drum(instr, head)}</g>')
-    x += 82 * U + 4 * U
-    d, adv = glyph_path(font, 'n', x)
-    parts.append(f'<path d="{d}"/>')
-    width = x + adv
-    top, bottom = -870, 190
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 {top} {width + 40:.0f} {bottom - top}" '
+def piston(deg):
+    """Valve casing across the tube (radial), with stem and finger button outside."""
+    return (f'<g transform="rotate({deg + 90} {CX} {CY})">'
+            f'<rect x="{CX - 6.5}" y="{CY - RO - 7}" width="13" height="{RO - RI + 9}" rx="2.5"/>'
+            f'<rect x="{CX - 2}" y="{CY - RO - 12}" width="4" height="6"/>'
+            f'<rect x="{CX - 6}" y="{CY - RO - 15.5}" width="12" height="4.5" rx="2"/></g>')
+
+
+def mouthpiece(x, y, deg, thick):
+    t = thick / 2
+    d = (f'M0 {-t} L 6 {-t} L 11 -2.6 L 15 -2.6 L 15 -4.8 L 19.5 -4.8 '
+         f'Q 21 -4.8 21 -3.2 L 21 3.2 Q 21 4.8 19.5 4.8 L 15 4.8 L 15 2.6 L 11 2.6 L 6 {t} L 0 {t} Z')
+    return f'<path d="{d}" transform="translate({x:.2f} {y:.2f}) rotate({deg:.1f})"/>'
+
+
+def stick(x, y, deg, length):
+    return (f'<g transform="translate({x:.2f} {y:.2f}) rotate({deg})">'
+            f'<ellipse cx="0" cy="5" rx="3.2" ry="5.5"/><path d="M-1.4 9 L1.4 9 L2.8 24 L-2.8 24 Z"/>'
+            f'<rect x="-2.8" y="23" width="5.6" height="{length - 23}" rx="2.8"/></g>')
+
+
+def trumpet_c(color, stick_r, stick_len, uid):
+    """The C: sticks crossed behind (clipped out of the inside of the C, so any background works)."""
+    a = 30
+    sa, ca = math.sin(math.radians(a)), math.cos(math.radians(a))
+    sticks = (f'{stick(CX - stick_r * sa, CY - stick_r * ca, -a, stick_len + 30)}'
+              f'{stick(CX + stick_r * sa, CY - stick_r * ca, a, stick_len + 30)}')
+    hole = f'M-200 -200 H300 V300 H-200 Z M{CX} {CY - RI - 0.5} a{RI + 0.5} {RI + 0.5} 0 1 0 0.001 0 Z'
+    mid, thick = (RO + RI) / 2, RO - RI
+    bx, by = pt(mid, END)
+    mx, my = pt(mid, START)
+    return (f'<clipPath id="{uid}"><path clip-rule="evenodd" d="{hole}"/></clipPath>'
+            f'<g fill="{color}"><g clip-path="url(#{uid})">{sticks}</g>'
+            f'<path d="{arc_band(RO, RI, START, END)}"/>{piston(200)}{mouthpiece(mx, my, START - 90, thick)}'
+            f'{bell(bx, by, END + 90, length=20, mouth=32, neck=thick)}</g>')
+
+
+def letters(font, text, x):
+    glyphs, cmap = font.getGlyphSet(), font.getBestCmap()
+    paths = []
+    for ch in text:
+        name = cmap[ord(ch)]
+        pen = SVGPathPen(glyphs)
+        glyphs[name].draw(TransformPen(pen, (1, 0, 0, -1, x, 0)))
+        paths.append(f'<path d="{pen.getCommands()}"/>')
+        x += glyphs[name].width + LETTER_SPACING
+    return ''.join(paths), x
+
+
+def wordmark_d2(font, color):
+    """Full logo: the trumpet C in place of Poppins' C, the sticks going beyond the letters."""
+    cmap, glyf = font.getBestCmap(), font['glyf']
+    gc = glyf[cmap[ord('C')]]
+    k = (gc.yMax - gc.yMin) / (2 * RO)
+    tx = gc.xMin - (CX - RO) * k
+    ty = -gc.yMax - (CY - RO) * k
+    stick_r, stick_len = 70, 130
+    c = f'<g transform="translate({tx:.1f} {ty:.1f}) scale({k:.4f})">{trumpet_c(color, stick_r, stick_len, "inside-c")}</g>'
+    rest, end = letters(font, 'horeion', font['hmtx'][cmap[ord('C')]][0] + LETTER_SPACING)
+    cos = math.cos(math.radians(30))
+    top = ty + (CY - stick_r * cos - 8) * k
+    bottom = ty + (CY - stick_r * cos + (stick_len + 30) * cos + 4) * k
+    left = tx + (CX - RO - 30) * k
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{left:.0f} {top:.0f} {end - left + 20:.0f} {bottom - top:.0f}" '
+            f'role="img" aria-label="Choreion"><title>Choreion</title>{c}<g fill="{color}">{rest}</g></svg>\n')
+
+
+def wordmark_plain(font, color):
+    """"Choreion" in plain Poppins, for the app bar and the menu."""
+    paths, end = letters(font, 'Choreion', 0)
+    glyf, cmap = font['glyf'], font.getBestCmap()
+    top = -max(glyf[cmap[ord(ch)]].yMax for ch in 'Choreion') - 10
+    bottom = -min(glyf[cmap[ord(ch)]].yMin for ch in 'Choreion') + 10
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 {top} {end - LETTER_SPACING:.0f} {bottom - top}" '
+            f'role="img" aria-label="Choreion"><title>Choreion</title><g fill="{color}">{paths}</g></svg>\n')
+
+
+def bounding_box():
+    """What the C really occupies (sticks included), to centre it in icons."""
+    from PIL import Image
+    size, x0, span = 600, -40, 180
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0} {x0} {span} {span}" width="{size}" height="{size}">'
+           f'{trumpet_c("#000000", 60, 100, "b")}</svg>')
+    with tempfile.TemporaryDirectory() as d:
+        Path(d, 'c.svg').write_text(svg)
+        subprocess.run(['rsvg-convert', f'{d}/c.svg', '-o', f'{d}/c.png'], check=True)
+        box = Image.open(f'{d}/c.png').getbbox()
+    k = span / size
+    return x0 + box[0] * k, x0 + box[1] * k, x0 + box[2] * k, x0 + box[3] * k
+
+
+def mark(bg, color, radius_ratio=0.2, margin=0.12):
+    """The C alone, centred on a square (radius 0 = full bleed; larger margin for maskable icons)."""
+    x0, y0, x1, y1 = bounding_box()
+    side = max(x1 - x0, y1 - y0) * (1 + 2 * margin)
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    vx, vy = cx - side / 2, cy - side / 2
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vx:.1f} {vy:.1f} {side:.1f} {side:.1f}" '
             f'role="img" aria-label="Choreion"><title>Choreion</title>'
-            f'<g fill="{ink}">{"".join(parts)}</g></svg>\n')
-
-
-def mark(bg, color, size=240, radius=52, scale=1.0):
-    """The syllable "io" on a square: favicon and app icons (radius 0 = full bleed, for maskable icons)."""
-    k = scale
-    baseline = size - 58 * k - (size - 240 * k) / 2 if k != 1 else size - 58
-    cx = size / 2
-    total = (43 + 10 + 88) * k
-    x0 = cx - total / 2
-    s_i = 128 / 120 * k
-    s_o = 88 / 100 * k
-    rect = f'<rect width="{size}" height="{size}" rx="{radius}" fill="{bg}"/>'
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {size} {size}" role="img" aria-label="Choreion">'
-            f'<title>Choreion</title>{rect}'
-            f'<g transform="translate({x0:.1f} {baseline - 120 * s_i:.1f}) scale({s_i:.4f})">{chiarina(color)}</g>'
-            f'<g transform="translate({x0 + 53 * k:.1f} {baseline - 100 * s_o:.1f}) scale({s_o:.4f})">{drum(color, bg)}</g>'
-            '</svg>\n')
+            f'<rect x="{vx:.1f}" y="{vy:.1f}" width="{side:.1f}" height="{side:.1f}" rx="{side * radius_ratio:.1f}" fill="{bg}"/>'
+            f'{trumpet_c(color, 60, 100, "inside-c")}</svg>\n')
 
 
 def main(font_path, out_dir):
@@ -117,15 +154,14 @@ def main(font_path, out_dir):
     out = Path(out_dir)
     (out / 'brand').mkdir(parents=True, exist_ok=True)
     files = {
-        'brand/logo.svg': wordmark(font, NAVY, NAVY),
-        'brand/logo-blue.svg': wordmark(font, NAVY, BLUE),
-        'brand/logo-white.svg': wordmark(font, WHITE, WHITE),
+        'brand/logo.svg': wordmark_d2(font, NAVY),
+        'brand/logo-white.svg': wordmark_d2(font, WHITE),
+        'brand/wordmark.svg': wordmark_plain(font, NAVY),
+        'brand/wordmark-white.svg': wordmark_plain(font, WHITE),
         'brand/mark.svg': mark(NAVY, WHITE),
         'favicon.svg': mark(NAVY, WHITE),
-        # Maskable icon: full bleed, the drawing inside the central safe zone.
-        'brand/mark-maskable.svg': mark(NAVY, WHITE, radius=0, scale=0.78),
-        # iOS rounds the corners itself.
-        'brand/mark-square.svg': mark(NAVY, WHITE, radius=0),
+        'brand/mark-maskable.svg': mark(NAVY, WHITE, radius_ratio=0, margin=0.3),
+        'brand/mark-square.svg': mark(NAVY, WHITE, radius_ratio=0),
     }
     for name, text in files.items():
         (out / name).write_text(text)

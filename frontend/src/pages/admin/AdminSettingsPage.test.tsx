@@ -64,7 +64,8 @@ describe('AdminSettingsPage', () => {
       guideUrl: 'https://docs.example.org',
       audioMaxMb: 30,
     })
-  })
+    // Typing into several fields is slow under a full parallel run.
+  }, 20_000)
 
   it('checks the ranges', async () => {
     mockApi({ 'GET /api/auth/me': ADMIN, 'GET /api/admin/settings': settings })

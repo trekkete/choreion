@@ -1,25 +1,30 @@
 # Logo di Choreion
 
-Logo approvato il 2026-12-13 (#59): "Choreion" in Poppins SemiBold, con la sillaba **«io»** disegnata
-come strumenti dei Musici. La **i** è una chiarina a pistone singolo, con la campana che fa da puntino.
-La **o** è un tamburo visto dall'alto: cerchio sottile, tiranti a cupola con foro e bacchette incrociate
-dietro. Colore principale blu scuro `#1F2A44`, bianco sul blu dell'app `#1F4E9A`.
+Logo scelto il 2026-12-14 (#82, D85; sostituisce il logo «io» della D82): la **C** di "Choreion" è
+una chiarina piegata (bocchino in basso, pistone sul fianco, campana in alto) con le bacchette da
+rullante incrociate dietro, che escono sopra e sotto la scritta. La C prende il posto esatto della C
+di Poppins SemiBold; il resto è Poppins. Colore blu scuro `#1F2A44`, bianco sul blu dell'app.
 
-`build_logo.py` genera i file in `frontend/public/` con le lettere convertite in tracciati, quindi
-nessun file dipende dal carattere:
+Dove si usa:
+- **pagina di accesso**: logo completo (`brand/logo.svg`);
+- **barra in alto e menu**: la scritta "Choreion" con una C normale (`brand/wordmark-white.svg`,
+  `brand/wordmark.svg`): a quelle dimensioni gli strumenti rimpicciolirebbero la scritta;
+- **favicon e icone dell'app installabile**: la sola C, centrata (`favicon.svg`, `brand/mark*.svg`,
+  `icons/*.png`).
+
+`build_logo.py` genera i file in `frontend/public/` con le lettere convertite in tracciati:
 
 | File | Uso |
 |---|---|
-| `brand/logo.svg` | logo su fondo chiaro (pagina di accesso, menu) |
-| `brand/logo-white.svg` | logo su fondo blu (barra dell'app) |
-| `brand/logo-blue.svg` | variante con «io» nel blu dell'app |
-| `brand/mark.svg`, `favicon.svg` | marchio «io» su quadrato arrotondato |
-| `brand/mark-maskable.svg` | marchio a tutto campo, disegno nella zona sicura (icona Android) |
-| `brand/mark-square.svg` | marchio a tutto campo (iOS arrotonda da sé) |
-| `icons/*.png` | icone della PWA (#60) |
+| `brand/logo.svg`, `brand/logo-white.svg` | logo completo D2 (su chiaro, su scuro) |
+| `brand/wordmark.svg`, `brand/wordmark-white.svg` | "Choreion" con C normale |
+| `brand/mark.svg`, `favicon.svg` | la C su quadrato arrotondato |
+| `brand/mark-maskable.svg` | a tutto campo, con margine per la zona sicura (Android) |
+| `brand/mark-square.svg` | a tutto campo (iOS arrotonda da sé) |
+| `icons/*.png` | icone della PWA |
 
 ```bash
-python3 -m venv .venv && .venv/bin/pip install fonttools
+python3 -m venv .venv && .venv/bin/pip install fonttools pillow
 curl -sLo Poppins-SemiBold.ttf https://github.com/google/fonts/raw/main/ofl/poppins/Poppins-SemiBold.ttf
 .venv/bin/python build_logo.py Poppins-SemiBold.ttf ../../frontend/public
 cd ../../frontend/public
@@ -31,4 +36,4 @@ rsvg-convert -w 32 -h 32 favicon.svg -o icons/favicon-32.png
 ```
 
 Poppins è sotto SIL Open Font License: il logo può contenerne i tracciati. Le immagini di riferimento
-usate per il disegno (foto d'archivio) non vanno nel repository.
+(foto d'archivio) non vanno nel repository.

@@ -25,7 +25,7 @@ export default defineConfig({
         id: '/',
         name: 'Choreion',
         short_name: 'Choreion',
-        description: 'Coreografie della Grande Squadra FISB: progettale, consultale e provale.',
+        description: 'Coreografie della Grande Squadra: progettale, consultale e provale.',
         lang: 'it',
         start_url: '/',
         scope: '/',
