@@ -5,6 +5,12 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 ## [Unreleased]
 
+## [1.9.0] — 2026-12-14
+
+### Cambiato
+- La **griglia a parcheggi** parte dalla linea dei 6 metri, che coincide sempre con una sua riga; il
+  lato giuria e il fondo campo possono cadere a metà di un quadrato. Vale anche nei video esportati.
+
 ## [1.8.0] — 2026-12-14
 
 ### Cambiato
