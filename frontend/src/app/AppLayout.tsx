@@ -1,11 +1,13 @@
 import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings'
 import AccountCircleIcon from '@mui/icons-material/AccountCircle'
 import FolderIcon from '@mui/icons-material/Folder'
+import FolderSharedIcon from '@mui/icons-material/FolderShared'
 import MenuBookIcon from '@mui/icons-material/MenuBook'
 import LogoutIcon from '@mui/icons-material/Logout'
 import MailIcon from '@mui/icons-material/Mail'
 import MenuIcon from '@mui/icons-material/Menu'
 import PeopleIcon from '@mui/icons-material/People'
+import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium'
 import OpenInNewIcon from '@mui/icons-material/OpenInNew'
 import PersonIcon from '@mui/icons-material/Person'
 import SlideshowIcon from '@mui/icons-material/Slideshow'
@@ -177,6 +179,8 @@ export function AppLayout() {
           {isAdmin(user) && (
             <List subheader={<ListSubheader>{t('nav.administration')}</ListSubheader>}>
               {navItem('/admin/users', t('nav.users'), <PeopleIcon />)}
+              {navItem('/admin/projects', t('nav.allProjects'), <FolderSharedIcon />)}
+              {navItem('/admin/licenses', t('nav.licenses'), <WorkspacePremiumIcon />)}
               {navItem('/admin/smtp', t('nav.smtp'), <MailIcon />)}
               {navItem('/admin/settings', t('nav.settings'), <TuneIcon />)}
             </List>

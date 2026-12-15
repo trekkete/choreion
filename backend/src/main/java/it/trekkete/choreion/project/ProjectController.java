@@ -19,7 +19,11 @@ import org.springframework.web.bind.annotation.RestController;
 import jakarta.validation.Valid;
 
 import it.trekkete.choreion.project.EditLockService.LockStatus;
+import it.trekkete.choreion.project.ProjectDtos.AddMemberRequest;
 import it.trekkete.choreion.project.ProjectDtos.MappingRequest;
+import it.trekkete.choreion.project.ProjectDtos.ParkedRequest;
+import it.trekkete.choreion.project.ProjectDtos.PlanDto;
+import it.trekkete.choreion.project.ProjectDtos.MemberRoleRequest;
 import it.trekkete.choreion.project.ProjectDtos.MemberDto;
 import it.trekkete.choreion.project.ProjectDtos.MyAthleteDto;
 import it.trekkete.choreion.project.ProjectDtos.ProjectDto;
@@ -67,6 +71,25 @@ public class ProjectController {
         return projects.updateSettings(user, projectId, request.settings());
     }
 
+    /** The owner sets a project aside (or back) to stay within the plan (#92, D88). */
+    @PutMapping("/{projectId}/parked")
+    public ProjectDto setParked(@AuthenticationPrincipal AuthUser user, @PathVariable UUID projectId,
+            @RequestBody ParkedRequest request) {
+        return projects.setParked(user, projectId, request.parked());
+    }
+
+    /** The plan of the signed-in user: license, projects used, what they may do (#92). */
+    @GetMapping("/plan")
+    public PlanDto plan(@AuthenticationPrincipal AuthUser user) {
+        return projects.plan(user);
+    }
+
+    /** Starts the free trial (#94): once per account. */
+    @PostMapping("/plan/trial")
+    public PlanDto startTrial(@AuthenticationPrincipal AuthUser user) {
+        return projects.startTrial(user);
+    }
+
     @DeleteMapping("/{projectId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@AuthenticationPrincipal AuthUser user, @PathVariable UUID projectId) {
@@ -80,11 +103,19 @@ public class ProjectController {
         return projects.listMembers(user, projectId);
     }
 
-    @PutMapping("/{projectId}/members/{userId}")
+    /** The owner adds an existing account as editor or athlete. */
+    @PostMapping("/{projectId}/members")
+    @ResponseStatus(HttpStatus.CREATED)
+    public MemberDto addMember(@AuthenticationPrincipal AuthUser user, @PathVariable UUID projectId,
+            @Valid @RequestBody AddMemberRequest request) {
+        return projects.addMember(user, projectId, request);
+    }
+
+    @PutMapping("/{projectId}/members/{userId}/role")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void addMember(@AuthenticationPrincipal AuthUser user, @PathVariable UUID projectId,
-            @PathVariable UUID userId) {
-        projects.addMember(user, projectId, userId);
+    public void setMemberRole(@AuthenticationPrincipal AuthUser user, @PathVariable UUID projectId,
+            @PathVariable UUID userId, @Valid @RequestBody MemberRoleRequest request) {
+        projects.setMemberRole(user, projectId, userId, request.role());
     }
 
     @DeleteMapping("/{projectId}/members/{userId}")
@@ -128,7 +159,7 @@ public class ProjectController {
         return locks.acquire(user, projectId);
     }
 
-    /** Release the lock (leaving editor mode). Admins may pass force=true to release someone else's. */
+    /** Release the lock (leaving editor mode). The owner may pass force=true to release someone else's. */
     @DeleteMapping("/{projectId}/lock")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void releaseLock(@AuthenticationPrincipal AuthUser user, @PathVariable UUID projectId,

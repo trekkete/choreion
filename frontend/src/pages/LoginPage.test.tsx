@@ -9,6 +9,16 @@ describe('LoginPage', () => {
       'GET /api/system/info': { name: 'choreion', version: '0.1.0' },
       'POST /api/auth/login': { token: 't', expiresAt: '2099-01-01T00:00:00Z', user: ADMIN },
       'GET /api/projects': [],
+      'GET /api/projects/plan': {
+        plan: 'GOLD',
+        maxProjects: null,
+        endsAt: null,
+        ownedProjects: 0,
+        activeProjects: 0,
+        canCreate: true,
+        canImport: true,
+        overLimit: false,
+      },
     })
     const { router } = renderApp('/', null)
     expect(await screen.findByText('Accedi a Choreion')).toBeInTheDocument()

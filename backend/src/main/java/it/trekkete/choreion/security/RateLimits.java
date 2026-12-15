@@ -18,6 +18,11 @@ public class RateLimits {
     private final AttemptLimiter loginByEmail;
     private final AttemptLimiter loginByClient;
     private final AttemptLimiter resetByEmail;
+    private final AttemptLimiter registerByClient;
+    private final AttemptLimiter verificationByEmail;
+
+    /** Registrations from the same address in an hour (#94): a team may sign up from the same network. */
+    public static final int REGISTRATIONS_PER_CLIENT = 20;
 
     /** The limits come from the Configuration page (AppSettingsService) and apply immediately. */
     public RateLimits(AppSettingsService settings, Clock clock) {
@@ -26,6 +31,20 @@ public class RateLimits {
         this.loginByClient = new AttemptLimiter("too_many_attempts", settings::loginFailuresPerClient, quarter, clock);
         this.resetByEmail = new AttemptLimiter("too_many_attempts", settings::resetRequestsPerEmail,
                 Duration.ofHours(1), clock);
+        this.registerByClient = new AttemptLimiter("too_many_attempts", () -> REGISTRATIONS_PER_CLIENT,
+                Duration.ofHours(1), clock);
+        this.verificationByEmail = new AttemptLimiter("too_many_attempts", settings::resetRequestsPerEmail,
+                Duration.ofHours(1), clock);
+    }
+
+    public void checkAndRecordRegistration(String client) {
+        registerByClient.check(client);
+        registerByClient.record(client);
+    }
+
+    public void checkAndRecordVerification(String email) {
+        verificationByEmail.check(email);
+        verificationByEmail.record(email);
     }
 
     public void checkLogin(String email, String client) {
@@ -52,5 +71,7 @@ public class RateLimits {
         loginByEmail.cleanup();
         loginByClient.cleanup();
         resetByEmail.cleanup();
+        registerByClient.cleanup();
+        verificationByEmail.cleanup();
     }
 }

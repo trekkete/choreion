@@ -119,15 +119,34 @@ iniziale di un atleta in una coreografia è la sua posizione finale nella coreog
 ## Ruoli e permessi
 
 Login con **email + password**; recupero password via email, SMTP configurato dall'admin da
-interfaccia. Nessuna registrazione pubblica.
+interfaccia. **Registrazione pubblica** (#94, D92) solo se l'admin la apre in Configurazione: conferma
+dell'email obbligatoria, accettazione di termini e privacy (pagine `/terms` e `/privacy`, testi in
+i18n `legal.*`, **provvisori**; cambiandoli va cambiato `user/Terms.VERSION`) e dei 14 anni; l'utente
+avvia da sé la prova ed elimina da sé l'account (Profilo).
 
-- **ADMIN**: tutto. Crea progetti e utenti, assegna utenti ai progetti, mappa utenti↔atleti, e ha
-  tutti i poteri di un editor su ogni progetto.
-- **EDITOR**: su progetti assegnati: CRUD di brani, coreografie, atleti, spostamenti; gestisce il
-  mapping utente↔atleta per gli utenti assegnati (dagli admin) a quel progetto; tutto ciò che fa un
-  utente base.
-- **USER**: solo lettura dei progetti assegnati; solo playback.
+Ruoli **per progetto** (#91, licenze fase 2; piano completo in `docs/licensing.md`). Il ruolo globale
+è solo `ADMIN` (piattaforma) o `USER`.
 
+- **Proprietario** (`projects.owner_id`, chi crea il progetto): tutto sul progetto; aggiunge persone
+  (account esistenti per email, o con un **link di invito** per editor, #93) come editor o atleti, cambia il loro ruolo, le toglie, elimina il
+  progetto, forza il rilascio del lock, approva gli accessi dell'amministrazione. Le licenze (piano e
+  limiti) saranno sue.
+- **Editor** (`project_members.role = EDITOR`): CRUD di brani, coreografie, atleti, spostamenti;
+  mapping utente↔atleta; crea i link di invito per gli atleti (`/invite/<codice>`, monouso, D91); vede
+  le persone del progetto ma non le gestisce.
+- **Atleta** (`ATHLETE`): solo lettura e playback.
+- **ADMIN** di piattaforma: utenti, licenze, configurazione, SMTP. **Non vede i progetti altrui**: da
+  Amministrazione → Tutti i progetti ne vede solo nome e proprietario e chiede l'accesso con un motivo;
+  se il proprietario approva, per `adminAccessDays` giorni (Configurazione, di base 7) ha i poteri di un
+  editor (ruolo `ADMIN` nel progetto); il proprietario può revocare, e ogni passo e apertura è
+  registrato (`project_access_requests`, `project_access_log`, D89).
+
+**Licenze** (#92, D90): crea o importa progetti chi ha una licenza attiva ed è entro il limite del piano
+(Prova e Silver N progetti attivi, Gold illimitati; in prova niente file `.choreion`); senza licenza,
+con il progetto archiviato (`parked`) o oltre il limite, il progetto è **bloccato**: sola lettura per il
+proprietario, invisibile agli altri, mai cancellato (`ProjectPlans`).
+
+`ProjectAccess` (`requireView` / `requireEdit` / `requireOwner`, `roleOf`) è l'unico punto che decide.
 L'autorizzazione è **sempre** verificata nel backend (per progetto), non solo nascosta nella UI.
 
 ## Esperienza utente

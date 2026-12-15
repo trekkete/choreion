@@ -50,7 +50,10 @@
     "changePassword": "Change password",
     "currentPassword": "Current password",
     "passwordChanged": "Password changed",
-    "profile": "Profile"
+    "profile": "Profile",
+    "createAccount": "Create an account",
+    "resendVerification": "Resend email",
+    "verificationResent": "We sent you a new confirmation link: check your mail (also spam)."
   },
   "nav": {
     "projects": "Projects",
@@ -58,12 +61,13 @@
     "smtp": "Email (SMTP)",
     "administration": "Administration",
     "menu": "Menu",
+    "licenses": "Licenses",
     "guide": "Guide",
-    "settings": "Configuration"
+    "settings": "Configuration",
+    "allProjects": "All projects"
   },
   "roles": {
     "ADMIN": "Administrator",
-    "EDITOR": "Editor",
     "USER": "User"
   },
   "categories": {
@@ -90,9 +94,28 @@
     "created": "Project created",
     "deleteConfirm": "Delete project \"{{name}}\" and all its content? This cannot be undone.",
     "updatedAt": "Updated {{date}}",
-    "access": {
-      "VIEW": "Read only",
-      "EDIT": "Edit"
+    "ownedBy": "By {{name}}",
+    "accessRequests_one": "1 access request",
+    "accessRequests_other": "{{count}} access requests",
+    "blocked": {
+      "NO_LICENSE": "Blocked",
+      "PARKED": "Archived",
+      "OVER_LIMIT": "Over the limit"
+    },
+    "active": "Active",
+    "activeHint": "Choose which projects stay active: archived ones stay read-only for you and hidden from the others until you reactivate them.",
+    "plan": {
+      "none": "You have no active license: your projects are read-only and the others no longer see them. They are not deleted.",
+      "summary": "{{name}} plan: {{usage}}{{until}}.",
+      "until": ", until {{date}}",
+      "unlimited_one": "1 active project, no limit",
+      "unlimited_other": "{{count}} active projects, no limit",
+      "usage": "{{active}} of {{max}} active projects",
+      "trialFiles": "During the trial project files cannot be imported or exported.",
+      "overLimit": "Your plan allows {{max}} active projects and you have {{active}}: until you choose which stay active (Active switch), the projects are read-only.",
+      "trialOffer": "Want to create your own projects? Try Choreion for free: the trial works as the Silver plan.",
+      "startTrial": "Start the trial",
+      "trialStarted": "Trial started: you can now create your project"
     }
   },
   "admin": {
@@ -107,7 +130,8 @@
       "setPassword": "Set password",
       "passwordSet": "Password set",
       "deleteConfirm": "Delete user {{name}}?",
-      "saved": "User saved"
+      "saved": "User saved",
+      "unverified": "Email to confirm"
     },
     "smtp": {
       "title": "Email (SMTP)",
@@ -131,9 +155,56 @@
       "testSent": "Test email sent",
       "notConfigured": "SMTP not configured yet: password recovery by email does not work."
     },
+    "licenses": {
+      "title": "Licenses",
+      "assign": "Assign license",
+      "edit": "Edit license",
+      "activeOnly": "Active only",
+      "notEnforced": "Licenses decide who creates projects and how many stay active: without an active license the owner's projects stay read-only and the others do not see them.",
+      "settings": "Trial: {{trialDays}} days, as Silver. Silver: up to {{silver}} projects.",
+      "empty": "No licenses.",
+      "user": "User",
+      "plan": "Plan",
+      "status": "Status",
+      "projects": "Projects",
+      "period": "Period",
+      "source": "Source",
+      "note": "Note",
+      "plans": {
+        "TRIAL": "Trial",
+        "SILVER": "Silver",
+        "GOLD": "Gold"
+      },
+      "statuses": {
+        "SCHEDULED": "Scheduled",
+        "ACTIVE": "Active",
+        "EXPIRED": "Expired",
+        "REVOKED": "Revoked"
+      },
+      "sources": {
+        "MANUAL": "Manual",
+        "PAYMENT": "Payment"
+      },
+      "unlimited": "Unlimited",
+      "noEnd": "no expiry",
+      "startsAt": "Start",
+      "endsAt": "End",
+      "endsAtHint": "Empty = no expiry",
+      "trialEndHint": "Empty = {{days}} days from the start",
+      "maxProjects": "Maximum number of projects",
+      "maxProjectsHint_one": "Empty = plan default ({{count}} project)",
+      "maxProjectsHint_other": "Empty = plan default ({{count}} projects)",
+      "saved": "License saved",
+      "revoke": "Revoke",
+      "revoked": "License revoked",
+      "revokeConfirm": "Revoke the {{plan}} license of {{name}}? It ends now and stays in the history."
+    },
     "settings": {
       "title": "Configuration",
       "hint": "Application settings, applied at once without restarting the server. An empty field uses the default (from the server's environment variable, if any).",
+      "registration": "Registration",
+      "registrationEnabled": "Registration open to everyone",
+      "registrationEnabledHint": "Anyone can create an account from the sign-in page, confirming the email (SMTP must be configured) and accepting terms and privacy. Before opening it in production replace the provisional texts.",
       "addresses": "Addresses",
       "publicUrl": "Public address of the app",
       "publicUrlHint": "Used in email links (password recovery).",
@@ -150,8 +221,16 @@
       "loginFailuresPerEmail": "Failed sign-ins per account (in 15 minutes)",
       "loginFailuresPerClient": "Failed sign-ins per device (in 15 minutes)",
       "resetRequestsPerEmail": "Password recovery requests per account (in an hour)",
+      "adminAccessDays": "Length of an admin access (days)",
+      "adminAccessDaysHint": "How long an administrator can open someone else's project after approval.",
+      "inviteDays": "Invitation links validity (days)",
+      "inviteDaysHint": "Applies to new links.",
       "audio": "Audio of the pieces",
       "audioMaxMb": "Maximum audio size (MB)",
+      "licenses": "Licenses",
+      "trialDays": "Trial length (days)",
+      "silverMaxProjects": "Projects of the Silver plan",
+      "silverMaxProjectsHint": "Also applies during the trial.",
       "default": "Default: {{value}}",
       "none": "none",
       "range": "from {{min}} to {{max}}",
@@ -159,6 +238,27 @@
       "updated": "Last change: {{date}}",
       "envOnly": "Only database, secrets, initial administrator and port remain in the server's .env file.",
       "invalidUrl": "Enter an address starting with http:// or https://"
+    },
+    "projects": {
+      "title": "All projects",
+      "hint": "Everyone's projects, without their content. To open someone else's, ask the owner for access: if approved, it lasts the time set in Configuration.",
+      "empty": "No projects.",
+      "name": "Project",
+      "owner": "Owner",
+      "members": "People",
+      "updated": "Last change",
+      "access": "Your access",
+      "open": "Open",
+      "requestAccess": "Ask for access",
+      "withdraw": "Withdraw request",
+      "endAccess": "End access",
+      "pending": "Request waiting",
+      "accessUntil": "Until {{date}}",
+      "requestTitle": "Ask for access to \"{{name}}\"",
+      "requestHint": "{{name}} will receive the request with the reason (also by email, if SMTP is configured) and can approve or deny it.",
+      "reason": "Reason",
+      "send": "Send request",
+      "requested": "Request sent to the owner"
     }
   },
   "project": {
@@ -226,7 +326,8 @@
       "versions": "Versions",
       "export": "Export file",
       "importReplace": "Replace from file",
-      "rename": "Rename"
+      "rename": "Rename",
+      "adminAccess": "Admin access"
     },
     "settings": {
       "title": "Project settings",
@@ -241,11 +342,14 @@
     },
     "members": {
       "title": "Users and athletes",
-      "hint": "Link each user to their athlete: playback will start centred on them.",
-      "addMember": "Assign a user to the project",
+      "hint": "Link each person to their athlete: playback will start centred on them.",
       "athlete": "Athlete",
       "noAthlete": "No athlete",
-      "removeConfirm": "Remove {{name}} from the project?"
+      "removeConfirm": "Remove {{name}} from the project?",
+      "hintOwner": "Add people to the project as editors (they edit) or athletes (they watch) and link each one to their athlete.",
+      "role": "Role",
+      "addEmail": "Email of the person to add",
+      "addHint": "They must already have a Choreion account."
     },
     "versions": {
       "title": "Versions",
@@ -292,6 +396,56 @@
       "saveFirst": "Save the piece to upload its audio.",
       "offset": "Audio offset (ms)",
       "offsetHint": "Fine correction if the audio is early (negative values) or late (positive) against the steps; MP3 files usually need ~50 ms."
+    },
+    "adminAccess": {
+      "title": "Admin access",
+      "hint": "A Choreion administrator can open your project only if you approve their request. The access lasts {{days}} days and you can revoke it at any time; the history is below.",
+      "none": "No access requests.",
+      "approve": "Approve",
+      "deny": "Deny",
+      "revoke": "Revoke",
+      "review": "View",
+      "pending_one": "An administrator asks to access the project.",
+      "pending_other": "{{count}} admin access requests waiting.",
+      "youHaveAccess": "Admin access approved by {{owner}}, until {{date}}.",
+      "activeUntil": "Active until {{date}}",
+      "log": "History",
+      "statuses": {
+        "PENDING": "Waiting",
+        "APPROVED": "Expired",
+        "DENIED": "Denied",
+        "REVOKED": "Revoked",
+        "WITHDRAWN": "Withdrawn"
+      },
+      "actions": {
+        "REQUESTED": "{{name}} asked for access",
+        "APPROVED": "{{name}} approved",
+        "DENIED": "{{name}} denied",
+        "REVOKED": "{{name}} revoked the access",
+        "WITHDRAWN": "{{name}} withdrew the request or ended the access",
+        "OPENED": "{{name}} opened the project"
+      }
+    },
+    "blocked": {
+      "NO_LICENSE": "Project blocked: {{owner}}'s license is not active. It can only be viewed; the other members do not see it.",
+      "PARKED": "Project archived by {{owner}}: it can only be viewed and the other members do not see it. Reactivate it from the project list.",
+      "OVER_LIMIT": "Project blocked: {{owner}} has more active projects than the plan allows and has to choose which stay active."
+    },
+    "invitations": {
+      "title": "Invitation links",
+      "hint": "Send each athlete their link: whoever opens it joins the project already linked to their athlete. A link works once and expires; creating a new one cancels the previous.",
+      "athlete": "Athlete to invite",
+      "allLinked": "Every athlete is already linked to a person.",
+      "createAthlete": "Create link",
+      "createEditor": "Link for an editor",
+      "editorLink": "Link for an editor",
+      "created": "Link for {{label}}, send it now: it will not be shown again.",
+      "copy": "Copy",
+      "copied": "Link copied",
+      "copyFailed": "Copy failed: select the link and copy it by hand",
+      "active": "Active links",
+      "revoke": "Cancel the link",
+      "expires": "Expires on {{date}} · created by {{by}}"
     }
   },
   "errors": {
@@ -333,7 +487,34 @@
     "mail_unreachable": "The email server {{host}} does not answer on port {{port}}. Check server and port; if you use 465 (SSL) try 587 with STARTTLS: some hosting providers block outgoing 465.",
     "mail_unknown_host": "The email server {{host}} does not exist: check the server name.",
     "mail_auth_failed": "The email server refused the username or password.",
-    "mail_tls_failed": "Secure connection to {{host}} on port {{port}} failed: check the security setting (usually SSL on 465, STARTTLS on 587)."
+    "mail_tls_failed": "Secure connection to {{host}} on port {{port}} failed: check the security setting (usually SSL on 465, STARTTLS on 587).",
+    "invalid_license_period": "The end of the license must be after its start",
+    "invalid_license_limit": "Gold licenses have no project limit",
+    "license_not_manual": "Paid licenses are managed by the payment provider",
+    "user_not_found": "No account with this email",
+    "already_member": "The person is already in the project",
+    "already_owner": "They own the project",
+    "invalid_member_role": "Invalid role",
+    "user_owns_projects": "The user owns projects: delete them first",
+    "already_has_access": "You already have access to this project",
+    "access_already_requested": "You already have a request waiting for this project",
+    "access_request_closed": "The request was already decided",
+    "license_required": "An active license is needed",
+    "plan_limit_reached": "You reached the number of active projects of your plan",
+    "not_in_trial": "Not available during the trial",
+    "project_blocked": "The project is blocked by the owner's license",
+    "athlete_required": "Choose the athlete to invite",
+    "invitation_used": "The link was already used",
+    "invitation_expired": "The link expired",
+    "invitation_revoked": "The link was cancelled",
+    "invitation_athlete_taken": "The athlete is already linked to someone else",
+    "invitation_unavailable": "The project is not available",
+    "email_not_verified": "First confirm your email address with the link we sent you.",
+    "registration_closed": "Registration is not open",
+    "registration_unavailable": "Registration is not available at the moment",
+    "terms_required": "Accept the terms and confirm you are at least 14",
+    "terms_outdated": "The terms changed: reload the page",
+    "trial_not_available": "The trial was already used or you already have a license"
   },
   "editor": {
     "tools": {
@@ -497,6 +678,7 @@
     "topics": {
       "start": "Getting started",
       "roles": "Roles and permissions",
+      "plans": "Plans and active projects",
       "playback": "Playback",
       "views": "Views",
       "export": "Video and GIF",
@@ -652,5 +834,129 @@
         "points": []
       }
     }
+  },
+  "projectRoles": {
+    "OWNER": "Owner",
+    "EDITOR": "Editor",
+    "ATHLETE": "Athlete",
+    "ADMIN": "Admin access"
+  },
+  "invite": {
+    "title": "Invitation",
+    "notFound": "This invitation link does not exist. Ask whoever invited you for a new one.",
+    "toApp": "Go to Choreion",
+    "asEditor": "{{owner}} invites you to work as an editor on the project \"{{project}}\".",
+    "asAthlete": "{{owner}} invites you to follow the project \"{{project}}\" as an athlete: {{athlete}}.",
+    "expires": "The link is valid until {{date}} and can be used only once.",
+    "signedInAs": "You are signed in as {{name}} ({{email}}).",
+    "accept": "Accept the invitation",
+    "signIn": "Sign in to accept",
+    "noAccount": "No account yet? Ask whoever invited you: soon you will be able to sign up from here.",
+    "states": {
+      "USED": "This link was already used.",
+      "EXPIRED": "This link expired: ask for a new one.",
+      "REVOKED": "This link was cancelled: ask for a new one.",
+      "ATHLETE_TAKEN": "This athlete is already linked to someone else.",
+      "UNAVAILABLE": "The project is not available at the moment.",
+      "VALID": ""
+    },
+    "register": "Create an account"
+  },
+  "register": {
+    "title": "Create an account",
+    "closed": "Registration is not open: ask the administrator or whoever invited you for an account.",
+    "toLogin": "Go to sign in",
+    "fullName": "Full name",
+    "acceptTerms": "I accept the <terms>terms of use</terms> and have read the <privacy>privacy notice</privacy>",
+    "ageConfirmed": "I am at least 14 years old",
+    "submit": "Sign up",
+    "haveAccount": "Already have an account? Sign in",
+    "checkEmailTitle": "Check your mail",
+    "checkEmail": "We sent {{email}} a link to confirm the address. Open it to activate the account.",
+    "checkEmailHint": "Not there? Check spam. The link lasts 2 days; from the sign-in page you can have a new one sent."
+  },
+  "verify": {
+    "title": "Email confirmation",
+    "done": "Address confirmed: your account is active.",
+    "signIn": "Sign in",
+    "continue": "Continue",
+    "invalid": "The link is not valid.",
+    "invalidHint": "The link may have expired or been used. Try to sign in: if the account is not confirmed you can have the link sent again."
+  },
+  "legal": {
+    "draft": "DRAFT: provisional text, to be replaced by the final one before opening registration to the public.",
+    "version": "Version {{version}}",
+    "terms": {
+      "title": "Terms of use",
+      "sections": [
+        {
+          "title": "1. The service",
+          "text": "Choreion is a web application to design, consult and rehearse the choreographies of music groups. The service is provided by [PROVIDER TO BE STATED]."
+        },
+        {
+          "title": "2. Account",
+          "text": "To use Choreion you need a personal account with a confirmed email address. You are responsible for keeping your password private and for what happens with your account. You must be at least 14 years old."
+        },
+        {
+          "title": "3. Licenses and projects",
+          "text": "Creating projects requires a license (trial, Silver or Gold). When the license ends the projects are not deleted: they stay read-only for the owner and are no longer visible to the other members."
+        },
+        {
+          "title": "4. Content",
+          "text": "The content you enter (projects, pieces, choreographies, audio) stays yours. You allow us to store it and show it to the people you invite to your projects, only to provide the service. Do not upload material you do not have the rights to."
+        },
+        {
+          "title": "5. Fair use",
+          "text": "Do not use Choreion for unlawful activities, to get around the license limits or to harm the service."
+        },
+        {
+          "title": "6. Closing the account",
+          "text": "You can delete your account at any time from the Profile, after deleting the projects you own."
+        },
+        {
+          "title": "7. Changes",
+          "text": "These terms may change: if so, we will ask you to accept them again."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Privacy notice",
+      "sections": [
+        {
+          "title": "Controller",
+          "text": "[NAME, ADDRESS AND CONTACT OF THE CONTROLLER TO BE STATED]."
+        },
+        {
+          "title": "Data collected",
+          "text": "Name, email address, password (stored only as a non-reversible hash), when you accepted the terms and this notice, the content of your projects and the link between your account and your athlete in the projects you take part in. The server also logs technical information (IP address, date and time) for security."
+        },
+        {
+          "title": "Purposes and legal basis",
+          "text": "Providing the service (contract), sending the necessary emails (address confirmation, password recovery, invitations) and protecting the service from abuse (legitimate interest). We do not use your data for advertising and do not sell it."
+        },
+        {
+          "title": "Who sees your data",
+          "text": "The people of the projects you are part of see your name and email. The server provider and the email provider process them on our behalf."
+        },
+        {
+          "title": "Retention",
+          "text": "As long as you have an account. Deleting the account deletes your personal data, except what the law requires us to keep."
+        },
+        {
+          "title": "Your rights",
+          "text": "You can ask for access, correction, deletion, restriction, portability and object to the processing by writing to [CONTACT TO BE STATED]. You can also lodge a complaint with the data protection authority."
+        },
+        {
+          "title": "Cookies",
+          "text": "Choreion uses no profiling cookies or third-party tracking. The browser stores only what is needed to work (session, language, preferences)."
+        }
+      ]
+    }
+  },
+  "account": {
+    "deleteTitle": "Delete account",
+    "deleteHint": "The account and your personal data are deleted and cannot be recovered. First delete the projects you own.",
+    "delete": "Delete the account",
+    "deleteConfirm": "Delete permanently"
   }
 }

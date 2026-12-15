@@ -114,15 +114,15 @@ public class DocumentService {
                 projectService.readSettings(project)), athleteDocs, pieceDocs);
     }
 
-    /** Creates a brand-new project from a document (all ids regenerated). */
-    public Project createFrom(ProjectDocument document) {
-        return createFrom(document, Map.of());
+    /** Creates a brand-new project of {@code ownerId} from a document (all ids regenerated). */
+    public Project createFrom(UUID ownerId, ProjectDocument document) {
+        return createFrom(ownerId, document, Map.of());
     }
 
-    /** As {@link #createFrom(ProjectDocument)}, with the audio files of the archive (path → bytes). */
-    public Project createFrom(ProjectDocument document, Map<String, byte[]> media) {
+    /** As {@link #createFrom(UUID, ProjectDocument)}, with the audio files of the archive (path → bytes). */
+    public Project createFrom(UUID ownerId, ProjectDocument document, Map<String, byte[]> media) {
         validate(document);
-        Project project = new Project(UUID.randomUUID(), document.project().name().trim(),
+        Project project = new Project(UUID.randomUUID(), ownerId, document.project().name().trim(),
                 document.project().description(), projectService.writeSettings(document.project().settings().normalized()),
                 Instant.now(clock));
         projects.save(project);

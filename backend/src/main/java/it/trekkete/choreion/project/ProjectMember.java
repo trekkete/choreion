@@ -5,6 +5,8 @@ import java.util.UUID;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.IdClass;
 import jakarta.persistence.Table;
@@ -22,16 +24,24 @@ public class ProjectMember {
     @Column(name = "user_id")
     private UUID userId;
 
+    /** EDITOR or ATHLETE (the owner is not a member). */
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private ProjectRole role;
+
     protected ProjectMember() {
     }
 
-    public ProjectMember(UUID projectId, UUID userId) {
+    public ProjectMember(UUID projectId, UUID userId, ProjectRole role) {
         this.projectId = projectId;
         this.userId = userId;
+        this.role = role;
     }
 
     public UUID getProjectId() { return projectId; }
     public UUID getUserId() { return userId; }
+    public ProjectRole getRole() { return role; }
+    public void setRole(ProjectRole role) { this.role = role; }
 
     public record Key(UUID projectId, UUID userId) implements Serializable {
         public Key() {

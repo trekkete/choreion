@@ -57,3 +57,4 @@ choreion:
   # The edit lock expires after this long without heartbeats (closed browser).
   lock-ttl: ${CHOREION_LOCK_TTL:2m}
   password-reset-ttl: 1h
+  # Licenses (#42): free trial length (works as SILVER) and projects of the SILVER plan.
