@@ -18,6 +18,7 @@ const none: AppSettingsValues = {
   silverMaxProjects: null,
   adminAccessDays: null,
   inviteDays: null,
+  registrationEnabled: null,
 }
 const defaults: AppSettingsValues = {
   publicUrl: 'http://localhost:8080',
@@ -33,6 +34,7 @@ const defaults: AppSettingsValues = {
   silverMaxProjects: 1,
   adminAccessDays: 7,
   inviteDays: 14,
+  registrationEnabled: false,
 }
 const settings: AppSettings = {
   stored: { ...none, sessionMinutes: 90 },

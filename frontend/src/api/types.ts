@@ -28,6 +28,8 @@ export interface User {
   onboardingSeen: boolean
   /** Owner or editor of at least one project (#91). */
   editsProjects: boolean
+  /** False for a self-registered account not confirmed yet (#94). */
+  emailVerified: boolean
 }
 
 export interface LoginResponse {
@@ -79,6 +81,8 @@ export interface Plan {
   canCreate: boolean
   canImport: boolean
   overLimit: boolean
+  /** The free trial can still be started (once per account, without a license). */
+  trialAvailable: boolean
 }
 
 export interface Owner {
@@ -228,6 +232,7 @@ export interface AppSettingsValues {
   silverMaxProjects: number | null
   adminAccessDays: number | null
   inviteDays: number | null
+  registrationEnabled: boolean | null
 }
 
 export interface AppSettings {
@@ -261,6 +266,10 @@ export interface SystemInfo {
   version: string
   /** User guide site (CHOREION_GUIDE_URL), null if not configured. */
   guideUrl?: string | null
+  /** Public registration is open (#94). */
+  registrationEnabled?: boolean
+  /** Version of the terms of use and privacy notice to accept at registration. */
+  termsVersion?: string
 }
 
 // Licenses (#42, D76): admin management only for now.

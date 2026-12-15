@@ -6,11 +6,14 @@ import { AdminSmtpPage } from '../pages/admin/AdminSmtpPage'
 import { AdminUsersPage } from '../pages/admin/AdminUsersPage'
 import { ForgotPasswordPage } from '../pages/ForgotPasswordPage'
 import { InvitePage } from '../pages/InvitePage'
+import { LegalPage } from '../pages/LegalPage'
 import { LoginPage } from '../pages/LoginPage'
 import { ProfilePage } from '../pages/ProfilePage'
 import { ProjectPage } from '../pages/project/ProjectPage'
 import { ProjectsPage } from '../pages/ProjectsPage'
+import { RegisterPage } from '../pages/RegisterPage'
 import { ResetPasswordPage } from '../pages/ResetPasswordPage'
+import { VerifyEmailPage } from '../pages/VerifyEmailPage'
 import { AppLayout } from './AppLayout'
 import { RequireAdmin, RequireAuth } from './guards'
 
@@ -19,6 +22,10 @@ export const routes: RouteObject[] = [
   { path: '/forgot-password', element: <ForgotPasswordPage /> },
   { path: '/reset-password', element: <ResetPasswordPage /> },
   { path: '/invite/:code', element: <InvitePage /> },
+  { path: '/register', element: <RegisterPage /> },
+  { path: '/verify-email', element: <VerifyEmailPage /> },
+  { path: '/terms', element: <LegalPage doc="terms" /> },
+  { path: '/privacy', element: <LegalPage doc="privacy" /> },
   {
     element: (
       <RequireAuth>

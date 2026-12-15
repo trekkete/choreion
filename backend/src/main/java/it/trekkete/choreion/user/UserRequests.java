@@ -38,6 +38,26 @@ public final class UserRequests {
     public record Login(@NotBlank String email, @NotBlank String password) {
     }
 
+    /** Public registration (#94): terms and minimum age must be accepted; {@code next} = an invitation. */
+    public record Register(
+            @NotBlank @Email @Size(max = 320) String email,
+            @NotBlank @Size(max = 200) String fullName,
+            @NotBlank @Size(min = MIN_PASSWORD_LENGTH, max = 200) String password,
+            boolean acceptTerms,
+            boolean ageConfirmed,
+            @NotBlank @Size(max = 40) String termsVersion,
+            @Size(max = 200) String next) {
+    }
+
+    public record ResendVerification(@NotBlank @Email String email, @Size(max = 200) String next) {
+    }
+
+    public record VerifyEmail(@NotBlank @Size(max = 100) String token) {
+    }
+
+    public record DeleteAccount(@NotBlank String password) {
+    }
+
     public record PasswordResetRequest(@NotBlank @Email String email) {
     }
 

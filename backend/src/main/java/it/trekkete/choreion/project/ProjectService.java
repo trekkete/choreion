@@ -40,14 +40,15 @@ public class ProjectService {
     private final ProjectAccess access;
     private final AdminAccessService adminAccess;
     private final ProjectPlans plans;
+    private final it.trekkete.choreion.license.LicenseService licenses;
     private final EditLockService locks;
     private final JsonMapper json;
     private final Clock clock;
 
     public ProjectService(ProjectRepository projects, ProjectMemberRepository members,
             AthleteMappingRepository mappings, AthleteRepository athletes, UserRepository users,
-            ProjectAccess access, AdminAccessService adminAccess, ProjectPlans plans, EditLockService locks,
-            JsonMapper json, Clock clock) {
+            ProjectAccess access, AdminAccessService adminAccess, ProjectPlans plans, it.trekkete.choreion.license.LicenseService licenses,
+            EditLockService locks, JsonMapper json, Clock clock) {
         this.projects = projects;
         this.members = members;
         this.mappings = mappings;
@@ -56,6 +57,7 @@ public class ProjectService {
         this.access = access;
         this.adminAccess = adminAccess;
         this.plans = plans;
+        this.licenses = licenses;
         this.locks = locks;
         this.json = json;
         this.clock = clock;
@@ -124,7 +126,14 @@ public class ProjectService {
         ProjectPlans.OwnerPlan plan = plans.planOf(user.id());
         return new PlanDto(plan.entitlement().map(e -> e.plan()).orElse(null), plan.maxProjects(),
                 plan.entitlement().map(e -> e.endsAt()).orElse(null), plan.owned(), plan.active(),
-                plan.roomForOneMore(), plan.roomForOneMore() && plan.filesAllowed(), plan.overLimit());
+                plan.roomForOneMore(), plan.roomForOneMore() && plan.filesAllowed(), plan.overLimit(),
+                licenses.trialAvailable(user.id()));
+    }
+
+    /** The user starts the free trial (#94). */
+    public PlanDto startTrial(AuthUser user) {
+        licenses.startTrial(user.id());
+        return plan(user);
     }
 
     public ProjectSettings readSettings(Project p) {

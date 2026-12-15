@@ -227,12 +227,39 @@ export function ProjectsPage() {
 /** The user's plan (#92): what it allows and, over the limit, what to do. */
 function PlanSummary({ plan }: { plan: Plan }) {
   const { t, i18n } = useTranslation()
+  const trial = useApiMutation(() => projectApi.startTrial(), {
+    invalidate: [['plan'], ['projects']],
+    success: t('projects.plan.trialStarted'),
+  })
   if (plan.plan === null) {
-    return plan.ownedProjects > 0 ? (
-      <Alert severity="warning" sx={{ mb: 2 }}>
-        {t('projects.plan.none')}
-      </Alert>
-    ) : null
+    return (
+      <>
+        {plan.ownedProjects > 0 && (
+          <Alert severity="warning" sx={{ mb: 2 }}>
+            {t('projects.plan.none')}
+          </Alert>
+        )}
+        {plan.trialAvailable && (
+          <Alert
+            severity="info"
+            sx={{ mb: 2 }}
+            action={
+              <Button
+                color="inherit"
+                size="small"
+                variant="outlined"
+                disabled={trial.isPending}
+                onClick={() => trial.mutate(undefined)}
+              >
+                {t('projects.plan.startTrial')}
+              </Button>
+            }
+          >
+            {t('projects.plan.trialOffer')}
+          </Alert>
+        )}
+      </>
+    )
   }
   const name = t(`admin.licenses.plans.${plan.plan}`)
   const until = plan.endsAt

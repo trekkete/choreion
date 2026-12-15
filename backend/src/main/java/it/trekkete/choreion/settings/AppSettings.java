@@ -57,6 +57,9 @@ public class AppSettings {
     @Column(name = "invite_days")
     private Integer inviteDays;
 
+    @Column(name = "registration_enabled")
+    private Boolean registrationEnabled;
+
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
@@ -67,7 +70,7 @@ public class AppSettings {
     public AppSettingsDto.Values values() {
         return new AppSettingsDto.Values(publicUrl, guideUrl, sessionMinutes, lockTtlSeconds, passwordResetMinutes,
                 loginFailuresPerEmail, loginFailuresPerClient, resetRequestsPerEmail, audioMaxMb, trialDays, silverMaxProjects, adminAccessDays,
-                inviteDays);
+                inviteDays, registrationEnabled);
     }
 
     public void apply(AppSettingsDto.Values v, Instant now, UUID by) {
@@ -84,6 +87,7 @@ public class AppSettings {
         this.silverMaxProjects = v.silverMaxProjects();
         this.adminAccessDays = v.adminAccessDays();
         this.inviteDays = v.inviteDays();
+        this.registrationEnabled = v.registrationEnabled();
         this.updatedAt = now;
         this.updatedBy = by;
     }

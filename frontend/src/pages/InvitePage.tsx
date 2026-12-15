@@ -5,6 +5,7 @@ import { Link as RouterLink, useNavigate, useParams } from 'react-router'
 import { invitationApi } from '../api/endpoints'
 import { errorMessage } from '../app/errors'
 import { useApiMutation } from '../app/hooks'
+import { useSystemInfo } from '../app/useSystemInfo'
 import { useAuth } from '../auth/authStore'
 import { CenteredSpinner } from '../components/CenteredSpinner'
 import { AuthCard } from './AuthCard'
@@ -18,6 +19,7 @@ export function InvitePage() {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const { status, user } = useAuth()
+  const info = useSystemInfo()
   const preview = useQuery({
     queryKey: ['invitation', code],
     queryFn: () => invitationApi.preview(code),
@@ -93,9 +95,21 @@ export function InvitePage() {
               >
                 {t('invite.signIn')}
               </Button>
-              <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
-                {t('invite.noAccount')}
-              </Typography>
+              {info.data?.registrationEnabled ? (
+                <Button
+                  fullWidth
+                  component={RouterLink}
+                  to="/register"
+                  state={{ from: `/invite/${code}` }}
+                  sx={{ mt: 1 }}
+                >
+                  {t('invite.register')}
+                </Button>
+              ) : (
+                <Typography variant="body2" color="text.secondary" sx={{ mt: 2 }}>
+                  {t('invite.noAccount')}
+                </Typography>
+              )}
             </Box>
           )}
         </>

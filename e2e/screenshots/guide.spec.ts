@@ -4,7 +4,7 @@
 import { devices, type Page } from '@playwright/test'
 import { join } from 'node:path'
 import { Api } from '../support/api'
-import { ADMIN } from '../support/env'
+import { ADMIN, GUIDE_URL } from '../support/env'
 import { signIn, openProject, expect, test } from '../support/fixtures'
 import { translator, type Lang } from '../support/i18n'
 
@@ -142,6 +142,21 @@ const SHOTS: Shot[] = [
       })
       await page.goto(new URL(link).pathname)
       await page.getByRole('link', { name: t('invite.signIn') }).waitFor()
+    },
+  },
+  {
+    name: 'register',
+    device: 'mobile',
+    who: null,
+    run: async (page, t) => {
+      const owner = await Api.login(ADMIN.email, ADMIN.password)
+      await owner.call('PUT', '/admin/settings', { guideUrl: GUIDE_URL, registrationEnabled: true })
+      try {
+        await page.goto('/register')
+        await page.getByRole('button', { name: t('register.submit') }).waitFor()
+      } finally {
+        await owner.call('PUT', '/admin/settings', { guideUrl: GUIDE_URL })
+      }
     },
   },
   {

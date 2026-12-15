@@ -50,7 +50,10 @@
     "changePassword": "Cambia password",
     "currentPassword": "Password attuale",
     "passwordChanged": "Password cambiata",
-    "profile": "Profilo"
+    "profile": "Profilo",
+    "createAccount": "Crea un account",
+    "resendVerification": "Rimanda email",
+    "verificationResent": "Ti abbiamo mandato un nuovo link di conferma: controlla la posta (anche lo spam)."
   },
   "nav": {
     "projects": "Progetti",
@@ -109,7 +112,10 @@
       "unlimited_other": "{{count}} progetti attivi, senza limite",
       "usage": "{{active}} di {{max}} progetti attivi",
       "trialFiles": "Durante la prova non si possono importare o esportare file di progetto.",
-      "overLimit": "Il tuo piano consente {{max}} progetti attivi e ne hai {{active}}: finché non scegli quali tenere attivi (interruttore Attivo), i progetti sono in sola lettura."
+      "overLimit": "Il tuo piano consente {{max}} progetti attivi e ne hai {{active}}: finché non scegli quali tenere attivi (interruttore Attivo), i progetti sono in sola lettura.",
+      "trialOffer": "Vuoi creare i tuoi progetti? Prova Choreion gratis: la prova vale come il piano Silver.",
+      "startTrial": "Attiva la prova",
+      "trialStarted": "Prova attivata: ora puoi creare il tuo progetto"
     }
   },
   "admin": {
@@ -124,7 +130,8 @@
       "setPassword": "Imposta password",
       "passwordSet": "Password impostata",
       "deleteConfirm": "Eliminare l'utente {{name}}?",
-      "saved": "Utente salvato"
+      "saved": "Utente salvato",
+      "unverified": "Email da confermare"
     },
     "smtp": {
       "title": "Email (SMTP)",
@@ -195,6 +202,9 @@
     "settings": {
       "title": "Configurazione",
       "hint": "Impostazioni dell'applicazione, valide subito senza riavviare il server. Un campo vuoto usa il valore predefinito (dalla variabile d'ambiente del server, se c'è).",
+      "registration": "Registrazione",
+      "registrationEnabled": "Registrazione aperta a tutti",
+      "registrationEnabledHint": "Chiunque può creare un account dalla pagina di accesso, confermando l'email (serve l'SMTP configurato) e accettando termini e privacy. Prima di aprirla in produzione sostituisci i testi provvisori.",
       "addresses": "Indirizzi",
       "publicUrl": "Indirizzo pubblico dell'app",
       "publicUrlHint": "Usato nei link delle email (recupero password).",
@@ -498,7 +508,13 @@
     "invitation_expired": "Il link è scaduto",
     "invitation_revoked": "Il link è stato annullato",
     "invitation_athlete_taken": "L'atleta è già collegato a un'altra persona",
-    "invitation_unavailable": "Il progetto non è disponibile"
+    "invitation_unavailable": "Il progetto non è disponibile",
+    "email_not_verified": "Conferma prima il tuo indirizzo email con il link che ti abbiamo mandato.",
+    "registration_closed": "La registrazione non è aperta",
+    "registration_unavailable": "La registrazione al momento non è disponibile",
+    "terms_required": "Accetta i termini e conferma di avere almeno 14 anni",
+    "terms_outdated": "I termini sono cambiati: ricarica la pagina",
+    "trial_not_available": "La prova è già stata usata o hai già una licenza"
   },
   "editor": {
     "tools": {
@@ -846,6 +862,104 @@
       "ATHLETE_TAKEN": "Questo atleta è già collegato a un'altra persona.",
       "UNAVAILABLE": "Il progetto al momento non è disponibile.",
       "VALID": ""
+    },
+    "register": "Crea un account"
+  },
+  "register": {
+    "title": "Crea un account",
+    "closed": "La registrazione non è aperta: chiedi un account all'amministratore o a chi ti ha invitato.",
+    "toLogin": "Vai all'accesso",
+    "fullName": "Nome e cognome",
+    "acceptTerms": "Accetto i <terms>termini d'uso</terms> e ho letto l'<privacy>informativa sulla privacy</privacy>",
+    "ageConfirmed": "Ho almeno 14 anni",
+    "submit": "Registrati",
+    "haveAccount": "Hai già un account? Accedi",
+    "checkEmailTitle": "Controlla la posta",
+    "checkEmail": "Abbiamo mandato a {{email}} un link per confermare l'indirizzo. Aprilo per attivare l'account.",
+    "checkEmailHint": "Non arriva? Controlla lo spam. Il link vale 2 giorni; dalla pagina di accesso puoi farne rimandare uno."
+  },
+  "verify": {
+    "title": "Conferma email",
+    "done": "Indirizzo confermato: il tuo account è attivo.",
+    "signIn": "Accedi",
+    "continue": "Continua",
+    "invalid": "Il link non è valido.",
+    "invalidHint": "Il link può essere scaduto o già usato. Prova ad accedere: se l'account non è confermato potrai farti rimandare il link."
+  },
+  "legal": {
+    "draft": "BOZZA: testo provvisorio, da sostituire con quello definitivo prima di aprire la registrazione al pubblico.",
+    "version": "Versione {{version}}",
+    "terms": {
+      "title": "Termini d'uso",
+      "sections": [
+        {
+          "title": "1. Il servizio",
+          "text": "Choreion è un'applicazione web per progettare, consultare e provare le coreografie dei gruppi musici. Il servizio è offerto da [TITOLARE DA INDICARE]."
+        },
+        {
+          "title": "2. Account",
+          "text": "Per usare Choreion serve un account personale, con un indirizzo email confermato. Sei responsabile della riservatezza della tua password e di quello che succede con il tuo account. Devi avere almeno 14 anni."
+        },
+        {
+          "title": "3. Licenze e progetti",
+          "text": "Per creare progetti serve una licenza (prova, Silver o Gold). Alla scadenza della licenza i progetti non vengono cancellati ma restano in sola lettura per il proprietario e non sono più visibili agli altri membri."
+        },
+        {
+          "title": "4. Contenuti",
+          "text": "I contenuti che inserisci (progetti, brani, coreografie, audio) restano tuoi. Ci autorizzi a conservarli e a mostrarli alle persone che inviti nei tuoi progetti, al solo scopo di fornire il servizio. Non caricare materiale di cui non hai i diritti."
+        },
+        {
+          "title": "5. Uso corretto",
+          "text": "Non usare Choreion per attività illecite, per aggirare i limiti delle licenze o per compromettere il funzionamento del servizio."
+        },
+        {
+          "title": "6. Chiusura dell'account",
+          "text": "Puoi eliminare il tuo account in qualsiasi momento dal Profilo, dopo aver eliminato i progetti di cui sei proprietario."
+        },
+        {
+          "title": "7. Modifiche",
+          "text": "Questi termini possono cambiare: in quel caso te lo chiederemo di nuovo al primo accesso utile."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Informativa sulla privacy",
+      "sections": [
+        {
+          "title": "Titolare del trattamento",
+          "text": "[NOME, INDIRIZZO E CONTATTO DEL TITOLARE DA INDICARE]."
+        },
+        {
+          "title": "Dati raccolti",
+          "text": "Nome, indirizzo email, password (salvata solo in forma cifrata non reversibile), data di accettazione di termini e informativa, i contenuti dei progetti e il collegamento tra il tuo account e il tuo atleta nei progetti a cui partecipi. Il server registra inoltre informazioni tecniche (indirizzo IP, data e ora) per la sicurezza."
+        },
+        {
+          "title": "Finalità e base giuridica",
+          "text": "Fornire il servizio (esecuzione del contratto), mandarti le email necessarie (conferma dell'indirizzo, recupero password, inviti) e proteggere il servizio da abusi (legittimo interesse). Non usiamo i tuoi dati per pubblicità e non li vendiamo."
+        },
+        {
+          "title": "Chi vede i tuoi dati",
+          "text": "Le persone dei progetti di cui fai parte vedono il tuo nome e la tua email. Il fornitore del server e quello del servizio email li trattano per nostro conto."
+        },
+        {
+          "title": "Conservazione",
+          "text": "Finché hai un account. Eliminando l'account cancelliamo i tuoi dati personali, salvo quelli che la legge ci obbliga a conservare."
+        },
+        {
+          "title": "I tuoi diritti",
+          "text": "Puoi chiedere accesso, rettifica, cancellazione, limitazione, portabilità e opporti al trattamento scrivendo a [CONTATTO DA INDICARE]. Puoi anche presentare reclamo al Garante per la protezione dei dati personali."
+        },
+        {
+          "title": "Cookie",
+          "text": "Choreion non usa cookie di profilazione né strumenti di tracciamento di terze parti. Nel browser salva solo quanto serve a funzionare (sessione, lingua, preferenze)."
+        }
+      ]
     }
+  },
+  "account": {
+    "deleteTitle": "Elimina account",
+    "deleteHint": "L'account e i tuoi dati personali vengono cancellati e non si possono recuperare. Prima elimina i progetti di cui sei proprietario.",
+    "delete": "Elimina l'account",
+    "deleteConfirm": "Elimina definitivamente"
   }
 }

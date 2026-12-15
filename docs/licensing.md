@@ -1,7 +1,8 @@
 # Licenze — progetto
 
-Stato: **in preparazione** sul branch `feature/licensing` (#42), da non unire finché le fasi 2–3 non
-sono pronte. Decisioni D76, D77, D87. I **pagamenti sono rimandati** (Q30 aperta): per ora i piani si
+Stato: fasi 1–5 pronte sul branch `feature/licensing` (#42, PR a catena #95–#98), da unire quando
+l'utente lo chiede; prima di aprire la registrazione in produzione servono i testi definitivi di
+termini e privacy (`docs/legal-production.md`). Decisioni D76, D77, D87. I **pagamenti sono rimandati** (Q30 aperta): per ora i piani si
 ottengono con la prova o da una licenza manuale dell'admin. Aspetti legali e fiscali da chiarire prima
 di aprire la registrazione in produzione: `docs/legal-production.md`.
 
@@ -69,7 +70,7 @@ non valido se l'atleta è già collegato. Inviti come editor con un link separat
 | 2. Proprietà e ruoli per progetto (#91, fatta) | `projects.owner_id`; ruoli per progetto; `ProjectAccess` basato su di essi; admin senza accesso ai progetti altrui salvo richiesta approvata (con registro); migrazione degli utenti esistenti (V8) | — |
 | 3. Limiti (#92, fatta, D90) | creare progetti solo con licenza attiva, entro il limite; import/export non in prova; progetti bloccati (sola lettura per il proprietario, invisibili agli atleti, niente export) | fase 2 |
 | 4. Inviti (#93, fatta, D91) | entità `Invitation`; link `/invito/<codice>`; accettazione con account esistente o nuovo; generazione dal dialogo Utenti e atleti | fase 2 |
-| 5. Registrazione e prova | registrazione pubblica con verifica dell'email, limiti contro gli abusi, età minima, termini e privacy con accettazione registrata, eliminazione dell'account; pulsante "Attiva la prova" (una per account) | fase 3, `legal-production.md` |
+| 5. Registrazione e prova (#94, fatta, D92) | registrazione pubblica con verifica dell'email, limiti contro gli abusi, età minima, termini e privacy con accettazione registrata, eliminazione dell'account; pulsante "Attiva la prova" (una per account) | fase 3, `legal-production.md` |
 | 6. Pagamenti | fornitore esterno, webhook che creano/aggiornano licenze `PAYMENT`, prova con carta | Q30, `legal-production.md` |
 | 7. "Piano e fatturazione" | piano attuale, scadenza, progetti usati/disponibili, cambio piano, disdetta | fase 6 |
 

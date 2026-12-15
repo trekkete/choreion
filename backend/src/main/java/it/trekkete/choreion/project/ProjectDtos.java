@@ -34,7 +34,8 @@ public final class ProjectDtos {
      * they own and how many are active, and what they may do now.
      */
     public record PlanDto(it.trekkete.choreion.license.LicensePlan plan, Integer maxProjects, Instant endsAt,
-            long ownedProjects, long activeProjects, boolean canCreate, boolean canImport, boolean overLimit) {
+            long ownedProjects, long activeProjects, boolean canCreate, boolean canImport, boolean overLimit,
+            boolean trialAvailable) {
     }
 
     public record OwnerDto(UUID id, String fullName, String email) {

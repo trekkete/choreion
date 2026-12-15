@@ -81,6 +81,8 @@ public class PasswordResetService {
                 .orElseThrow(() -> ApiException.badRequest("invalid_token", "Invalid or expired token"));
         stored.markUsed(now);
         userService.setPassword(stored.getUserId(), newPassword);
+        // The link reached the address: it counts as confirmed (#94).
+        users.findById(stored.getUserId()).filter(u -> !u.isEmailVerified()).ifPresent(u -> u.setEmailVerifiedAt(now));
     }
 
     /** Daily removal of tokens that can no longer be used. */

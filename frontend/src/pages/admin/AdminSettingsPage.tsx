@@ -1,4 +1,13 @@
-import { Alert, Box, Button, Paper, TextField, Typography } from '@mui/material'
+import {
+  Alert,
+  Box,
+  Button,
+  FormControlLabel,
+  Paper,
+  Switch,
+  TextField,
+  Typography,
+} from '@mui/material'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -9,10 +18,14 @@ import { CenteredSpinner } from '../../components/CenteredSpinner'
 import { HelpLink } from '../../help/HelpLink'
 
 type Key = keyof AppSettingsValues
-type Field = { key: Key; type: 'url' } | { key: Key; type: 'number'; min: number; max: number }
+type Field =
+  | { key: Key; type: 'url' }
+  | { key: Key; type: 'boolean' }
+  | { key: Key; type: 'number'; min: number; max: number }
 
 /** Fields by section; ranges as validated by the backend (AppSettingsDto). */
 const SECTIONS: Array<{ id: string; fields: Field[] }> = [
+  { id: 'registration', fields: [{ key: 'registrationEnabled', type: 'boolean' }] },
   {
     id: 'addresses',
     fields: [
@@ -55,6 +68,7 @@ const HINTS: Partial<Record<Key, string>> = {
   silverMaxProjects: 'silverMaxProjectsHint',
   adminAccessDays: 'adminAccessDaysHint',
   inviteDays: 'inviteDaysHint',
+  registrationEnabled: 'registrationEnabledHint',
 }
 const URL_PATTERN = /^https?:\/\/\S+$/
 
@@ -82,7 +96,7 @@ function SettingsForm({ initial }: { initial: AppSettings }) {
 
   const errorOf = (f: Field): string | null => {
     const raw = values[f.key].trim()
-    if (raw === '') return null
+    if (raw === '' || f.type === 'boolean') return null
     if (f.type === 'url') return URL_PATTERN.test(raw) ? null : t('admin.settings.invalidUrl')
     const n = Number(raw)
     return Number.isInteger(n) && n >= f.min && n <= f.max
@@ -97,7 +111,9 @@ function SettingsForm({ initial }: { initial: AppSettings }) {
         Object.fromEntries(
           fields.map((f) => {
             const raw = values[f.key].trim()
-            return [f.key, raw === '' ? null : f.type === 'number' ? Number(raw) : raw]
+            if (raw === '') return [f.key, null]
+            if (f.type === 'boolean') return [f.key, raw === 'true']
+            return [f.key, f.type === 'number' ? Number(raw) : raw]
           }),
         ) as unknown as AppSettingsValues,
       ),
@@ -136,6 +152,25 @@ function SettingsForm({ initial }: { initial: AppSettings }) {
           {section.fields.map((f) => {
             const error = errorOf(f)
             const hint = HINTS[f.key]
+            if (f.type === 'boolean') {
+              const on =
+                values[f.key] === '' ? initial.defaults[f.key] === true : values[f.key] === 'true'
+              return (
+                <Box key={f.key}>
+                  <FormControlLabel
+                    control={
+                      <Switch checked={on} onChange={(e) => set(f.key, String(e.target.checked))} />
+                    }
+                    label={t(`admin.settings.${f.key}`)}
+                  />
+                  {hint && (
+                    <Typography variant="body2" color="text.secondary">
+                      {t(`admin.settings.${hint}`)}
+                    </Typography>
+                  )}
+                </Box>
+              )
+            }
             return (
               <Box key={f.key} sx={{ display: 'flex', gap: 1, alignItems: 'flex-start' }}>
                 <TextField
@@ -148,7 +183,7 @@ function SettingsForm({ initial }: { initial: AppSettings }) {
                   slotProps={{
                     inputLabel: { shrink: true },
                     htmlInput:
-                      f.type === 'number'
+                      'min' in f
                         ? { inputMode: 'numeric', min: f.min, max: f.max }
                         : { inputMode: 'url' },
                   }}

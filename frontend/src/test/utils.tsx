@@ -54,6 +54,7 @@ export const ADMIN: User = {
   createdAt: '2026-01-01T00:00:00Z',
   onboardingSeen: true,
   editsProjects: true,
+  emailVerified: true,
 }
 /** An editor of some project (#91: no global editor role any more). */
 export const EDITOR: User = {

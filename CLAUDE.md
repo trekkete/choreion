@@ -119,7 +119,10 @@ iniziale di un atleta in una coreografia è la sua posizione finale nella coreog
 ## Ruoli e permessi
 
 Login con **email + password**; recupero password via email, SMTP configurato dall'admin da
-interfaccia. Nessuna registrazione pubblica (arriverà con le licenze, #94).
+interfaccia. **Registrazione pubblica** (#94, D92) solo se l'admin la apre in Configurazione: conferma
+dell'email obbligatoria, accettazione di termini e privacy (pagine `/terms` e `/privacy`, testi in
+i18n `legal.*`, **provvisori**; cambiandoli va cambiato `user/Terms.VERSION`) e dei 14 anni; l'utente
+avvia da sé la prova ed elimina da sé l'account (Profilo).
 
 Ruoli **per progetto** (#91, licenze fase 2; piano completo in `docs/licensing.md`). Il ruolo globale
 è solo `ADMIN` (piattaforma) o `USER`.
