@@ -272,6 +272,11 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
       come si muove il gruppo, tutte confermate: in blocco e poi ognuno al suo posto; ognuno dritto al
       suo posto; a sottogruppi; in fila/a serpente; a onda (partenze sfalsate); rotazione su perno /
       cancello; a specchio; a ventaglio; incrocio di due file. Percorsi verificati dal suggeritore.
+- [ ] **Coreografie in bozza** (#108, Backlog; richiesta 2026-12-16): una coreografia segnata come bozza la
+      vedono e modificano solo proprietario ed editor; gli atleti non la vedono finché non è pubblicata
+      (filtrata nel backend). Da decidere: continuità per gli atleti (proposta: il brano per loro si ferma
+      prima della prima bozza), bozza anche di un brano intero, esportazioni e versioni, pulsante
+      "Pubblica" ed eventuale avviso agli atleti.
 
 ## Idee per dopo (non in scope v1)
 
