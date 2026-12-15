@@ -123,6 +123,19 @@ class RegistrationIntegrationTests extends IntegrationTest {
         assertThat(started.json().path("canCreate").asBoolean()).isTrue();
         assertThat(started.json().path("trialAvailable").asBoolean()).isFalse();
         assertThat(post("/api/projects/plan/trial", user.token(), null).code()).isEqualTo("trial_not_available");
+        // The admin sees it as started by the user, and can manage it.
+        Response listed = get("/api/admin/licenses", adminToken());
+        String trialId = null;
+        for (var l : listed.json()) {
+            if (l.path("userId").asString().equals(user.id().toString())) {
+                assertThat(l.path("source").asString()).isEqualTo("SELF");
+                trialId = l.path("id").asString();
+            }
+        }
+        assertThat(trialId).isNotNull();
+        assertThat(post("/api/admin/licenses/" + trialId + "/revoke", adminToken(), null).status()).isEqualTo(200);
+        assertThat(get("/api/projects/plan", user.token()).json().path("plan").isNull()).isTrue();
+        grantLicense(user.id(), "SILVER", 1);
 
         UUID project = createProject(user.token());
         assertThat(post("/api/auth/delete-account", user.token(), Map.of("password", "wrong-password")).code())

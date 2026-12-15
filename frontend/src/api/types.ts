@@ -283,7 +283,7 @@ export interface License {
   userEmail: string | null
   userFullName: string | null
   plan: LicensePlan
-  source: 'MANUAL' | 'PAYMENT'
+  source: 'MANUAL' | 'PAYMENT' | 'SELF'
   status: LicenseStatus
   /** Effective limit (null = unlimited). */
   maxProjects: number | null

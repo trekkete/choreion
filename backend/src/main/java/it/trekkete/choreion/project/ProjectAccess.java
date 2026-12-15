@@ -43,11 +43,20 @@ public class ProjectAccess {
      * access. Others get 404 so project ids are not disclosed.
      */
     public Project requireView(AuthUser user, UUID projectId) {
-        Project project = projects.findById(projectId).orElseThrow(() -> ApiException.notFound("Project"));
+        Project project = projects.findById(projectId).orElseThrow(ProjectAccess::unavailable);
         if (!canSee(roleOf(user, project), plans.blockReason(project))) {
-            throw ApiException.notFound("Project");
+            throw unavailable();
         }
         return project;
+    }
+
+    /**
+     * The project does not exist or the user may not see it (any more): one answer for both, so
+     * that ids are not disclosed. Its own code lets the app say "you no longer have access" and leave
+     * the project page instead of a generic "not found".
+     */
+    public static ApiException unavailable() {
+        return new ApiException(HttpStatus.NOT_FOUND, "project_unavailable", "Project not found");
     }
 
     /** Owner, editors and admins with an approved access, while the project is not blocked. */

@@ -44,6 +44,7 @@ import { usePlayback } from '../../playback/playbackStore'
 import { AthletesPanel } from './AthletesPanel'
 import { AdminAccessDialog } from './dialogs/AdminAccessDialog'
 import { MembersDialog } from './dialogs/MembersDialog'
+import { ACCESS_CHECK_MS, useProjectAccessGuard } from './useProjectAccessGuard'
 import { RenameDialog } from './dialogs/RenameDialog'
 import { SettingsDialog } from './dialogs/SettingsDialog'
 import { VersionsDialog } from './dialogs/VersionsDialog'
@@ -94,9 +95,13 @@ export function ProjectPage() {
     useEditor.getState().reset()
   }, [projectId, reset])
 
+  useProjectAccessGuard(projectId)
+  // Checked again regularly and when the window gets the focus: a revoked access shows up at once.
   const project = useQuery({
     queryKey: ['project', projectId],
     queryFn: () => projectApi.get(projectId),
+    refetchInterval: ACCESS_CHECK_MS,
+    refetchOnWindowFocus: true,
   })
   const document = useQuery({
     queryKey: ['document', projectId],
@@ -120,6 +125,16 @@ export function ProjectPage() {
   }, [projectId, myAthleteLoaded, myAthleteId, role])
 
   const canEdit = project.data?.access === 'EDIT'
+  // Edit rights lost while the page is open (made athlete, project blocked): say so, back to playback.
+  const hadEdit = useRef<boolean | null>(null)
+  useEffect(() => {
+    if (!project.data) return
+    if (hadEdit.current === true && !canEdit) {
+      notify(t('project.editLost'), 'warning')
+      setMode('playback')
+    }
+    hadEdit.current = canEdit
+  }, [project.data, canEdit, setMode, t])
   const owner = role === 'OWNER'
   const canForceRelease = role === 'OWNER' || role === 'ADMIN'
   const editAllowed = canEdit && isDesktop

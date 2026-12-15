@@ -15,6 +15,12 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
   approva o rifiuta da **⋮ → Accessi dell'amministrazione**; l'accesso dura 7 giorni (impostabile in
   Configurazione), si può revocare e tutto resta nello storico.
 - Un utente proprietario di progetti non si può eliminare finché i progetti esistono.
+- Se mentre un progetto è aperto si perde l'accesso (accesso amministrativo revocato, rimossi dal
+  progetto, progetto bloccato o eliminato), entro pochi secondi compare un messaggio che lo spiega e si
+  torna all'elenco dei progetti, invece di un generico "elemento non trovato" alla prima azione. Se
+  invece si perde solo il permesso di modifica, un avviso lo dice e si torna in riproduzione.
+- Le prove attivate dagli utenti compaiono nelle Licenze come "Attivata dall'utente" e l'amministratore
+  può modificarle o revocarle.
 
 ### Aggiunto
 - **Licenze**: pagina **Amministrazione → Licenze** per assegnare a mano licenze di prova, Silver e
