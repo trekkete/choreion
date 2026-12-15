@@ -26,13 +26,13 @@ altrimenti). Un progetto non visibile risponde `404`.
 
 | Metodo | Percorso | Note |
 |---|---|---|
-| GET/POST | `/admin/users` | crea: `{email, fullName, role, password}` |
+| GET/POST | `/admin/users` | crea: `{email, fullName, role, password}`; `role` = `ADMIN` o `USER` (#91); le risposte hanno `editsProjects` (proprietario o editor di almeno un progetto) |
 | PUT | `/admin/users/{id}` | `{email, fullName, role, enabled}` |
 | PUT | `/admin/users/{id}/password` | `{password}` |
-| DELETE | `/admin/users/{id}` | |
+| DELETE | `/admin/users/{id}` | `user_owns_projects` se è proprietario di progetti |
 | GET/PUT | `/admin/smtp` | la password non viene mai restituita (`hasPassword`) |
 | POST | `/admin/smtp/test` | `{to}` invia un'email di prova |
-| GET/PUT | `/admin/settings` | configurazione (#51): `{stored, defaults, effective, updatedAt}`; PUT con i valori (`null` = predefinito): `publicUrl`, `guideUrl`, `sessionMinutes` 15–43200, `lockTtlSeconds` 30–3600, `passwordResetMinutes` 10–10080, `loginFailuresPerEmail` 3–100, `loginFailuresPerClient` 5–1000, `resetRequestsPerEmail` 1–20, `audioMaxMb` 1–45 |
+| GET/PUT | `/admin/settings` | configurazione (#51): `{stored, defaults, effective, updatedAt}`; PUT con i valori (`null` = predefinito): `publicUrl`, `guideUrl`, `sessionMinutes` 15–43200, `lockTtlSeconds` 30–3600, `passwordResetMinutes` 10–10080, `loginFailuresPerEmail` 3–100, `loginFailuresPerClient` 5–1000, `resetRequestsPerEmail` 1–20, `audioMaxMb` 1–45, `trialDays` 1–365, `silverMaxProjects` 1–100, `adminAccessDays` 1–90 |
 
 ### Licenze (solo ADMIN, in preparazione: #42, D76)
 
@@ -45,24 +45,41 @@ altrimenti). Un progetto non visibile risponde `404`.
 | PUT | `/admin/licenses/{id}` | `{plan, startsAt, endsAt?, maxProjects?, note?}`, solo licenze manuali |
 | POST | `/admin/licenses/{id}/revoke` | termina subito una licenza manuale |
 
+### Progetti degli altri (solo ADMIN, D89)
+
+| Metodo | Percorso | Note |
+|---|---|---|
+| GET | `/admin/projects` | tutti i progetti senza contenuto: nome, proprietario, numero di persone, `myRole`, `myRequest` |
+| POST | `/admin/projects/{id}/access-requests` | `{reason}` chiede l'accesso al proprietario (email se l'SMTP è configurato) |
+| DELETE | `/admin/access-requests/{requestId}` | ritira la richiesta o chiude l'accesso |
+
 ## Progetti
+
+Ruoli per progetto (#91): `OWNER` (proprietario), `EDITOR`, `ATHLETE`, `ADMIN` (amministratore con accesso
+approvato dal proprietario, D89). VIEW = qualunque ruolo; EDIT = tutti tranne `ATHLETE`; OWNER = solo il
+proprietario. Chi non ha un ruolo riceve 404.
 
 | Metodo | Percorso | Accesso |
 |---|---|---|
-| GET | `/projects` | i propri (admin: tutti), con `access` |
-| POST | `/projects` | admin |
+| GET | `/projects` | quelli in cui si ha un ruolo, con `access`, `role`, `owner`, `adminAccessUntil`, `pendingAccessRequests` |
+| POST | `/projects` | admin (chi crea è il proprietario) |
 | GET | `/projects/{id}` | VIEW |
 | PUT | `/projects/{id}` | EDIT + lock (nome, descrizione) |
 | PUT | `/projects/{id}/settings` | EDIT + lock |
-| DELETE | `/projects/{id}` | admin |
+| DELETE | `/projects/{id}` | OWNER |
 | GET | `/projects/{id}/document` | VIEW: tutto il contenuto in una chiamata |
-| GET | `/projects/{id}/members` | EDIT, con l'atleta mappato |
-| PUT/DELETE | `/projects/{id}/members/{userId}` | admin |
+| GET | `/projects/{id}/members` | EDIT: proprietario e membri con ruolo e atleta mappato |
+| POST | `/projects/{id}/members` | OWNER: `{email, role}` (`EDITOR`/`ATHLETE`) di un account esistente; `user_not_found`, `already_member` |
+| PUT | `/projects/{id}/members/{userId}/role` | OWNER: `{role}` |
+| DELETE | `/projects/{id}/members/{userId}` | OWNER |
 | PUT/DELETE | `/projects/{id}/members/{userId}/athlete` | EDIT, `{athleteId}` |
 | GET | `/projects/{id}/my-athlete` | VIEW |
 | GET | `/projects/{id}/lock` | VIEW: stato del lock |
 | POST | `/projects/{id}/lock` | EDIT: acquisisce o rinnova (heartbeat) |
-| DELETE | `/projects/{id}/lock[?force=true]` | rilascia; `force` solo admin |
+| DELETE | `/projects/{id}/lock[?force=true]` | rilascia; `force` solo proprietario o admin con accesso |
+| GET | `/projects/{id}/access-requests` | OWNER: `{requests, log, approvalDays}` degli accessi dell'amministrazione |
+| POST | `/projects/{id}/access-requests/{requestId}/approve` \| `/deny` | OWNER |
+| DELETE | `/projects/{id}/access-requests/{requestId}` | OWNER: revoca un accesso in corso |
 
 ## Contenuto (lettura VIEW, scrittura EDIT + lock)
 

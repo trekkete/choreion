@@ -19,7 +19,8 @@ import it.trekkete.choreion.user.UserRepository;
 /**
  * One editor at a time per project (decision D24/D39). The lock is acquired when entering editor
  * mode, kept alive by heartbeats, released when switching to playback or logging out, and expires
- * after {@code choreion.lock-ttl} without heartbeats (closed browser). Admins can force-release it.
+ * after {@code choreion.lock-ttl} without heartbeats (closed browser). The owner (or an admin with an
+ * approved access) can force-release it.
  */
 @Service
 @Transactional
@@ -58,17 +59,23 @@ public class EditLockService {
     }
 
     public void release(AuthUser user, UUID projectId, boolean force) {
-        access.requireView(user, projectId);
+        Project project = access.requireView(user, projectId);
         locks.findById(projectId).ifPresent(lock -> {
             if (lock.getUserId().equals(user.id())) {
                 locks.delete(lock);
             } else if (force) {
-                if (!user.isAdmin()) {
+                ProjectRole role = access.roleOf(user, project);
+                if (role != ProjectRole.OWNER && role != ProjectRole.ADMIN) {
                     throw ApiException.forbidden();
                 }
                 locks.delete(lock);
             }
         });
+    }
+
+    /** When a member loses the right to edit. */
+    public void releaseIfHeldBy(UUID projectId, UUID userId) {
+        locks.findById(projectId).filter(l -> l.getUserId().equals(userId)).ifPresent(locks::delete);
     }
 
     public void releaseAll(UUID userId) {

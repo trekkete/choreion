@@ -1,10 +1,12 @@
 package it.trekkete.choreion.user;
 
+/**
+ * Platform role. What a user may do on a project depends on their role in that project
+ * ({@link it.trekkete.choreion.project.ProjectRole}, #91).
+ */
 public enum Role {
-    /** Everything: projects, users, assignments, plus editor powers on every project. */
+    /** Users, licenses and configuration; projects of others only with the owner's approval. */
     ADMIN,
-    /** Full content rights on the projects they are assigned to. */
-    EDITOR,
-    /** Read-only playback of assigned projects. */
+    /** Everyone else. */
     USER
 }

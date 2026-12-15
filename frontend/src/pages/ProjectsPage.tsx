@@ -109,6 +109,11 @@ export function ProjectsPage() {
                       {project.description}
                     </Typography>
                   )}
+                  {project.role !== 'OWNER' && (
+                    <Typography variant="caption" color="text.secondary" component="div">
+                      {t('projects.ownedBy', { name: project.owner.fullName })}
+                    </Typography>
+                  )}
                   <Typography variant="caption" color="text.secondary">
                     {t('projects.updatedAt', {
                       date: new Date(project.updatedAt).toLocaleString(i18n.language),
@@ -119,12 +124,19 @@ export function ProjectsPage() {
               <CardActions>
                 <Chip
                   size="small"
-                  label={t(`projects.access.${project.access}`)}
+                  label={t(`projectRoles.${project.role}`)}
                   color={project.access === 'EDIT' ? 'primary' : 'default'}
                   variant="outlined"
                 />
+                {project.pendingAccessRequests > 0 && (
+                  <Chip
+                    size="small"
+                    color="warning"
+                    label={t('projects.accessRequests', { count: project.pendingAccessRequests })}
+                  />
+                )}
                 <Box sx={{ flex: 1 }} />
-                {admin && (
+                {project.role === 'OWNER' && (
                   <Tooltip title={t('common.delete')}>
                     <IconButton size="small" onClick={() => setToDelete(project)}>
                       <DeleteIcon fontSize="small" />

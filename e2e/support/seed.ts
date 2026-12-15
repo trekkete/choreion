@@ -49,7 +49,8 @@ export interface SeedState {
 }
 
 async function ensureUser(admin: Api, key: UserKey) {
-  const spec = USERS[key]
+  const { email, fullName } = USERS[key]
+  const spec = { email, fullName, role: 'USER' }
   const users = await admin.get<Array<{ id: string; email: string }>>('/admin/users')
   const existing = users.find((u) => u.email === spec.email)
   if (existing) {
@@ -127,7 +128,10 @@ export default async function seed() {
   const users = {} as SeedState['users']
   for (const key of Object.keys(USERS) as UserKey[]) {
     users[key] = await ensureUser(admin, key)
-    await admin.call('PUT', p(`/members/${users[key].id}`))
+    await admin.call('POST', p('/members'), {
+      email: USERS[key].email,
+      role: USERS[key].projectRole,
+    })
   }
   await admin.call('PUT', p(`/members/${users.athlete.id}/athlete`), {
     athleteId: athletes[MAPPED_ATHLETE],

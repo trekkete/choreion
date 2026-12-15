@@ -23,6 +23,10 @@ import type {
   License,
   LicenseRequest,
   LicenseSettings,
+  AccessOverview,
+  AccessRequest,
+  AdminProject,
+  MemberRole,
 } from './types'
 
 const p = (projectId: string) => `/projects/${projectId}`
@@ -82,6 +86,14 @@ export const adminApi = {
   updateLicense: (id: string, body: LicenseRequest) =>
     api<License>(`/admin/licenses/${id}`, { method: 'PUT', body }),
   revokeLicense: (id: string) => api<License>(`/admin/licenses/${id}/revoke`, { method: 'POST' }),
+  projects: () => api<AdminProject[]>('/admin/projects'),
+  requestAccess: (projectId: string, reason: string) =>
+    api<AccessRequest>(`/admin/projects/${projectId}/access-requests`, {
+      method: 'POST',
+      body: { reason },
+    }),
+  withdrawAccess: (requestId: string) =>
+    api<void>(`/admin/access-requests/${requestId}`, { method: 'DELETE' }),
 }
 
 export const projectApi = {
@@ -97,8 +109,17 @@ export const projectApi = {
   document: (id: string) => api<ProjectDocument>(`${p(id)}/document`),
 
   members: (id: string) => api<Member[]>(`${p(id)}/members`),
-  addMember: (id: string, userId: string) =>
-    api<void>(`${p(id)}/members/${userId}`, { method: 'PUT' }),
+  addMember: (id: string, email: string, role: MemberRole) =>
+    api<Member>(`${p(id)}/members`, { method: 'POST', body: { email, role } }),
+  setMemberRole: (id: string, userId: string, role: MemberRole) =>
+    api<void>(`${p(id)}/members/${userId}/role`, { method: 'PUT', body: { role } }),
+  accessRequests: (id: string) => api<AccessOverview>(`${p(id)}/access-requests`),
+  approveAccess: (id: string, requestId: string) =>
+    api<void>(`${p(id)}/access-requests/${requestId}/approve`, { method: 'POST' }),
+  denyAccess: (id: string, requestId: string) =>
+    api<void>(`${p(id)}/access-requests/${requestId}/deny`, { method: 'POST' }),
+  revokeAccess: (id: string, requestId: string) =>
+    api<void>(`${p(id)}/access-requests/${requestId}`, { method: 'DELETE' }),
   removeMember: (id: string, userId: string) =>
     api<void>(`${p(id)}/members/${userId}`, { method: 'DELETE' }),
   mapAthlete: (id: string, userId: string, athleteId: string) =>

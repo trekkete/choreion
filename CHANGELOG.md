@@ -5,6 +5,22 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 ## [Unreleased]
 
+### Cambiato
+- **Ruoli per progetto** (#91): ogni progetto ha un **proprietario** (chi lo crea) che aggiunge le
+  persone per email come **editor** o **atleti**, ne cambia il ruolo e le toglie. Il ruolo globale
+  "Editor" non esiste più: gli editor esistenti diventano editor dei progetti a cui erano assegnati, gli
+  utenti atleti, e i progetti esistenti passano al primo amministratore.
+- **Gli amministratori non vedono più i progetti degli altri**: da **Amministrazione → Tutti i
+  progetti** ne vedono nome e proprietario e possono chiedere l'accesso con un motivo. Il proprietario
+  approva o rifiuta da **⋮ → Accessi dell'amministrazione**; l'accesso dura 7 giorni (impostabile in
+  Configurazione), si può revocare e tutto resta nello storico.
+- Un utente proprietario di progetti non si può eliminare finché i progetti esistono.
+
+### Aggiunto
+- **Licenze** (in preparazione): pagina **Amministrazione → Licenze** per assegnare a mano licenze di
+  prova, Silver e Gold; durata della prova e progetti Silver in **Configurazione**. Non limitano ancora
+  nulla.
+
 ## [1.9.0] — 2026-12-14
 
 ### Cambiato

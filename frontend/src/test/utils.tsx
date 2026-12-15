@@ -53,13 +53,15 @@ export const ADMIN: User = {
   enabled: true,
   createdAt: '2026-01-01T00:00:00Z',
   onboardingSeen: true,
+  editsProjects: true,
 }
+/** An editor of some project (#91: no global editor role any more). */
 export const EDITOR: User = {
   ...ADMIN,
   id: 'u-editor',
   email: 'editor@test.local',
   fullName: 'Edo Editor',
-  role: 'EDITOR',
+  role: 'USER',
 }
 export const BASE_USER: User = {
   ...ADMIN,
@@ -67,6 +69,7 @@ export const BASE_USER: User = {
   email: 'user@test.local',
   fullName: 'Ugo User',
   role: 'USER',
+  editsProjects: false,
 }
 
 /** Renders a component with the providers it may need (query client, theme, i18n). */

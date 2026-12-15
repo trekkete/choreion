@@ -60,11 +60,11 @@
     "menu": "Menu",
     "licenses": "Licenses",
     "guide": "Guide",
-    "settings": "Configuration"
+    "settings": "Configuration",
+    "allProjects": "All projects"
   },
   "roles": {
     "ADMIN": "Administrator",
-    "EDITOR": "Editor",
     "USER": "User"
   },
   "categories": {
@@ -91,10 +91,9 @@
     "created": "Project created",
     "deleteConfirm": "Delete project \"{{name}}\" and all its content? This cannot be undone.",
     "updatedAt": "Updated {{date}}",
-    "access": {
-      "VIEW": "Read only",
-      "EDIT": "Edit"
-    }
+    "ownedBy": "By {{name}}",
+    "accessRequests_one": "1 access request",
+    "accessRequests_other": "{{count}} access requests"
   },
   "admin": {
     "users": {
@@ -195,6 +194,8 @@
       "loginFailuresPerEmail": "Failed sign-ins per account (in 15 minutes)",
       "loginFailuresPerClient": "Failed sign-ins per device (in 15 minutes)",
       "resetRequestsPerEmail": "Password recovery requests per account (in an hour)",
+      "adminAccessDays": "Length of an admin access (days)",
+      "adminAccessDaysHint": "How long an administrator can open someone else's project after approval.",
       "audio": "Audio of the pieces",
       "audioMaxMb": "Maximum audio size (MB)",
       "licenses": "Licenses",
@@ -208,6 +209,27 @@
       "updated": "Last change: {{date}}",
       "envOnly": "Only database, secrets, initial administrator and port remain in the server's .env file.",
       "invalidUrl": "Enter an address starting with http:// or https://"
+    },
+    "projects": {
+      "title": "All projects",
+      "hint": "Everyone's projects, without their content. To open someone else's, ask the owner for access: if approved, it lasts the time set in Configuration.",
+      "empty": "No projects.",
+      "name": "Project",
+      "owner": "Owner",
+      "members": "People",
+      "updated": "Last change",
+      "access": "Your access",
+      "open": "Open",
+      "requestAccess": "Ask for access",
+      "withdraw": "Withdraw request",
+      "endAccess": "End access",
+      "pending": "Request waiting",
+      "accessUntil": "Until {{date}}",
+      "requestTitle": "Ask for access to \"{{name}}\"",
+      "requestHint": "{{name}} will receive the request with the reason (also by email, if SMTP is configured) and can approve or deny it.",
+      "reason": "Reason",
+      "send": "Send request",
+      "requested": "Request sent to the owner"
     }
   },
   "project": {
@@ -275,7 +297,8 @@
       "versions": "Versions",
       "export": "Export file",
       "importReplace": "Replace from file",
-      "rename": "Rename"
+      "rename": "Rename",
+      "adminAccess": "Admin access"
     },
     "settings": {
       "title": "Project settings",
@@ -290,11 +313,14 @@
     },
     "members": {
       "title": "Users and athletes",
-      "hint": "Link each user to their athlete: playback will start centred on them.",
-      "addMember": "Assign a user to the project",
+      "hint": "Link each person to their athlete: playback will start centred on them.",
       "athlete": "Athlete",
       "noAthlete": "No athlete",
-      "removeConfirm": "Remove {{name}} from the project?"
+      "removeConfirm": "Remove {{name}} from the project?",
+      "hintOwner": "Add people to the project as editors (they edit) or athletes (they watch) and link each one to their athlete.",
+      "role": "Role",
+      "addEmail": "Email of the person to add",
+      "addHint": "They must already have a Choreion account."
     },
     "versions": {
       "title": "Versions",
@@ -341,6 +367,35 @@
       "saveFirst": "Save the piece to upload its audio.",
       "offset": "Audio offset (ms)",
       "offsetHint": "Fine correction if the audio is early (negative values) or late (positive) against the steps; MP3 files usually need ~50 ms."
+    },
+    "adminAccess": {
+      "title": "Admin access",
+      "hint": "A Choreion administrator can open your project only if you approve their request. The access lasts {{days}} days and you can revoke it at any time; the history is below.",
+      "none": "No access requests.",
+      "approve": "Approve",
+      "deny": "Deny",
+      "revoke": "Revoke",
+      "review": "View",
+      "pending_one": "An administrator asks to access the project.",
+      "pending_other": "{{count}} admin access requests waiting.",
+      "youHaveAccess": "Admin access approved by {{owner}}, until {{date}}.",
+      "activeUntil": "Active until {{date}}",
+      "log": "History",
+      "statuses": {
+        "PENDING": "Waiting",
+        "APPROVED": "Expired",
+        "DENIED": "Denied",
+        "REVOKED": "Revoked",
+        "WITHDRAWN": "Withdrawn"
+      },
+      "actions": {
+        "REQUESTED": "{{name}} asked for access",
+        "APPROVED": "{{name}} approved",
+        "DENIED": "{{name}} denied",
+        "REVOKED": "{{name}} revoked the access",
+        "WITHDRAWN": "{{name}} withdrew the request or ended the access",
+        "OPENED": "{{name}} opened the project"
+      }
     }
   },
   "errors": {
@@ -385,7 +440,15 @@
     "mail_tls_failed": "Secure connection to {{host}} on port {{port}} failed: check the security setting (usually SSL on 465, STARTTLS on 587).",
     "invalid_license_period": "The end of the license must be after its start",
     "invalid_license_limit": "Gold licenses have no project limit",
-    "license_not_manual": "Paid licenses are managed by the payment provider"
+    "license_not_manual": "Paid licenses are managed by the payment provider",
+    "user_not_found": "No account with this email",
+    "already_member": "The person is already in the project",
+    "already_owner": "They own the project",
+    "invalid_member_role": "Invalid role",
+    "user_owns_projects": "The user owns projects: delete them first",
+    "already_has_access": "You already have access to this project",
+    "access_already_requested": "You already have a request waiting for this project",
+    "access_request_closed": "The request was already decided"
   },
   "editor": {
     "tools": {
@@ -704,5 +767,11 @@
         "points": []
       }
     }
+  },
+  "projectRoles": {
+    "OWNER": "Owner",
+    "EDITOR": "Editor",
+    "ATHLETE": "Athlete",
+    "ADMIN": "Admin access"
   }
 }

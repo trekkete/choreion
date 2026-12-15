@@ -34,6 +34,7 @@ const SECTIONS: Array<{ id: string; fields: Field[] }> = [
       { key: 'loginFailuresPerEmail', type: 'number', min: 3, max: 100 },
       { key: 'loginFailuresPerClient', type: 'number', min: 5, max: 1000 },
       { key: 'resetRequestsPerEmail', type: 'number', min: 1, max: 20 },
+      { key: 'adminAccessDays', type: 'number', min: 1, max: 90 },
     ],
   },
   { id: 'audio', fields: [{ key: 'audioMaxMb', type: 'number', min: 1, max: 45 }] },
@@ -51,6 +52,7 @@ const HINTS: Partial<Record<Key, string>> = {
   sessionMinutes: 'sessionMinutesHint',
   lockTtlSeconds: 'lockTtlSecondsHint',
   silverMaxProjects: 'silverMaxProjectsHint',
+  adminAccessDays: 'adminAccessDaysHint',
 }
 const URL_PATTERN = /^https?:\/\/\S+$/
 

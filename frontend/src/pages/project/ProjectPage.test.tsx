@@ -26,6 +26,10 @@ const project = (access: 'VIEW' | 'EDIT'): Project => ({
   createdAt: '2026-12-01T00:00:00Z',
   updatedAt: '2026-12-01T00:00:00Z',
   access,
+  role: access === 'EDIT' ? 'OWNER' : 'ATHLETE',
+  owner: { id: 'u-admin', fullName: 'Ada Admin', email: 'admin@test.local' },
+  adminAccessUntil: null,
+  pendingAccessRequests: 0,
 })
 
 const document: ProjectDocument = {

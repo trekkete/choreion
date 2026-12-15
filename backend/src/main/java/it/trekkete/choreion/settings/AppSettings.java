@@ -51,6 +51,9 @@ public class AppSettings {
     @Column(name = "silver_max_projects")
     private Integer silverMaxProjects;
 
+    @Column(name = "admin_access_days")
+    private Integer adminAccessDays;
+
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
@@ -60,7 +63,7 @@ public class AppSettings {
     /** The stored values (null = default). */
     public AppSettingsDto.Values values() {
         return new AppSettingsDto.Values(publicUrl, guideUrl, sessionMinutes, lockTtlSeconds, passwordResetMinutes,
-                loginFailuresPerEmail, loginFailuresPerClient, resetRequestsPerEmail, audioMaxMb, trialDays, silverMaxProjects);
+                loginFailuresPerEmail, loginFailuresPerClient, resetRequestsPerEmail, audioMaxMb, trialDays, silverMaxProjects, adminAccessDays);
     }
 
     public void apply(AppSettingsDto.Values v, Instant now, UUID by) {
@@ -75,6 +78,7 @@ public class AppSettings {
         this.audioMaxMb = v.audioMaxMb();
         this.trialDays = v.trialDays();
         this.silverMaxProjects = v.silverMaxProjects();
+        this.adminAccessDays = v.adminAccessDays();
         this.updatedAt = now;
         this.updatedBy = by;
     }
