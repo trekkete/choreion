@@ -255,6 +255,23 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
       (salvo casi rari), anche nei passi fermi dopo l'arrivo.
 - [ ] **Vista 3D delle coreografie** (#16, Backlog): sviluppo eventuale, quando la piattaforma sarà
       in produzione; da definire se solo vista in prospettiva in riproduzione o anche disegno.
+- [ ] **Formazione d'arrivo personalizzata** (#101, Backlog; richiesta 2026-12-16): oltre alle figure
+      predefinite dello strumento Formazione (linea, blocco, cerchio, arco, V), definire per il gruppo
+      selezionato una formazione propria (posti messi a mano, salvabili con un nome e riusabili, spostabili,
+      ruotabili e specchiabili); assegnazione dei posti con il minimo spostamento, senza incroci.
+- [ ] **Suggeritore di percorsi** (#102, Backlog; richiesta 2026-12-16): dato il gruppo selezionato (anche
+      un solo atleta), partenza e arrivo (anche una formazione personalizzata), costruisce percorsi a norma
+      di regolamento (≥ 8 veloci / 4 lenti, ≥ 1 m salvo al più 2 per sezione che ruotano ≥ 90°, nessun
+      contatto, passi realistici, arrivo verso la giuria) o spiega perché non è possibile. Base: il
+      pianificatore dei dati di prova (`e2e/fixtures/generate.py`) portato in `domain/`.
+- [ ] **Suggeritore di figure** (#103, Backlog; richiesta 2026-12-16): chiede tipo di figurazione (esterna,
+      d'insieme, spettacolarità: sottogruppi, cancello, incrocio, rotazione, concentriche…) e zona del campo;
+      propone formazioni d'arrivo e percorsi possibili, nel rispetto dei vincoli della tipologia e senza
+      ripetere la figura precedente.
+- [ ] **Dinamiche di gruppo** (#104, Backlog; richiesta 2026-12-16): percorsi disegnati in automatico secondo
+      come si muove il gruppo: in blocco e poi ognuno al suo posto; ognuno dritto al suo posto; a
+      sottogruppi; proposte in più: in fila/a serpente, a onda (partenze sfalsate), rotazione su perno /
+      cancello, a specchio, a ventaglio, incrocio di due file. Percorsi verificati dal suggeritore.
 
 ## Idee per dopo (non in scope v1)
 
