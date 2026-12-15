@@ -174,4 +174,24 @@ describe('ProjectPage', () => {
     ).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Modifica/ })).not.toBeInTheDocument()
   })
+
+  it('lets the mobile notice be closed, and remembers it on this device', async () => {
+    setDesktop(false)
+    mockApi({
+      'GET /api/auth/me': EDITOR,
+      'GET /api/projects/p1': project('EDIT'),
+      'GET /api/projects/p1/document': document,
+      'GET /api/projects/p1/my-athlete': { athleteId: null },
+      'GET /api/projects/p1/lock': unlocked,
+    })
+    const notice = 'Su questo schermo è disponibile solo la riproduzione.'
+    const first = renderApp('/projects/p1', EDITOR)
+    await screen.findByText(notice)
+    await userEvent.click(screen.getByRole('button', { name: 'Chiudi' }))
+    expect(screen.queryByText(notice)).not.toBeInTheDocument()
+    first.unmount()
+    renderApp('/projects/p1', EDITOR)
+    expect((await screen.findAllByText('Brani')).length).toBeGreaterThan(0)
+    expect(screen.queryByText(notice)).not.toBeInTheDocument()
+  })
 })

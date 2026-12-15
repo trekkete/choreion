@@ -1,0 +1,20 @@
+{
+  "name": "choreion-e2e",
+  "private": true,
+  "type": "module",
+  "description": "End-to-end tests and guide screenshots (#15): Playwright against a docker compose stack",
+  "scripts": {
+    "stack:up": "./stack.sh up",
+    "stack:down": "./stack.sh down",
+    "test": "playwright test --project=desktop --project=mobile",
+    "screenshots": "playwright test --project=screenshots",
+    "typecheck": "tsc --noEmit",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@types/node": "^26.6.6",
+    "typescript": "~7.0.2",
+    "prettier": "^3.10.2"
+  }
+}

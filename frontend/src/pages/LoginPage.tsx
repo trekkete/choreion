@@ -4,10 +4,12 @@ import { useTranslation } from 'react-i18next'
 import { Link as RouterLink, Navigate, useLocation, useNavigate } from 'react-router'
 import { errorMessage } from '../app/errors'
 import { useAuth } from '../auth/authStore'
+import { useGuide } from '../help/useGuide'
 import { AuthCard } from './AuthCard'
 
 export function LoginPage() {
   const { t } = useTranslation()
+  const guide = useGuide()
   const navigate = useNavigate()
   const location = useLocation()
   const { status, login } = useAuth()
@@ -71,10 +73,14 @@ export function LoginPage() {
           <Link component={RouterLink} to="/forgot-password" variant="body2">
             {t('auth.forgotPassword')}
           </Link>
-          {' · '}
-          <Link component={RouterLink} to="/guida" variant="body2">
-            {t('nav.guide')}
-          </Link>
+          {guide && (
+            <>
+              {' · '}
+              <Link href={guide()} target="_blank" rel="noopener" variant="body2">
+                {t('nav.guide')}
+              </Link>
+            </>
+          )}
         </Box>
       </Box>
     </AuthCard>

@@ -6,25 +6,30 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import it.trekkete.choreion.settings.AppSettingsService;
+
 /**
- * Public, unauthenticated endpoint exposing the running application version.
+ * Public, unauthenticated endpoint exposing the running application version and where the user
+ * guide is published (separate site, repository choreion-docs; null if not configured).
  */
 @RestController
 @RequestMapping("/api/system")
 public class SystemInfoController {
 
     private final String version;
+    private final AppSettingsService settings;
 
-    public SystemInfoController(ObjectProvider<BuildProperties> buildProperties) {
+    public SystemInfoController(ObjectProvider<BuildProperties> buildProperties, AppSettingsService settings) {
         BuildProperties props = buildProperties.getIfAvailable();
         this.version = props != null ? props.getVersion() : "unknown";
+        this.settings = settings;
     }
 
     @GetMapping("/info")
     public SystemInfo info() {
-        return new SystemInfo("choreion", version);
+        return new SystemInfo("choreion", version, settings.guideUrl());
     }
 
-    public record SystemInfo(String name, String version) {
+    public record SystemInfo(String name, String version, String guideUrl) {
     }
 }

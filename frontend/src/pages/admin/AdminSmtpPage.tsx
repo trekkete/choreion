@@ -16,6 +16,7 @@ import { useTranslation } from 'react-i18next'
 import { ApiError } from '../../api/client'
 import { adminApi } from '../../api/endpoints'
 import type { SmtpSecurity, SmtpSettings } from '../../api/types'
+import { errorMessage } from '../../app/errors'
 import { useApiMutation } from '../../app/hooks'
 import { CenteredSpinner } from '../../components/CenteredSpinner'
 import { HelpLink } from '../../help/HelpLink'
@@ -68,8 +69,10 @@ function SmtpForm({ initial }: { initial: SmtpSettings | null }) {
       },
     },
   )
+  // The reason of a failed test stays on the page, with its hint (#71).
   const test = useApiMutation(() => adminApi.testSmtp(testTo), {
     success: t('admin.smtp.testSent'),
+    inlineError: true,
   })
 
   return (
@@ -171,6 +174,11 @@ function SmtpForm({ initial }: { initial: SmtpSettings | null }) {
                 {t('admin.smtp.sendTest')}
               </Button>
             </Box>
+            {test.isError && (
+              <Alert severity="error" sx={{ mt: 2 }}>
+                {errorMessage(t, test.error)}
+              </Alert>
+            )}
           </>
         )}
       </Paper>

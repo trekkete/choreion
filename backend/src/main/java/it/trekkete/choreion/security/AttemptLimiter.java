@@ -7,6 +7,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.IntSupplier;
 
 import org.springframework.http.HttpStatus;
 
@@ -19,12 +20,17 @@ import it.trekkete.choreion.common.ApiExceptionWithDetails;
 public class AttemptLimiter {
 
     private final String code;
-    private final int max;
+    private final IntSupplier max;
     private final Duration window;
     private final Clock clock;
     private final Map<String, Deque<Instant>> events = new ConcurrentHashMap<>();
 
     public AttemptLimiter(String code, int max, Duration window, Clock clock) {
+        this(code, () -> max, window, clock);
+    }
+
+    /** With a limit read at every check (it can be changed while running). */
+    public AttemptLimiter(String code, IntSupplier max, Duration window, Clock clock) {
         this.code = code;
         this.max = max;
         this.window = window;
@@ -34,7 +40,7 @@ public class AttemptLimiter {
     /** Throws 429 if the key has already reached the limit. */
     public void check(String key) {
         Deque<Instant> recent = prune(key);
-        if (recent != null && recent.size() >= max) {
+        if (recent != null && recent.size() >= max.getAsInt()) {
             long retryAfter = Math.max(1, Duration.between(Instant.now(clock), recent.peekFirst().plus(window)).toSeconds());
             throw new ApiExceptionWithDetails(HttpStatus.TOO_MANY_REQUESTS, code,
                     "Too many attempts, retry later", Map.of("retryAfterSeconds", retryAfter));

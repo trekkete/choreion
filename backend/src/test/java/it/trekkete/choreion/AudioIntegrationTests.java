@@ -49,6 +49,21 @@ class AudioIntegrationTests extends IntegrationTest {
     }
 
     @Test
+    void sizeLimitFollowsTheConfiguration() throws Exception {
+        assertThat(put("/api/admin/settings", admin, java.util.Map.of("audioMaxMb", 1)).status()).isEqualTo(200);
+        try {
+            MvcResult tooBig = upload(admin, "big.mp3", new byte[1024 * 1024 + 1]);
+            assertThat(tooBig.getResponse().getStatus()).isEqualTo(400);
+            var body = json.readTree(tooBig.getResponse().getContentAsString());
+            assertThat(body.path("code").asString()).isEqualTo("audio_too_large");
+            assertThat(body.path("maxMb").asInt()).isEqualTo(1);
+            assertThat(upload(admin, "small.mp3", MP3).getResponse().getStatus()).isEqualTo(200);
+        } finally {
+            put("/api/admin/settings", admin, new java.util.HashMap<>());
+        }
+    }
+
+    @Test
     void uploadDownloadAndDelete() throws Exception {
         MvcResult uploaded = upload(admin, "Sepol.mp3", MP3);
         assertThat(uploaded.getResponse().getStatus()).isEqualTo(200);

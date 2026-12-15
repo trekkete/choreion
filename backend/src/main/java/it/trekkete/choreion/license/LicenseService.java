@@ -20,6 +20,7 @@ import it.trekkete.choreion.license.LicenseDtos.EntitlementDto;
 import it.trekkete.choreion.license.LicenseDtos.LicenseDto;
 import it.trekkete.choreion.license.LicenseDtos.SettingsDto;
 import it.trekkete.choreion.license.LicenseDtos.UpdateRequest;
+import it.trekkete.choreion.settings.AppSettingsService;
 import it.trekkete.choreion.user.User;
 import it.trekkete.choreion.user.UserRepository;
 
@@ -32,19 +33,19 @@ public class LicenseService {
 
     private final LicenseRepository licenses;
     private final UserRepository users;
-    private final LicensingProperties properties;
+    private final AppSettingsService settings;
     private final Clock clock;
 
-    public LicenseService(LicenseRepository licenses, UserRepository users, LicensingProperties properties,
+    public LicenseService(LicenseRepository licenses, UserRepository users, AppSettingsService settings,
             Clock clock) {
         this.licenses = licenses;
         this.users = users;
-        this.properties = properties;
+        this.settings = settings;
         this.clock = clock;
     }
 
     public SettingsDto settings() {
-        return new SettingsDto(properties.trialDays(), properties.silverMaxProjects());
+        return new SettingsDto(settings.trialDays(), settings.silverMaxProjects());
     }
 
     /** Projects allowed by a license (null = unlimited). */
@@ -52,7 +53,7 @@ public class LicenseService {
         if (license.getMaxProjects() != null) {
             return license.getMaxProjects();
         }
-        return license.getPlan() == LicensePlan.GOLD ? null : properties.silverMaxProjects();
+        return license.getPlan() == LicensePlan.GOLD ? null : settings.silverMaxProjects();
     }
 
     @Transactional(readOnly = true)
@@ -72,7 +73,7 @@ public class LicenseService {
         Instant startsAt = request.startsAt() != null ? request.startsAt() : now;
         Instant endsAt = request.endsAt();
         if (endsAt == null && request.plan() == LicensePlan.TRIAL) {
-            endsAt = startsAt.plus(Duration.ofDays(properties.trialDays()));
+            endsAt = startsAt.plus(Duration.ofDays(settings.trialDays()));
         }
         License license = new License(UUID.randomUUID(), user.getId(), request.plan(), LicenseSource.MANUAL,
                 startsAt, adminId, now);

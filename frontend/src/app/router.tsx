@@ -1,5 +1,6 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router'
 import { AdminLicensesPage } from '../pages/admin/AdminLicensesPage'
+import { AdminSettingsPage } from '../pages/admin/AdminSettingsPage'
 import { AdminSmtpPage } from '../pages/admin/AdminSmtpPage'
 import { AdminUsersPage } from '../pages/admin/AdminUsersPage'
 import { ForgotPasswordPage } from '../pages/ForgotPasswordPage'
@@ -15,11 +16,6 @@ export const routes: RouteObject[] = [
   { path: '/login', element: <LoginPage /> },
   { path: '/forgot-password', element: <ForgotPasswordPage /> },
   { path: '/reset-password', element: <ResetPasswordPage /> },
-  {
-    // Public user guide (#40), loaded on demand.
-    path: '/guida/:topic?',
-    lazy: async () => ({ Component: (await import('../help/GuidePage')).GuidePage }),
-  },
   {
     element: (
       <RequireAuth>
@@ -43,6 +39,14 @@ export const routes: RouteObject[] = [
         element: (
           <RequireAdmin>
             <AdminLicensesPage />
+          </RequireAdmin>
+        ),
+      },
+      {
+        path: 'admin/settings',
+        element: (
+          <RequireAdmin>
+            <AdminSettingsPage />
           </RequireAdmin>
         ),
       },

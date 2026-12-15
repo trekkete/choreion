@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  gridLines,
   arcPath,
   concentrate,
   distributeAlong,
@@ -99,5 +100,25 @@ describe('geometry', () => {
     ])
     // A still athlete stays still.
     expect(distributeAlong(linePath({ x: 1, y: 1 }, { x: 1, y: 1 }, 3), [1, 1])).toHaveLength(3)
+  })
+})
+
+describe('gridLines (#87)', () => {
+  it('aligns the rows to the 6 metre line, not to the jury edge', () => {
+    const { ys } = gridLines(28, 22, 2.5)
+    expect(ys).toContain(16)
+    expect(ys[0]).toBeCloseTo(1)
+    expect(ys[ys.length - 1]).toBeCloseTo(21)
+    ys.slice(1).forEach((y, i) => expect(y - ys[i]).toBeCloseTo(2.5))
+  })
+
+  it('keeps the columns on the centre axis and leaves out the field edges', () => {
+    const { xs, ys } = gridLines(28, 20, 2)
+    expect(xs).toEqual([2, -2, 4, -4, 6, -6, 8, -8, 10, -10, 12, -12])
+    expect(ys).toEqual([2, 4, 6, 8, 10, 12, 14, 16, 18])
+  })
+
+  it('draws nothing without a square size', () => {
+    expect(gridLines(28, 22, 0)).toEqual({ xs: [], ys: [] })
   })
 })

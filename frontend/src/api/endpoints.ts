@@ -14,6 +14,8 @@ import type {
   ProjectSettings,
   Role,
   SmtpSettings,
+  AppSettings,
+  AppSettingsValues,
   SmtpSettingsRequest,
   Snapshot,
   SystemInfo,
@@ -33,6 +35,7 @@ export const authApi = {
   login: (email: string, password: string) =>
     api<LoginResponse>('/auth/login', { method: 'POST', body: { email, password } }),
   me: () => api<User>('/auth/me'),
+  onboardingSeen: () => api<void>('/auth/onboarding-seen', { method: 'POST' }),
   logout: () => api<void>('/auth/logout', { method: 'POST' }),
   changePassword: (currentPassword: string, newPassword: string) =>
     api<void>('/auth/change-password', { method: 'POST', body: { currentPassword, newPassword } }),
@@ -64,6 +67,9 @@ export const adminApi = {
   setPassword: (id: string, password: string) =>
     api<void>(`/admin/users/${id}/password`, { method: 'PUT', body: { password } }),
   deleteUser: (id: string) => api<void>(`/admin/users/${id}`, { method: 'DELETE' }),
+  settings: () => api<AppSettings>('/admin/settings'),
+  saveSettings: (body: AppSettingsValues) =>
+    api<AppSettings>('/admin/settings', { method: 'PUT', body }),
   smtp: () => api<SmtpSettings>('/admin/smtp'),
   saveSmtp: (body: SmtpSettingsRequest) =>
     api<SmtpSettings>('/admin/smtp', { method: 'PUT', body }),

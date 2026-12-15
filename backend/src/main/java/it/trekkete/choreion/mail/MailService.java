@@ -1,10 +1,21 @@
 package it.trekkete.choreion.mail;
 
+import java.net.ConnectException;
+import java.net.NoRouteToHostException;
+import java.net.SocketTimeoutException;
+import java.net.UnknownHostException;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Properties;
 
+import javax.net.ssl.SSLException;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.mail.MailAuthenticationException;
 import org.springframework.mail.MailException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
@@ -12,6 +23,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import it.trekkete.choreion.common.ApiException;
+import it.trekkete.choreion.common.ApiExceptionWithDetails;
+import jakarta.mail.AuthenticationFailedException;
 import it.trekkete.choreion.security.CryptoService;
 
 /**
@@ -19,6 +32,8 @@ import it.trekkete.choreion.security.CryptoService;
  */
 @Service
 public class MailService {
+
+    private static final Logger log = LoggerFactory.getLogger(MailService.class);
 
     private final SmtpSettingsRepository repository;
     private final CryptoService crypto;
@@ -76,7 +91,11 @@ public class MailService {
         props.put("mail.smtp.timeout", "10000");
         props.put("mail.smtp.writetimeout", "10000");
         switch (settings.getSecurity()) {
-            case STARTTLS -> props.put("mail.smtp.starttls.required", "true");
+            case STARTTLS -> {
+                // Both: "required" alone does not start TLS with every JavaMail version.
+                props.put("mail.smtp.starttls.enable", "true");
+                props.put("mail.smtp.starttls.required", "true");
+            }
             case SSL -> props.put("mail.smtp.ssl.enable", "true");
             case NONE -> { }
         }
@@ -88,8 +107,74 @@ public class MailService {
         try {
             sender.send(message);
         } catch (MailException e) {
-            throw ApiException.badRequest("mail_failed", "Sending email failed: " + e.getMessage());
+            // Logged (never the password) so that a failure can be diagnosed on the server (#71).
+            log.warn("Sending email via {}:{} ({}) failed: {}", settings.getHost(), settings.getPort(),
+                    settings.getSecurity(), describe(e));
+            throw failure(e, settings.getHost(), settings.getPort());
         }
+    }
+
+    /**
+     * Turns a sending failure into an error the UI can explain: server unknown or unreachable (for
+     * example a port blocked by the hosting), login refused, secure connection failed, other.
+     */
+    static ApiException failure(MailException e, String host, int port) {
+        Map<String, Object> where = Map.of("host", host, "port", port);
+        if (e instanceof MailAuthenticationException || has(e, AuthenticationFailedException.class)) {
+            return new ApiExceptionWithDetails(HttpStatus.BAD_REQUEST, "mail_auth_failed",
+                    "The email server refused the username or password", where);
+        }
+        if (has(e, UnknownHostException.class)) {
+            return new ApiExceptionWithDetails(HttpStatus.BAD_REQUEST, "mail_unknown_host",
+                    "Unknown email server " + host, where);
+        }
+        if (has(e, ConnectException.class) || has(e, SocketTimeoutException.class)
+                || has(e, NoRouteToHostException.class)) {
+            return new ApiExceptionWithDetails(HttpStatus.BAD_REQUEST, "mail_unreachable",
+                    "The email server " + host + " does not answer on port " + port, where);
+        }
+        if (has(e, SSLException.class)) {
+            return new ApiExceptionWithDetails(HttpStatus.BAD_REQUEST, "mail_tls_failed",
+                    "Secure connection to " + host + ":" + port + " failed", where);
+        }
+        return new ApiExceptionWithDetails(HttpStatus.BAD_REQUEST, "mail_failed",
+                "Sending email failed: " + describe(e), Map.of("reason", describe(e)));
+    }
+
+    private static boolean has(Throwable e, Class<? extends Throwable> type) {
+        for (Throwable t = e; t != null; t = nextCause(t)) {
+            if (type.isInstance(t)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** JavaMail keeps the cause of a MessagingException in getNextException as well. */
+    private static Throwable nextCause(Throwable t) {
+        if (t instanceof jakarta.mail.MessagingException m && m.getNextException() != null && m.getNextException() != t) {
+            return m.getNextException();
+        }
+        if (t instanceof MailException me && me instanceof org.springframework.mail.MailSendException send
+                && !send.getFailedMessages().isEmpty()) {
+            Exception first = send.getFailedMessages().values().iterator().next();
+            if (first != t) {
+                return first;
+            }
+        }
+        return t.getCause() == t ? null : t.getCause();
+    }
+
+    /** The innermost message, which is the useful one (e.g. "Connection timed out"). */
+    private static String describe(Throwable e) {
+        Throwable last = e;
+        int depth = 0;
+        for (Throwable t = e; t != null && depth < 10; t = nextCause(t), depth++) {
+            if (t.getMessage() != null) {
+                last = t;
+            }
+        }
+        return last.getClass().getSimpleName() + ": " + last.getMessage();
     }
 
     private static String blankToNull(String s) {

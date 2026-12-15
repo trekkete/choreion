@@ -24,3 +24,9 @@ frontend/node_modules/
 .vscode/
 *.iml
 .DS_Store
+
+# Local reference pictures for the logo (stock photos with watermarks): never commit
+docs/*.webp
+docs/*.jpg
+design/logo/.venv/
+design/logo/*.ttf

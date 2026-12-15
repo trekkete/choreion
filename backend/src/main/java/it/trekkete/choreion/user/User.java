@@ -39,6 +39,10 @@ public class User {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
+    /** When the user saw (or skipped) the introduction of the first access; null = not yet (#55). */
+    @Column(name = "onboarding_seen_at")
+    private Instant onboardingSeenAt;
+
     protected User() {
     }
 
@@ -66,4 +70,6 @@ public class User {
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
     public void touch(Instant now) { this.updatedAt = now; }
+    public Instant getOnboardingSeenAt() { return onboardingSeenAt; }
+    public void setOnboardingSeenAt(Instant at) { this.onboardingSeenAt = at; }
 }

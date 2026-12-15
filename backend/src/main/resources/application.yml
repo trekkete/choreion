@@ -44,15 +44,17 @@ choreion:
   jwt:
     # At least 32 characters. Required.
     secret: ${CHOREION_JWT_SECRET:}
+    # Initial default of the session length (Configuration page).
     ttl: ${CHOREION_JWT_TTL:12h}
   # 32 random bytes, Base64 (openssl rand -base64 32). Encrypts the SMTP password at rest.
   encryption-key: ${CHOREION_ENCRYPTION_KEY:}
+  # Initial defaults only: the administrator changes these from Amministrazione → Configuration
+  # (AppSettingsService, #51), and the saved values win.
   # Public URL of the app, used in emails (password reset links).
   public-url: ${CHOREION_PUBLIC_URL:http://localhost:8080}
+  # Where the user guide site is published (repository choreion-docs); empty = no guide links.
+  guide-url: ${CHOREION_GUIDE_URL:}
   # The edit lock expires after this long without heartbeats (closed browser).
   lock-ttl: ${CHOREION_LOCK_TTL:2m}
   password-reset-ttl: 1h
   # Licenses (#42): free trial length (works as SILVER) and projects of the SILVER plan.
-  licensing:
-    trial-days: ${CHOREION_TRIAL_DAYS:7}
-    silver-max-projects: ${CHOREION_SILVER_MAX_PROJECTS:1}

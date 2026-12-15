@@ -41,26 +41,40 @@ docker compose exec -T db pg_restore -U choreion -d choreion --clean --if-exists
 docker compose start backend
 ```
 
-## Guida utente come sito separato
+## App installabile (PWA)
 
-La guida è già dentro l'app, all'indirizzo `/guida` (pubblica, senza accesso). La stessa guida si può
-pubblicare anche come sito statico a parte, per esempio su `docs.choreion.com`:
+Il frontend pubblica `manifest.webmanifest` e un service worker (`sw.js`): da telefono o computer l'app
+si installa come un'app. Serve **HTTPS** (in locale basta `localhost`). nginx serve `sw.js`,
+`manifest.webmanifest` e `index.html` senza cache (`Cache-Control: no-cache`), così un nuovo rilascio
+arriva agli utenti alla riapertura; il service worker non mette mai in cache `/api`.
 
-```bash
-cd frontend
-npm ci
-VITE_APP_URL=https://choreion.example.com npm run build:guide   # VITE_APP_URL facoltativo: link "Vai all'app"
-# pubblica il contenuto di dist-guide/ su qualsiasi hosting statico
-```
+## Configurazione dall'app
 
-Il sito usa rotte con `#` (es. `https://docs.choreion.com/#/guida/playback`), quindi non serve alcuna
-regola di riscrittura. Un esempio con nginx:
+Nel `.env` restano solo database, segreti (`CHOREION_JWT_SECRET`, `CHOREION_ENCRYPTION_KEY`),
+amministratore iniziale e porta. Il resto si imposta da **Amministrazione → Configurazione** ed è
+valido subito, senza riavviare: indirizzo pubblico dell'app (link nelle email), indirizzo della
+guida, durata della sessione, scadenza del blocco di modifica, validità del link di recupero
+password, limiti contro i tentativi di accesso, dimensione massima dell'audio (fino a 45 MB: il
+server accetta caricamenti fino a 50 MB). L'SMTP si configura da **Email (SMTP)**.
+Le variabili `CHOREION_PUBLIC_URL`, `CHOREION_GUIDE_URL`, `CHOREION_JWT_TTL` e `CHOREION_LOCK_TTL`,
+se presenti, valgono solo come valori predefiniti finché l'amministratore non li cambia.
+
+## Guida utente
+
+La guida è un sito statico a parte, nel repository privato `trekkete/choreion-docs` (rotte con `#`,
+es. `https://docs.choreion.com/#/it/playback`, quindi nessuna regola di riscrittura). Ogni versione
+della guida coincide con quella dell'app e il suo workflow `publish.yml` produce il sito, con gli
+screenshot generati dall'app, come zip allegato alla release (o su GitHub Pages).
+
+Per collegarla all'app imposta l'indirizzo in **Amministrazione → Configurazione** (es.
+`https://docs.choreion.com`): il menu Guida, il link nella pagina di accesso e i "?" aprono il sito
+nella lingua dell'app. Senza indirizzo i link non compaiono. Un esempio con nginx per il sito:
 
 ```nginx
 server {
     listen 80;
     server_name docs.choreion.com;
-    root /srv/choreion-docs;   # contenuto di dist-guide/
+    root /srv/choreion-docs;   # contenuto dello zip della release della guida
     index index.html;
 }
 ```

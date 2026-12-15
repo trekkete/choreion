@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 
 import it.trekkete.choreion.common.ChoreionProperties;
+import it.trekkete.choreion.settings.AppSettingsService;
 import it.trekkete.choreion.user.User;
 
 /**
@@ -34,10 +35,12 @@ public class JwtService {
     private final JwtDecoder decoder;
     private final ChoreionProperties.Jwt config;
     private final Clock clock;
+    private final AppSettingsService settings;
 
-    public JwtService(ChoreionProperties properties, Clock clock) {
+    public JwtService(ChoreionProperties properties, AppSettingsService settings, Clock clock) {
         this.config = properties.jwt();
         this.clock = clock;
+        this.settings = settings;
         if (config == null || config.secret() == null || config.secret().length() < 32) {
             throw new IllegalStateException("choreion.jwt.secret (CHOREION_JWT_SECRET) must be at least 32 characters");
         }
@@ -48,7 +51,7 @@ public class JwtService {
 
     public IssuedToken issue(User user) {
         Instant now = Instant.now(clock);
-        Instant expiresAt = now.plus(config.ttl());
+        Instant expiresAt = now.plus(settings.sessionTtl());
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .issuer(ISSUER)
                 .subject(user.getId().toString())

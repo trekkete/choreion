@@ -33,6 +33,29 @@ export function snapPoint(p: Point, step: number): Point {
   return { x: round(p.x), y: round(p.y) }
 }
 
+/** Distance of the pre-game line from the back of the field (regulation). */
+export const SIX_METRES = 6
+
+/**
+ * Lines of the "parking" grid inside a field (metres, jury edge at y = 0). Columns start from the
+ * centre axis; rows start from the 6 metre line, which is always one of them, so the jury edge and
+ * the back of the field may fall in the middle of a square (#87). Field edges are not included.
+ */
+export function gridLines(
+  width: number,
+  depth: number,
+  size: number,
+): { xs: number[]; ys: number[] } {
+  const xs: number[] = []
+  const ys: number[] = []
+  if (size <= 0) return { xs, ys }
+  for (let x = size; x < width / 2 - EPSILON; x += size) xs.push(x, -x)
+  const six = depth - SIX_METRES
+  const first = six - Math.floor((six - EPSILON) / size) * size
+  for (let y = first; y < depth - EPSILON; y += size) if (y > EPSILON) ys.push(y)
+  return { xs, ys }
+}
+
 const pos = (p: Point, facing?: number | null): Position =>
   facing === undefined || facing === null ? { x: p.x, y: p.y } : { x: p.x, y: p.y, facing }
 

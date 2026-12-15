@@ -15,6 +15,20 @@ class AuthIntegrationTests extends IntegrationTest {
         Response r = get("/api/system/info", null);
         assertThat(r.status()).isEqualTo(200);
         assertThat(r.json().path("name").asString()).isEqualTo("choreion");
+        // Configured with a trailing slash, exposed without.
+        assertThat(r.json().path("guideUrl").asString()).isEqualTo("https://docs.choreion.test");
+    }
+
+    @Test
+    void theIntroductionIsShownUntilSeen() throws Exception {
+        TestUser user = createUser("USER");
+        assertThat(get("/api/auth/me", user.token()).json().path("onboardingSeen").asBoolean()).isFalse();
+        assertThat(post("/api/auth/onboarding-seen", user.token(), null).status()).isEqualTo(204);
+        assertThat(post("/api/auth/onboarding-seen", user.token(), null).status()).isEqualTo(204);
+        assertThat(get("/api/auth/me", user.token()).json().path("onboardingSeen").asBoolean()).isTrue();
+        Response login = post("/api/auth/login", null, java.util.Map.of("email", user.email(), "password", "password-123"));
+        assertThat(login.json().path("user").path("onboardingSeen").asBoolean()).isTrue();
+        assertThat(post("/api/auth/onboarding-seen", null, null).status()).isEqualTo(401);
     }
 
     @Test
@@ -116,5 +130,17 @@ class AuthIntegrationTests extends IntegrationTest {
         settings.remove("password");
         Response kept = put("/api/admin/smtp", adminToken(), settings);
         assertThat(kept.json().path("hasPassword").asBoolean()).isTrue();
+    }
+
+    @Test
+    void aMailServerThatDoesNotAnswerIsReportedWithHostAndPort() throws Exception {
+        // Nothing listens on port 1: like a port blocked by the hosting (#71).
+        assertThat(put("/api/admin/smtp", adminToken(), Map.of("host", "127.0.0.1", "port", 1,
+                "security", "SSL", "fromAddress", "noreply@test.local")).status()).isEqualTo(200);
+        Response test = post("/api/admin/smtp/test", adminToken(), Map.of("to", "someone@test.local"));
+        assertThat(test.status()).isEqualTo(400);
+        assertThat(test.code()).isEqualTo("mail_unreachable");
+        assertThat(test.json().path("host").asString()).isEqualTo("127.0.0.1");
+        assertThat(test.json().path("port").asInt()).isEqualTo(1);
     }
 }

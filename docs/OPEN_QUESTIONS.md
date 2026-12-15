@@ -263,6 +263,8 @@ più progetti di N?
 **Proposta**: nessuna cancellazione; i progetti oltre il limite (o tutti, se la licenza è scaduta)
 diventano in sola lettura per il proprietario, mentre gli atleti invitati continuano a consultarli.
 Esportazione `.choreion` sempre consentita.
+Risposta: progetti bloccati, mai cancellati, esportazione non consentita (D77); **gli atleti non vedono i
+progetti bloccati** (2026-12-15, D87).
 Risposta: progetti bloccati, esportazione non consentita fuori dal periodo di licenza, ma nessuna cancellazione
 
 ### Q34 — Ruoli nei progetti
@@ -292,6 +294,8 @@ Risposta: si
 Come evitare trial ripetute con email diverse?
 **Proposta**: una trial per account e per carta (il fornitore espone l'impronta della carta);
 email verificata obbligatoria.
+Risposta (2026-12-15, D87): la prova la avvia da sé un utente **registrato con verifica dell'email**; una
+prova per account (il controllo sulla carta arriverà con i pagamenti).
 Risposta: si. L'import/export di progetti non è consentito in free trial.
 
 ### Q38 — Licenze manuali dell'admin

@@ -1,13 +1,18 @@
 # Build context: repository root (needs ./VERSION).
-FROM eclipse-temurin:21-jdk AS build
+# Maven comes with the image (#64): downloading it with the wrapper failed on some CI runners
+# every time, retries included. Same Maven line as .mvn/wrapper (3.10).
+FROM maven:3.10-eclipse-temurin-21 AS build
 WORKDIR /src
 COPY VERSION ./
-COPY backend/.mvn backend/.mvn
-COPY backend/mvnw backend/pom.xml backend/
+COPY backend/pom.xml backend/
 WORKDIR /src/backend
-RUN ./mvnw -B -q -Drevision="$(cat ../VERSION)" dependency:go-offline
+# Dependencies from Maven Central: retry a few times if the download fails for a moment.
+RUN for attempt in 1 2 3; do \
+      mvn -B -q -Drevision="$(cat ../VERSION)" dependency:go-offline && exit 0; \
+      echo "Dependency download failed (attempt $attempt), retrying"; sleep $((attempt * 15)); \
+    done; exit 1
 COPY backend/src src
-RUN ./mvnw -B -q -Drevision="$(cat ../VERSION)" -DskipTests package \
+RUN mvn -B -q -Drevision="$(cat ../VERSION)" -DskipTests package \
     && cp target/choreion-backend-*.jar /app.jar
 
 FROM eclipse-temurin:21-jre

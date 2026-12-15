@@ -13,7 +13,7 @@ import it.trekkete.choreion.common.ChoreionProperties;
 class CryptoServiceTests {
 
     private static ChoreionProperties withKey(String key) {
-        return new ChoreionProperties(null, null, key, "http://x", Duration.ofMinutes(2), Duration.ofHours(1));
+        return new ChoreionProperties(null, null, key, "http://x", null, Duration.ofMinutes(2), Duration.ofHours(1));
     }
 
     @Test

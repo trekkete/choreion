@@ -6,7 +6,7 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
-import it.trekkete.choreion.security.RateLimits;
+import it.trekkete.choreion.settings.AppSettingsService;
 import it.trekkete.choreion.support.IntegrationTest;
 
 class RateLimitIntegrationTests extends IntegrationTest {
@@ -14,7 +14,7 @@ class RateLimitIntegrationTests extends IntegrationTest {
     @Test
     void loginIsBlockedAfterRepeatedFailures() throws Exception {
         TestUser user = createUser("USER");
-        for (int i = 0; i < RateLimits.LOGIN_FAILURES_PER_EMAIL; i++) {
+        for (int i = 0; i < AppSettingsService.DEFAULT_LOGIN_FAILURES_PER_EMAIL; i++) {
             Response r = post("/api/auth/login", null, Map.of("email", user.email(), "password", "wrong-password"));
             assertThat(r.status()).isEqualTo(401);
         }
@@ -27,7 +27,7 @@ class RateLimitIntegrationTests extends IntegrationTest {
     @Test
     void successfulLoginClearsTheFailures() throws Exception {
         TestUser user = createUser("USER");
-        for (int i = 0; i < RateLimits.LOGIN_FAILURES_PER_EMAIL - 1; i++) {
+        for (int i = 0; i < AppSettingsService.DEFAULT_LOGIN_FAILURES_PER_EMAIL - 1; i++) {
             post("/api/auth/login", null, Map.of("email", user.email(), "password", "wrong-password"));
         }
         assertThat(login(user.email(), "password-123")).isNotBlank();
@@ -38,7 +38,7 @@ class RateLimitIntegrationTests extends IntegrationTest {
     @Test
     void passwordResetRequestsAreLimitedPerEmail() throws Exception {
         String email = unique("reset") + "@test.local";
-        for (int i = 0; i < RateLimits.RESET_REQUESTS_PER_EMAIL; i++) {
+        for (int i = 0; i < AppSettingsService.DEFAULT_RESET_REQUESTS_PER_EMAIL; i++) {
             assertThat(post("/api/auth/password-reset/request", null, Map.of("email", email)).status()).isEqualTo(202);
         }
         Response blocked = post("/api/auth/password-reset/request", null, Map.of("email", email));

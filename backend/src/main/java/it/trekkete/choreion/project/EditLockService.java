@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import it.trekkete.choreion.common.ApiException;
 import it.trekkete.choreion.common.ApiExceptionWithDetails;
-import it.trekkete.choreion.common.ChoreionProperties;
+import it.trekkete.choreion.settings.AppSettingsService;
 import it.trekkete.choreion.security.AuthUser;
 import it.trekkete.choreion.user.User;
 import it.trekkete.choreion.user.UserRepository;
@@ -28,15 +28,15 @@ public class EditLockService {
     private final EditLockRepository locks;
     private final UserRepository users;
     private final ProjectAccess access;
-    private final ChoreionProperties properties;
+    private final AppSettingsService settings;
     private final Clock clock;
 
     public EditLockService(EditLockRepository locks, UserRepository users, ProjectAccess access,
-            ChoreionProperties properties, Clock clock) {
+            AppSettingsService settings, Clock clock) {
         this.locks = locks;
         this.users = users;
         this.access = access;
-        this.properties = properties;
+        this.settings = settings;
         this.clock = clock;
     }
 
@@ -102,7 +102,7 @@ public class EditLockService {
     }
 
     private boolean isExpired(EditLock lock, Instant now) {
-        return lock.getHeartbeatAt().plus(properties.lockTtl()).isBefore(now);
+        return lock.getHeartbeatAt().plus(settings.lockTtl()).isBefore(now);
     }
 
     private ApiException lockedBy(EditLock lock) {
@@ -115,7 +115,7 @@ public class EditLockService {
     private LockStatus toStatus(EditLock lock, AuthUser user, Instant now) {
         String holder = users.findById(lock.getUserId()).map(User::getFullName).orElse("?");
         return new LockStatus(true, lock.getUserId(), holder, lock.getUserId().equals(user.id()),
-                lock.getAcquiredAt(), lock.getHeartbeatAt().plus(properties.lockTtl()));
+                lock.getAcquiredAt(), lock.getHeartbeatAt().plus(settings.lockTtl()));
     }
 
     public record LockStatus(boolean locked, UUID holderId, String holderName, boolean mine,

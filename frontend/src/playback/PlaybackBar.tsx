@@ -19,6 +19,7 @@ import {
   ToggleButtonGroup,
   Tooltip,
   Typography,
+  useMediaQuery,
 } from '@mui/material'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -56,6 +57,8 @@ export function PlaybackBar({
 }: Props) {
   const { t } = useTranslation()
   const [exporting, setExporting] = useState(false)
+  // Phones: the controls go in ordered, centred rows (#72); desktop keeps the two-row layout.
+  const compact = useMediaQuery('(max-width: 599.95px)')
   const pb = usePlayback()
   const hasAudio = !!piece.audio && !!doc
   const [audioOn, setAudioOn] = useState(true)
@@ -108,206 +111,278 @@ export function PlaybackBar({
   })
 
   const seconds = Math.max(0, beatToSeconds(piece, beat))
-  return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-        <Tooltip title={pb.playing ? t('playback.pause') : t('playback.play')}>
-          <IconButton
-            color="primary"
-            onClick={togglePlay}
-            aria-label={pb.playing ? t('playback.pause') : t('playback.play')}
-          >
-            {pb.playing ? <PauseIcon /> : <PlayArrowIcon />}
-          </IconButton>
-        </Tooltip>
-        <Tooltip title={t('playback.stop')}>
-          <IconButton onClick={() => pb.stop(start)} aria-label={t('playback.stop')}>
-            <StopIcon />
-          </IconButton>
-        </Tooltip>
-        <IconButton size="small" onClick={() => step(-1)} aria-label={t('editor.previous')}>
-          <ChevronLeftIcon fontSize="small" />
+
+  const transport = (
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+      <Tooltip title={pb.playing ? t('playback.pause') : t('playback.play')}>
+        <IconButton
+          color="primary"
+          onClick={togglePlay}
+          aria-label={pb.playing ? t('playback.pause') : t('playback.play')}
+        >
+          {pb.playing ? <PauseIcon /> : <PlayArrowIcon />}
         </IconButton>
-        <Slider
-          size="small"
-          min={start}
-          max={end}
-          step={1}
-          value={beat}
-          onChange={(_, v) => {
-            pb.pause()
-            pb.setBeat(v as number)
-          }}
-          sx={{ flex: 1, mx: 1, minWidth: 100 }}
-          aria-label={t('editor.step')}
-        />
-        <IconButton size="small" onClick={() => step(1)} aria-label={t('editor.next')}>
-          <ChevronRightIcon fontSize="small" />
+      </Tooltip>
+      <Tooltip title={t('playback.stop')}>
+        <IconButton onClick={() => pb.stop(start)} aria-label={t('playback.stop')}>
+          <StopIcon />
         </IconButton>
-      </Box>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-        <Typography
-          variant="body2"
-          sx={{ fontVariantNumeric: 'tabular-nums', minWidth: 230 }}
-          data-testid="playback-counter"
-        >
-          {t('playback.counter', {
-            slow: slowStepAt(beat),
-            fast: Math.floor(beat),
-            time: formatTime(seconds),
-          })}{' '}
-          ·{' '}
-          {beat < 0
-            ? t('playback.staccoLabel')
-            : running
-              ? t('playback.running', { number: running.number, name: running.choreography.name })
-              : t('playback.pauseLabel')}
-        </Typography>
-        <Box sx={{ flex: 1 }} />
-        <ToggleButtonGroup
-          size="small"
-          exclusive
-          value={pb.scope}
-          onChange={(_, v: Scope | null) => v && pb.setScope(v)}
-        >
-          <ToggleButton value="piece">{t('playback.scope.piece')}</ToggleButton>
-          <ToggleButton value="choreography" disabled={!choreography}>
-            {t('playback.scope.choreography')}
-          </ToggleButton>
-        </ToggleButtonGroup>
-        <TextField
-          select
-          size="small"
-          margin="none"
-          label={t('playback.speed')}
-          value={pb.speed}
-          onChange={(e) => pb.setSpeed(Number(e.target.value))}
-          sx={{ width: 90 }}
-        >
-          {SPEEDS.map((s) => (
-            <MenuItem key={s} value={s}>
-              {s}×
-            </MenuItem>
-          ))}
-        </TextField>
-        <FormControlLabel
-          control={
-            <Switch
-              size="small"
-              checked={pb.smooth}
-              onChange={(e) => pb.setSmooth(e.target.checked)}
-            />
-          }
-          label={t('playback.smooth')}
-        />
-        {hasAudio && (
-          <FormControlLabel
-            control={
-              <Switch
-                size="small"
-                checked={audioOn}
-                onChange={(e) => setAudioOn(e.target.checked)}
-              />
-            }
-            label={audioOn && !audio ? t('playback.audioLoading') : t('playback.audio')}
-          />
-        )}
-        <FormControlLabel
-          control={
-            <Switch
-              size="small"
-              checked={pb.showPaths}
-              onChange={(e) => pb.setShowPaths(e.target.checked)}
-            />
-          }
-          label={t('playback.paths')}
-        />
-        <HelpLink topic="playback" />
-      </Box>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-        <ToggleButtonGroup
-          size="small"
-          exclusive
-          value={pb.view}
-          onChange={(_, v: ViewMode | null) => v && pb.setView(v)}
-        >
-          <ToggleButton value="jury">{t('playback.views.jury')}</ToggleButton>
-          <ToggleButton value="athlete" disabled={visible.length === 0}>
-            {t('playback.views.athlete')}
-          </ToggleButton>
-          <ToggleButton value="free">{t('playback.views.free')}</ToggleButton>
-        </ToggleButtonGroup>
-        <HelpLink topic="views" />
-        {pb.view !== 'jury' && (
-          <>
-            <IconButton
-              size="small"
-              onClick={() => cycleAthlete(-1)}
-              aria-label={t('playback.previousAthlete')}
-            >
-              <ChevronLeftIcon fontSize="small" />
-            </IconButton>
-            <TextField
-              select
-              size="small"
-              margin="none"
-              label={t('playback.athlete')}
-              value={visible.some((a) => a.id === pb.athleteId) ? pb.athleteId : ''}
-              onChange={(e) => pb.setAthlete(e.target.value || null)}
-              sx={{ width: 200 }}
-            >
-              {pb.view === 'free' && <MenuItem value="">{t('common.none')}</MenuItem>}
-              {visible.map((a) => (
-                <MenuItem key={a.id} value={a.id}>
-                  {a.initial} · {a.name}
-                </MenuItem>
-              ))}
-            </TextField>
-            <IconButton
-              size="small"
-              onClick={() => cycleAthlete(1)}
-              aria-label={t('playback.nextAthlete')}
-            >
-              <ChevronRightIcon fontSize="small" />
-            </IconButton>
-          </>
-        )}
-        {pb.view === 'free' && (
-          <>
-            <Tooltip title={t('playback.rotateLeft')}>
-              <IconButton size="small" onClick={() => pb.rotate(15)}>
-                <RotateLeftIcon fontSize="small" />
-              </IconButton>
-            </Tooltip>
-            <Typography variant="caption" sx={{ minWidth: 32, textAlign: 'center' }}>
-              {pb.freeRotation}°
-            </Typography>
-            <Tooltip title={t('playback.rotateRight')}>
-              <IconButton size="small" onClick={() => pb.rotate(-15)}>
-                <RotateRightIcon fontSize="small" />
-              </IconButton>
-            </Tooltip>
-          </>
-        )}
-        <Box sx={{ flex: 1 }} />
-        {doc && (
-          <Button
+      </Tooltip>
+      <IconButton size="small" onClick={() => step(-1)} aria-label={t('editor.previous')}>
+        <ChevronLeftIcon fontSize="small" />
+      </IconButton>
+      <Slider
+        size="small"
+        min={start}
+        max={end}
+        step={1}
+        value={beat}
+        onChange={(_, v) => {
+          pb.pause()
+          pb.setBeat(v as number)
+        }}
+        sx={{ flex: 1, mx: 1, minWidth: compact ? 60 : 100 }}
+        aria-label={t('editor.step')}
+      />
+      <IconButton size="small" onClick={() => step(1)} aria-label={t('editor.next')}>
+        <ChevronRightIcon fontSize="small" />
+      </IconButton>
+    </Box>
+  )
+
+  const counter = (
+    <Typography
+      variant="body2"
+      sx={{
+        fontVariantNumeric: 'tabular-nums',
+        minWidth: compact ? 0 : 230,
+        textAlign: compact ? 'center' : 'left',
+      }}
+      data-testid="playback-counter"
+    >
+      {t('playback.counter', {
+        slow: slowStepAt(beat),
+        fast: Math.floor(beat),
+        time: formatTime(seconds),
+      })}{' '}
+      ·{' '}
+      {beat < 0
+        ? t('playback.staccoLabel')
+        : running
+          ? t('playback.running', { number: running.number, name: running.choreography.name })
+          : t('playback.pauseLabel')}
+    </Typography>
+  )
+
+  const scopeToggle = (
+    <ToggleButtonGroup
+      size="small"
+      exclusive
+      value={pb.scope}
+      onChange={(_, v: Scope | null) => v && pb.setScope(v)}
+    >
+      <ToggleButton value="piece">{t('playback.scope.piece')}</ToggleButton>
+      <ToggleButton value="choreography" disabled={!choreography}>
+        {t('playback.scope.choreography')}
+      </ToggleButton>
+    </ToggleButtonGroup>
+  )
+
+  const speedSelect = (
+    <TextField
+      select
+      size="small"
+      margin="none"
+      label={t('playback.speed')}
+      value={pb.speed}
+      onChange={(e) => pb.setSpeed(Number(e.target.value))}
+      sx={{ width: 90 }}
+    >
+      {SPEEDS.map((s) => (
+        <MenuItem key={s} value={s}>
+          {s}×
+        </MenuItem>
+      ))}
+    </TextField>
+  )
+
+  const switches = (
+    <>
+      <FormControlLabel
+        control={
+          <Switch
             size="small"
-            startIcon={<MovieIcon />}
-            onClick={() => {
-              pb.pause()
-              setExporting(true)
-            }}
-          >
-            {t('export.button')}
-          </Button>
-        )}
-        {pb.view === 'athlete' && !pb.athleteId && (
-          <Typography variant="caption" color="text.secondary">
-            {t('playback.chooseAthlete')}
-          </Typography>
-        )}
-      </Box>
+            checked={pb.smooth}
+            onChange={(e) => pb.setSmooth(e.target.checked)}
+          />
+        }
+        label={t('playback.smooth')}
+      />
+      {hasAudio && (
+        <FormControlLabel
+          control={
+            <Switch size="small" checked={audioOn} onChange={(e) => setAudioOn(e.target.checked)} />
+          }
+          label={audioOn && !audio ? t('playback.audioLoading') : t('playback.audio')}
+        />
+      )}
+      <FormControlLabel
+        control={
+          <Switch
+            size="small"
+            checked={pb.showPaths}
+            onChange={(e) => pb.setShowPaths(e.target.checked)}
+          />
+        }
+        label={t('playback.paths')}
+      />
+      <HelpLink topic="playback" />
+    </>
+  )
+
+  const viewToggle = (
+    <ToggleButtonGroup
+      size="small"
+      exclusive
+      fullWidth={compact}
+      value={pb.view}
+      onChange={(_, v: ViewMode | null) => v && pb.setView(v)}
+    >
+      <ToggleButton value="jury">{t('playback.views.jury')}</ToggleButton>
+      <ToggleButton value="athlete" disabled={visible.length === 0}>
+        {t('playback.views.athlete')}
+      </ToggleButton>
+      <ToggleButton value="free">{t('playback.views.free')}</ToggleButton>
+    </ToggleButtonGroup>
+  )
+
+  // Arrows and the athlete list stay together, on one line.
+  const athletePicker = pb.view !== 'jury' && (
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, flexWrap: 'nowrap', minWidth: 0 }}>
+      <IconButton
+        size="small"
+        onClick={() => cycleAthlete(-1)}
+        aria-label={t('playback.previousAthlete')}
+      >
+        <ChevronLeftIcon fontSize="small" />
+      </IconButton>
+      <TextField
+        select
+        size="small"
+        margin="none"
+        label={t('playback.athlete')}
+        value={visible.some((a) => a.id === pb.athleteId) ? pb.athleteId : ''}
+        onChange={(e) => pb.setAthlete(e.target.value || null)}
+        sx={compact ? { flex: 1, minWidth: 0 } : { width: 200 }}
+      >
+        {pb.view === 'free' && <MenuItem value="">{t('common.none')}</MenuItem>}
+        {visible.map((a) => (
+          <MenuItem key={a.id} value={a.id}>
+            {a.initial} · {a.name}
+          </MenuItem>
+        ))}
+      </TextField>
+      <IconButton
+        size="small"
+        onClick={() => cycleAthlete(1)}
+        aria-label={t('playback.nextAthlete')}
+      >
+        <ChevronRightIcon fontSize="small" />
+      </IconButton>
+    </Box>
+  )
+
+  const rotation = pb.view === 'free' && (
+    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 0.5 }}>
+      <Tooltip title={t('playback.rotateLeft')}>
+        <IconButton
+          size="small"
+          onClick={() => pb.rotate(15)}
+          aria-label={t('playback.rotateLeft')}
+        >
+          <RotateLeftIcon fontSize="small" />
+        </IconButton>
+      </Tooltip>
+      <Typography variant="caption" sx={{ minWidth: 32, textAlign: 'center' }}>
+        {pb.freeRotation}°
+      </Typography>
+      <Tooltip title={t('playback.rotateRight')}>
+        <IconButton
+          size="small"
+          onClick={() => pb.rotate(-15)}
+          aria-label={t('playback.rotateRight')}
+        >
+          <RotateRightIcon fontSize="small" />
+        </IconButton>
+      </Tooltip>
+    </Box>
+  )
+
+  const exportButton = doc && (
+    <Button
+      size="small"
+      startIcon={<MovieIcon />}
+      onClick={() => {
+        pb.pause()
+        setExporting(true)
+      }}
+    >
+      {t('export.button')}
+    </Button>
+  )
+
+  const chooseAthlete = pb.view === 'athlete' && !pb.athleteId && (
+    <Typography
+      variant="caption"
+      color="text.secondary"
+      sx={{ textAlign: compact ? 'center' : 'left' }}
+    >
+      {t('playback.chooseAthlete')}
+    </Typography>
+  )
+
+  const row = { display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' } as const
+  const centred = { ...row, justifyContent: 'center' } as const
+  return (
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: compact ? 1 : 0.5 }}>
+      {transport}
+      {compact ? (
+        <>
+          {counter}
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+            <Box sx={{ flex: 1, minWidth: 0 }}>{viewToggle}</Box>
+            <HelpLink topic="views" />
+          </Box>
+          {athletePicker}
+          {rotation}
+          {chooseAthlete}
+          <Box sx={centred}>
+            {scopeToggle}
+            {speedSelect}
+          </Box>
+          <Box sx={{ ...centred, columnGap: 2, rowGap: 0 }}>{switches}</Box>
+          {exportButton && <Box sx={centred}>{exportButton}</Box>}
+        </>
+      ) : (
+        <>
+          <Box sx={row}>
+            {counter}
+            <Box sx={{ flex: 1 }} />
+            {scopeToggle}
+            {speedSelect}
+            {switches}
+          </Box>
+          <Box sx={row}>
+            {viewToggle}
+            <HelpLink topic="views" />
+            {athletePicker}
+            {rotation}
+            <Box sx={{ flex: 1 }} />
+            {exportButton}
+            {chooseAthlete}
+          </Box>
+        </>
+      )}
       {exporting && doc && (
         <ExportDialog
           doc={doc}

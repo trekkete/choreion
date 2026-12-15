@@ -5,6 +5,86 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 ## [Unreleased]
 
+## [1.9.0] — 2026-12-14
+
+### Cambiato
+- La **griglia a parcheggi** parte dalla linea dei 6 metri, che coincide sempre con una sua riga; il
+  lato giuria e il fondo campo possono cadere a metà di un quadrato. Vale anche nei video esportati.
+
+## [1.8.0] — 2026-12-14
+
+### Cambiato
+- **Nuovo logo**: la C di Choreion è una chiarina con le bacchette da tamburo incrociate dietro. Si
+  vede nella pagina di accesso, come favicon e come icona dell'app installata; nella barra in alto e
+  nel menu c'è la scritta "Choreion" semplice.
+- La pagina di accesso non cita più la FISB; l'importazione del tempo dice "Importa da MIDI", senza
+  riferimenti a un programma.
+
+## [1.7.3] — 2026-12-13
+
+### Corretto
+- Da telefono la scritta "GIURIA" e le iniziali degli atleti sono centrate nei loro riquadri.
+
+### Cambiato
+- Da telefono l'avviso "solo riproduzione" si può chiudere e non ricompare su quel dispositivo.
+
+## [1.7.2] — 2026-12-13
+
+### Corretto
+- Email: se l'invio non riesce, la pagina Email (SMTP) dice perché (server irraggiungibile o porta
+  bloccata, nome sbagliato, utente o password rifiutati, connessione sicura non riuscita) e come
+  rimediare; l'errore finisce anche nei log del server.
+- Email con STARTTLS (porta 587): la connessione sicura ora si avvia sempre.
+- Da telefono i comandi sotto il campo sono in righe ordinate e centrate; la scelta dell'atleta
+  resta su una riga con le sue frecce.
+- La build dell'immagine del backend usa il Maven già presente nell'immagine di base invece di
+  scaricarlo: su alcune macchine della CI il download falliva sempre.
+
+## [1.7.1] — 2026-12-13
+
+### Corretto
+- Il manifest dell'app installabile ora è servito con il tipo `application/manifest+json`.
+- La build dell'immagine del backend riprova se il download di Maven fallisce per un momento.
+
+### Cambiato
+- CI: i test end-to-end girano solo quando cambia il codice, non sui passi di rilascio.
+
+## [1.7.0] — 2026-12-13
+
+### Aggiunto
+- **Nuovo logo**: «io» di Choreion disegnato come una chiarina e un tamburo, nella barra dell'app, nella
+  pagina di accesso, come favicon e come icona.
+- **App installabile** (PWA): da telefono o computer si aggiunge alla schermata Home e si apre a tutto
+  schermo come un'app. Si aggiorna da sola; i dati arrivano sempre dal server.
+
+## [1.6.0] — 2026-12-13
+
+### Aggiunto
+- **Introduzione al primo accesso**: alcune schede spiegano le caratteristiche principali, diverse per
+  atleti, editor e amministratori, con il link alla guida. Si può saltare e rivedere dal menu utente.
+
+## [1.5.0] — 2026-12-13
+
+### Aggiunto
+- **Configurazione dall'app** (Amministrazione → Configurazione): indirizzo pubblico, indirizzo della
+  guida, durata della sessione, scadenza del blocco di modifica, validità del link di recupero
+  password, limiti dei tentativi di accesso, dimensione massima dell'audio. Valida subito, senza
+  modificare `.env` o compose; nel `.env` restano solo database, segreti, admin iniziale e porta.
+- **Lingua dell'interfaccia**: italiano o inglese dal menu utente, ricordata nel browser.
+- **Prove end-to-end** (Playwright) in CI su tutto lo stack: accesso, riproduzione e viste, utente
+  atleta, disegno passo per passo, distribuzione del movimento con annulla, salvataggio automatico,
+  un solo editor alla volta, esportazione GIF, telefono. Dati di prova inventati.
+- Screenshot della guida generati dall'app, in italiano e inglese, desktop e mobile.
+
+### Cambiato
+- La **guida utente** è un sito a parte (repository choreion-docs): il menu Guida, il link nella
+  pagina di accesso e i "?" lo aprono nella lingua dell'app. Indirizzo nella pagina Configurazione
+  (senza, i link non compaiono); la pagina `/guida` dell'app non c'è più.
+
+### Corretto
+- La scritta "GIURIA" sul campo e nei video ora è tradotta.
+- Il menu del progetto aveva lo stesso nome ("Menu") di quello principale per i lettori di schermo.
+
 ## [1.4.0] — 2026-12-13
 
 ### Aggiunto

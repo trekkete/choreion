@@ -1,6 +1,7 @@
 import { Box } from '@mui/material'
 import type Konva from 'konva'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Circle, Group, Layer, Line, Rect, Stage, Text, RegularPolygon } from 'react-konva'
 import type { Athlete, ChoreographyDoc, PieceDoc, Position, ProjectDocument } from '../api/types'
 import { assignTargets, formationPoints } from '../domain/formations'
@@ -8,8 +9,10 @@ import {
   arcPath,
   curvePath,
   distance,
+  gridLines,
   linePath,
   mirrorPath,
+  SIX_METRES,
   snapPoint,
   stillPath,
   translatePath,
@@ -96,6 +99,41 @@ function useSmoothedAngle(target: number, animate: boolean): number {
 
 const flat = (points: Point[]) => points.flatMap((p) => [p.x, p.y])
 
+/**
+ * Text centred in a box given in metres (#77). Drawn in screen pixels: tiny font sizes in metres
+ * are measured differently by each browser (on phones the jury label left its box), and Konva can
+ * then centre it vertically in the box.
+ */
+function BoxedText(props: {
+  x: number
+  y: number
+  width: number
+  height: number
+  scale: number
+  text: string
+  fontSize: number
+  fill: string
+  fontStyle?: string
+}) {
+  const k = props.scale
+  return (
+    <Group x={props.x} y={props.y} scaleX={1 / k} scaleY={1 / k}>
+      <Text
+        width={props.width * k}
+        height={props.height * k}
+        align="center"
+        verticalAlign="middle"
+        wrap="none"
+        text={props.text}
+        fontSize={props.fontSize * k}
+        fontStyle={props.fontStyle}
+        fontFamily="Roboto, sans-serif"
+        fill={props.fill}
+      />
+    </Group>
+  )
+}
+
 export function FieldCanvas({
   doc,
   piece,
@@ -136,6 +174,7 @@ export function FieldCanvas({
 
   const primaryId = useProjectUi((s) => s.athleteId)
   const selectAthlete = useProjectUi((s) => s.selectAthlete)
+  const { t } = useTranslation()
   const { tool, snap, group, angle, formation, stepIndex, faceJury } = useEditor()
   const { apply, undo, redo, setBeat, toggleGroup, setGroup, setStepIndex } = useEditor()
 
@@ -555,16 +594,13 @@ export function FieldCanvas({
     }
   }
 
-  const gridLines: number[][] = []
-  if (settings.gridVisible && settings.gridSize > 0) {
-    for (let x = settings.gridSize; x < settings.fieldWidth / 2; x += settings.gridSize) {
-      gridLines.push([x, 0, x, settings.fieldDepth], [-x, 0, -x, settings.fieldDepth])
-    }
-    for (let y = settings.gridSize; y < settings.fieldDepth; y += settings.gridSize) {
-      gridLines.push([-settings.fieldWidth / 2, y, settings.fieldWidth / 2, y])
-    }
+  const gridSegments: number[][] = []
+  if (settings.gridVisible) {
+    const { xs, ys } = gridLines(settings.fieldWidth, settings.fieldDepth, settings.gridSize)
+    for (const x of xs) gridSegments.push([x, 0, x, settings.fieldDepth])
+    for (const y of ys) gridSegments.push([-settings.fieldWidth / 2, y, settings.fieldWidth / 2, y])
   }
-  const sixMetres = settings.fieldDepth - 6
+  const sixMetres = settings.fieldDepth - SIX_METRES
 
   const cursorStyle = panning ? 'grabbing' : canDraw && tool !== 'select' ? 'crosshair' : 'grab'
 
@@ -612,7 +648,7 @@ export function FieldCanvas({
                 strokeWidth={1.5}
                 strokeScaleEnabled={false}
               />
-              {gridLines.map((points, i) => (
+              {gridSegments.map((points, i) => (
                 <Line
                   key={i}
                   points={points}
@@ -654,15 +690,15 @@ export function FieldCanvas({
                   strokeScaleEnabled={false}
                   cornerRadius={0.2}
                 />
-                <Text
+                <BoxedText
                   x={-4}
-                  y={-0.38}
+                  y={-0.7}
                   width={8}
-                  align="center"
-                  text="GIURIA"
+                  height={1.4}
+                  scale={view.scale}
+                  text={t('field.jury')}
                   fontSize={0.75}
                   fill="#DC2626"
-                  fontFamily="Roboto, sans-serif"
                 />
               </Group>
 
@@ -781,15 +817,15 @@ export function FieldCanvas({
                       strokeScaleEnabled={false}
                     />
                     <Group scaleY={-1} rotation={upright}>
-                      <Text
+                      <BoxedText
                         x={-0.6}
-                        y={-0.27}
+                        y={-0.6}
                         width={1.2}
-                        align="center"
+                        height={1.2}
+                        scale={view.scale}
                         text={athlete.initial}
                         fontSize={0.52}
                         fontStyle="bold"
-                        fontFamily="Roboto, sans-serif"
                         fill="#fff"
                       />
                     </Group>

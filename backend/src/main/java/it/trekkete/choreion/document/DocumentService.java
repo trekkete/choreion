@@ -42,6 +42,7 @@ import it.trekkete.choreion.document.ProjectDocument.ProjectInfo;
 import it.trekkete.choreion.project.Project;
 import it.trekkete.choreion.project.ProjectRepository;
 import it.trekkete.choreion.project.ProjectService;
+import it.trekkete.choreion.settings.AppSettingsService;
 
 /**
  * Converts between the database and {@link ProjectDocument}, and replaces a project's content
@@ -182,7 +183,8 @@ public class DocumentService {
             UUID pieceId = pieceIds.get(pieceDoc.id());
             byte[] bytes = pieceDoc.audio() == null ? null : media.get(pieceDoc.audio().path());
             if (bytes != null) {
-                AudioFiles.checkSize(bytes.length);
+                // Files restored from an archive are bounded by the upload limit, not the current setting.
+                AudioFiles.checkSize(bytes.length, AppSettingsService.UPLOAD_LIMIT_MB);
                 audios.save(new PieceAudio(pieceId, pieceDoc.audio().fileName(),
                         AudioFiles.mimeOf(pieceDoc.audio().fileName()), bytes, Instant.now(clock)));
             } else if (previous.containsKey(pieceId)) {

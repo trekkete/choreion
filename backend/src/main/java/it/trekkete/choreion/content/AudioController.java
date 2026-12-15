@@ -29,6 +29,7 @@ import it.trekkete.choreion.project.EditLockService;
 import it.trekkete.choreion.project.ProjectAccess;
 import it.trekkete.choreion.project.ProjectTouch;
 import it.trekkete.choreion.security.AuthUser;
+import it.trekkete.choreion.settings.AppSettingsService;
 
 /** Audio of a piece (D73): read with view access, change with the edit lock. */
 @RestController
@@ -40,10 +41,12 @@ public class AudioController {
     private final ProjectAccess access;
     private final EditLockService locks;
     private final ProjectTouch touch;
+    private final AppSettingsService settings;
     private final Clock clock;
 
     public AudioController(PieceRepository pieces, PieceAudioRepository audios, ProjectAccess access,
-            EditLockService locks, ProjectTouch touch, Clock clock) {
+            EditLockService locks, ProjectTouch touch, AppSettingsService settings, Clock clock) {
+        this.settings = settings;
         this.pieces = pieces;
         this.audios = audios;
         this.access = access;
@@ -73,7 +76,7 @@ public class AudioController {
             @PathVariable UUID pieceId, @RequestParam("file") MultipartFile file) throws IOException {
         locks.requireLock(user, projectId);
         piece(projectId, pieceId);
-        AudioFiles.checkSize(file.getSize());
+        AudioFiles.checkSize(file.getSize(), settings.audioMaxMb());
         String name = file.getOriginalFilename() == null ? "audio" : file.getOriginalFilename();
         String mime = AudioFiles.mimeOf(name);
         audios.findById(pieceId).ifPresent(existing -> {

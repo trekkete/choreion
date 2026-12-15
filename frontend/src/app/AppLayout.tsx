@@ -7,10 +7,15 @@ import MailIcon from '@mui/icons-material/Mail'
 import MenuIcon from '@mui/icons-material/Menu'
 import PeopleIcon from '@mui/icons-material/People'
 import WorkspacePremiumIcon from '@mui/icons-material/WorkspacePremium'
+import OpenInNewIcon from '@mui/icons-material/OpenInNew'
 import PersonIcon from '@mui/icons-material/Person'
+import SlideshowIcon from '@mui/icons-material/Slideshow'
+import TranslateIcon from '@mui/icons-material/Translate'
+import TuneIcon from '@mui/icons-material/Tune'
 import {
   AppBar,
   Box,
+  ButtonBase,
   Divider,
   Drawer,
   IconButton,
@@ -29,15 +34,21 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Outlet, useLocation, useNavigate } from 'react-router'
 import { isAdmin, useAuth } from '../auth/authStore'
+import { Logo } from '../components/Logo'
 import { VersionInfo } from '../components/VersionInfo'
+import { useGuide } from '../help/useGuide'
+import { OnboardingDialog } from '../onboarding/OnboardingDialog'
+import { useOnboarding } from '../onboarding/onboardingStore'
 
 export function AppLayout() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const location = useLocation()
   const { user, logout } = useAuth()
   const [drawerOpen, setDrawerOpen] = useState(false)
   const [userMenu, setUserMenu] = useState<HTMLElement | null>(null)
+  const guide = useGuide()
+  const showOnboarding = useOnboarding((s) => s.show)
 
   const go = (path: string) => {
     setDrawerOpen(false)
@@ -63,14 +74,15 @@ export function AppLayout() {
           >
             <MenuIcon />
           </IconButton>
-          <Typography
-            variant="h6"
-            component="div"
-            sx={{ flexGrow: 1, ml: 1, cursor: 'pointer' }}
-            onClick={() => navigate('/')}
-          >
-            {t('app.title')}
-          </Typography>
+          <Box sx={{ flexGrow: 1, ml: 1, display: 'flex', alignItems: 'center' }}>
+            <ButtonBase
+              onClick={() => navigate('/')}
+              aria-label={t('nav.projects')}
+              sx={{ borderRadius: 1, p: 0.5 }}
+            >
+              <Logo height={24} variant="bar" />
+            </ButtonBase>
+          </Box>
           <Tooltip title={user?.fullName ?? ''}>
             <IconButton
               color="inherit"
@@ -102,6 +114,29 @@ export function AppLayout() {
               {t('auth.profile')}
             </MenuItem>
             <MenuItem
+              onClick={() => {
+                setUserMenu(null)
+                showOnboarding()
+              }}
+            >
+              <ListItemIcon>
+                <SlideshowIcon fontSize="small" />
+              </ListItemIcon>
+              {t('onboarding.menu')}
+            </MenuItem>
+            <MenuItem
+              aria-label={`${t('language.label')}: ${t('language.switch')}`}
+              onClick={() => {
+                setUserMenu(null)
+                void i18n.changeLanguage(i18n.language === 'en' ? 'it' : 'en')
+              }}
+            >
+              <ListItemIcon>
+                <TranslateIcon fontSize="small" />
+              </ListItemIcon>
+              {t('language.switch')}
+            </MenuItem>
+            <MenuItem
               onClick={async () => {
                 setUserMenu(null)
                 await logout()
@@ -119,18 +154,33 @@ export function AppLayout() {
       <Drawer open={drawerOpen} onClose={() => setDrawerOpen(false)}>
         <Box sx={{ width: 260, display: 'flex', flexDirection: 'column', height: '100%' }}>
           <Toolbar variant="dense">
-            <Typography variant="h6">{t('app.title')}</Typography>
+            <Logo height={22} variant="menu" />
           </Toolbar>
           <Divider />
           <List>
             {navItem('/', t('nav.projects'), <FolderIcon />)}
-            {navItem('/guida', t('nav.guide'), <MenuBookIcon />)}
+            {guide && (
+              <ListItemButton
+                component="a"
+                href={guide()}
+                target="_blank"
+                rel="noopener"
+                onClick={() => setDrawerOpen(false)}
+              >
+                <ListItemIcon>
+                  <MenuBookIcon />
+                </ListItemIcon>
+                <ListItemText primary={t('nav.guide')} />
+                <OpenInNewIcon fontSize="small" color="action" />
+              </ListItemButton>
+            )}
           </List>
           {isAdmin(user) && (
             <List subheader={<ListSubheader>{t('nav.administration')}</ListSubheader>}>
               {navItem('/admin/users', t('nav.users'), <PeopleIcon />)}
               {navItem('/admin/licenses', t('nav.licenses'), <WorkspacePremiumIcon />)}
               {navItem('/admin/smtp', t('nav.smtp'), <MailIcon />)}
+              {navItem('/admin/settings', t('nav.settings'), <TuneIcon />)}
             </List>
           )}
           <Box sx={{ flex: 1 }} />
@@ -146,6 +196,7 @@ export function AppLayout() {
         sx={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', overflow: 'auto' }}
       >
         <Outlet />
+        <OnboardingDialog />
       </Box>
     </Box>
   )

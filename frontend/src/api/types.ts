@@ -20,6 +20,8 @@ export interface User {
   role: Role
   enabled: boolean
   createdAt: string
+  /** The introduction of the first access was already shown (#55). */
+  onboardingSeen: boolean
 }
 
 export interface LoginResponse {
@@ -173,6 +175,28 @@ export interface Snapshot {
   createdBy: string | null
 }
 
+/** Application configuration (#51): every value optional in `stored` (null = default). */
+export interface AppSettingsValues {
+  publicUrl: string | null
+  guideUrl: string | null
+  sessionMinutes: number | null
+  lockTtlSeconds: number | null
+  passwordResetMinutes: number | null
+  loginFailuresPerEmail: number | null
+  loginFailuresPerClient: number | null
+  resetRequestsPerEmail: number | null
+  audioMaxMb: number | null
+  trialDays: number | null
+  silverMaxProjects: number | null
+}
+
+export interface AppSettings {
+  stored: AppSettingsValues
+  defaults: AppSettingsValues
+  effective: AppSettingsValues
+  updatedAt: string | null
+}
+
 export interface SmtpSettings {
   host: string
   port: number
@@ -195,6 +219,8 @@ export interface SmtpSettingsRequest {
 export interface SystemInfo {
   name: string
   version: string
+  /** User guide site (CHOREION_GUIDE_URL), null if not configured. */
+  guideUrl?: string | null
 }
 
 // Licenses (#42, D76): admin management only for now.

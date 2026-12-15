@@ -1,7 +1,7 @@
 {
   "app": {
     "title": "Choreion",
-    "subtitle": "Coreografie per la Grande Squadra FISB",
+    "subtitle": "Coreografie per la Grande Squadra",
     "frontendVersion": "Frontend v{{version}}",
     "backendVersion": "Backend v{{version}}",
     "backendChecking": "Backend: verifica in corso…",
@@ -59,7 +59,8 @@
     "administration": "Amministrazione",
     "menu": "Menu",
     "licenses": "Licenze",
-    "guide": "Guida"
+    "guide": "Guida",
+    "settings": "Configurazione"
   },
   "roles": {
     "ADMIN": "Amministratore",
@@ -174,6 +175,39 @@
       "revoke": "Revoca",
       "revoked": "Licenza revocata",
       "revokeConfirm": "Revocare la licenza {{plan}} di {{name}}? Termina subito e resta nello storico."
+    },
+    "settings": {
+      "title": "Configurazione",
+      "hint": "Impostazioni dell'applicazione, valide subito senza riavviare il server. Un campo vuoto usa il valore predefinito (dalla variabile d'ambiente del server, se c'è).",
+      "addresses": "Indirizzi",
+      "publicUrl": "Indirizzo pubblico dell'app",
+      "publicUrlHint": "Usato nei link delle email (recupero password).",
+      "useCurrent": "Usa questo indirizzo",
+      "guideUrl": "Indirizzo della guida",
+      "guideUrlHint": "Sito della guida utente: senza indirizzo il menu Guida e i \"?\" non compaiono.",
+      "sessions": "Sessioni e modifica",
+      "sessionMinutes": "Durata della sessione (minuti)",
+      "sessionMinutesHint": "Dopo questo tempo bisogna accedere di nuovo. Vale per i nuovi accessi.",
+      "lockTtlSeconds": "Scadenza del blocco di modifica (secondi)",
+      "lockTtlSecondsHint": "Se il browser di chi modifica si chiude, il progetto si libera dopo questo tempo.",
+      "security": "Sicurezza",
+      "passwordResetMinutes": "Validità del link di recupero password (minuti)",
+      "loginFailuresPerEmail": "Tentativi di accesso falliti per account (in 15 minuti)",
+      "loginFailuresPerClient": "Tentativi di accesso falliti per dispositivo (in 15 minuti)",
+      "resetRequestsPerEmail": "Richieste di recupero password per account (in un'ora)",
+      "audio": "Audio dei brani",
+      "audioMaxMb": "Dimensione massima dell'audio (MB)",
+      "licenses": "Licenze",
+      "trialDays": "Durata della prova (giorni)",
+      "silverMaxProjects": "Progetti del piano Silver",
+      "silverMaxProjectsHint": "Vale anche durante la prova.",
+      "default": "Predefinito: {{value}}",
+      "none": "nessuno",
+      "range": "da {{min}} a {{max}}",
+      "saved": "Configurazione salvata",
+      "updated": "Ultima modifica: {{date}}",
+      "envOnly": "Restano nel file .env del server solo database, segreti, amministratore iniziale e porta.",
+      "invalidUrl": "Serve un indirizzo che inizi con http:// o https://"
     }
   },
   "project": {
@@ -235,6 +269,7 @@
     "mappedTo": "Collegato a {{name}}",
     "you": "tu",
     "menu": {
+      "label": "Menu del progetto",
       "settings": "Impostazioni",
       "members": "Utenti e atleti",
       "versions": "Versioni",
@@ -284,7 +319,7 @@
     "durationComputed": "Durata risultante: {{seconds}} s",
     "tempo": {
       "title": "Tempo",
-      "importMidi": "Importa da MIDI (MuseScore)",
+      "importMidi": "Importa da MIDI",
       "midiInvalid": "Il file non è un MIDI valido.",
       "midiImported_one": "Dal MIDI: {{bpm}} BPM, {{steps}} passi lenti, {{count}} cambio di tempo. Controlla e salva.",
       "midiImported_other": "Dal MIDI: {{bpm}} BPM, {{steps}} passi lenti, {{count}} cambi di tempo. Controlla e salva.",
@@ -337,13 +372,17 @@
     "invalid_document": "Il contenuto del file non è valido",
     "unsupported_file_version": "Il file è stato creato da una versione più recente di Choreion",
     "smtp_not_configured": "Il server email non è configurato",
-    "mail_failed": "Invio dell'email non riuscito",
+    "mail_failed": "Invio dell'email non riuscito: {{reason}}",
     "encryption_key_missing": "Manca la chiave di cifratura sul server (CHOREION_ENCRYPTION_KEY)",
     "integrity_violation": "L'operazione è in conflitto con dati esistenti",
     "too_many_attempts": "Troppi tentativi: riprova tra {{retryAfterSeconds}} secondi",
     "invalid_tempo_changes": "I cambi di tempo devono avere passi crescenti e BPM tra 20 e 400",
     "unsupported_audio": "Formato audio non supportato (mp3, ogg, wav, flac, m4a, aac, webm)",
-    "audio_too_large": "Il file audio supera i 20 MB",
+    "audio_too_large": "Il file audio supera i {{maxMb}} MB",
+    "mail_unreachable": "Il server email {{host}} non risponde sulla porta {{port}}. Controlla server e porta; se usi la 465 (SSL) prova la 587 con STARTTLS: alcuni hosting bloccano la 465 in uscita.",
+    "mail_unknown_host": "Il server email {{host}} non esiste: controlla il nome del server.",
+    "mail_auth_failed": "Il server email ha rifiutato utente o password.",
+    "mail_tls_failed": "Connessione sicura con {{host}} sulla porta {{port}} non riuscita: controlla la sicurezza (di solito SSL sulla 465, STARTTLS sulla 587).",
     "invalid_license_period": "La fine della licenza deve essere dopo l'inizio",
     "invalid_license_limit": "Le licenze Gold non hanno un limite di progetti",
     "license_not_manual": "Le licenze pagate si gestiscono dal fornitore di pagamento"
@@ -507,14 +546,166 @@
   "help": {
     "title": "Guida",
     "open": "Guida: {{title}}",
-    "contents": "Indice della guida",
-    "language": "Lingua",
-    "backToApp": "Vai all'app",
-    "groups": {
-      "everyone": "Per tutti",
-      "editors": "Per editor",
-      "admins": "Per amministratori",
-      "reference": "Riferimento"
+    "topics": {
+      "start": "Primi passi",
+      "roles": "Ruoli e permessi",
+      "playback": "Riproduzione",
+      "views": "Viste",
+      "export": "Video e GIF",
+      "mobile": "Da telefono",
+      "editing": "Modificare un progetto",
+      "pieces": "Brani, tempo e audio",
+      "choreographies": "Coreografie",
+      "athletes": "Atleti",
+      "drawing": "Strumenti di disegno",
+      "distribute": "Distribuzione del movimento",
+      "warnings": "Avvisi di regolamento",
+      "versions": "Versioni e file",
+      "project-settings": "Impostazioni e utenti del progetto",
+      "admin": "Amministrazione",
+      "glossary": "Glossario"
+    }
+  },
+  "language": {
+    "switch": "English",
+    "label": "Lingua"
+  },
+  "field": {
+    "jury": "GIURIA"
+  },
+  "onboarding": {
+    "menu": "Introduzione",
+    "progress": "{{current}} di {{total}}",
+    "skip": "Salta",
+    "back": "Indietro",
+    "next": "Avanti",
+    "start": "Inizia",
+    "openGuide": "Apri la guida",
+    "slides": {
+      "welcomeAthlete": {
+        "title": "Benvenuto in Choreion, {{name}}!",
+        "text": "Qui trovi le coreografie della tua Grande Squadra, sempre aggiornate da chi le prepara.",
+        "points": [
+          "Vedi i progetti a cui sei assegnato, con i loro brani e le coreografie",
+          "Puoi consultare tutto quando vuoi, senza rischio di modificare niente"
+        ]
+      },
+      "playback": {
+        "title": "Rivedi ogni movimento",
+        "text": "Fai partire il brano e guarda dove va ogni atleta, passo dopo passo.",
+        "points": [
+          "Riproduci, metti in pausa o vai avanti un passo alla volta",
+          "Il contatore mostra passo lento, battito e coreografia in corso",
+          "Movimento fluido o a scatti, percorsi visibili, velocità e audio del brano quando c'è"
+        ]
+      },
+      "views": {
+        "title": "Il campo visto da te",
+        "text": "Nella vista Atleta il campo è centrato su di te e ruota con la tua direzione di marcia, come lo vedi in piazza.",
+        "points": [
+          "Giuria: il campo visto dal lato della giuria",
+          "Atleta: segui te stesso o un compagno",
+          "Libera: sposta, ingrandisci e ruota a piacere"
+        ]
+      },
+      "phone": {
+        "title": "Anche dal telefono",
+        "text": "Choreion funziona anche dallo smartphone: ripassa la coreografia ovunque, anche in piazza prima della prova.",
+        "points": []
+      },
+      "video": {
+        "title": "Video e GIF",
+        "text": "Esporta una coreografia o un brano intero come video o GIF, con la vista che preferisci, per rivederlo o condividerlo.",
+        "points": []
+      },
+      "welcomeEditor": {
+        "title": "Benvenuto in Choreion, {{name}}!",
+        "text": "Choreion ti aiuta a progettare le coreografie dei Musici e a farle studiare a tutta la squadra.",
+        "points": [
+          "Disegni gli spostamenti su un campo di gara a misura di regolamento",
+          "Gli atleti li ripassano dal telefono, centrati su sé stessi"
+        ]
+      },
+      "project": {
+        "title": "Come è fatto un progetto",
+        "text": "Un progetto contiene i brani; ogni brano ha una o più coreografie; ogni coreografia dice come si sposta ogni atleta, passo dopo passo.",
+        "points": [
+          "Atleti divisi per categoria: sbandieratori, fiati e tamburi",
+          "Le coreografie si susseguono: ognuna parte da dove è finita la precedente"
+        ]
+      },
+      "tempo": {
+        "title": "Brani e tempi",
+        "text": "Per ogni brano imposti BPM e durata in passi lenti: la durata in secondi e la classe di merito si calcolano da sole.",
+        "points": [
+          "Importi tempi e cambi di tempo dal MIDI della partitura",
+          "Carichi l'audio del brano e la riproduzione lo segue a tempo"
+        ]
+      },
+      "edit": {
+        "title": "Un editor alla volta",
+        "text": "Per disegnare passa a Modifica: il progetto si blocca per te e gli altri lo vedono in sola lettura finché non torni a Riproduzione.",
+        "points": [
+          "Ogni modifica si salva da sola",
+          "Si disegna da computer; dal telefono c'è solo la riproduzione"
+        ]
+      },
+      "draw": {
+        "title": "Strumenti di disegno",
+        "text": "Scegli un atleta, o un gruppo con Maiusc+clic, e disegna il suo spostamento.",
+        "points": [
+          "Passo per passo, mano libera, linea retta e curva",
+          "Clona, specchia e ruota percorsi; formazioni pronte (linea, blocco, arco, cerchio, V)",
+          "Annulla e ripeti con Ctrl+Z e Ctrl+Maiusc+Z"
+        ]
+      },
+      "distribute": {
+        "title": "Movimenti decisi",
+        "text": "Con la distribuzione del movimento scegli in quali passi l'atleta si sposta: deciso verso la destinazione, con piccoli spostamenti prima e dopo.",
+        "points": [
+          "I percorsi nuovi arrivano rivolti alla giuria",
+          "La forma del percorso resta la stessa"
+        ]
+      },
+      "warnings": {
+        "title": "Avvisi di regolamento",
+        "text": "Mentre disegni, Choreion controlla le regole principali e ti avvisa.",
+        "points": [
+          "Durata minima dello spostamento e almeno 1 m per ogni atleta",
+          "Atleti troppo vicini o fuori dal campo",
+          "Clic su un avviso per selezionare gli atleti coinvolti"
+        ]
+      },
+      "versions": {
+        "title": "Versioni e file",
+        "text": "Salva una versione con nome prima di un grande cambiamento e ripristinala quando vuoi.",
+        "points": [
+          "Esporta il progetto in un file .choreion e riaprilo identico",
+          "Esporta video e GIF della riproduzione"
+        ]
+      },
+      "playbackEditor": {
+        "title": "Fai studiare la squadra",
+        "text": "Collega ogni utente al suo atleta: aprendo il progetto vedrà la coreografia centrata su di sé, anche dal telefono.",
+        "points": [
+          "Viste Giuria, Atleta e Libera",
+          "Riproduzione con contatore dei passi e audio del brano"
+        ]
+      },
+      "admin": {
+        "title": "Amministrazione",
+        "text": "Come amministratore crei i progetti e gli account e configuri la piattaforma.",
+        "points": [
+          "Utenti e assegnazione ai progetti",
+          "Email per il recupero password e Configurazione dell'app",
+          "Sblocchi i progetti rimasti bloccati"
+        ]
+      },
+      "ready": {
+        "title": "Tutto pronto!",
+        "text": "Accanto alle funzioni principali trovi un ? che apre la parte della guida che ne parla. Puoi rivedere questa introduzione dal menu in alto a destra.",
+        "points": []
+      }
     }
   }
 }

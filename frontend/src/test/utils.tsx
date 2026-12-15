@@ -52,6 +52,7 @@ export const ADMIN: User = {
   role: 'ADMIN',
   enabled: true,
   createdAt: '2026-01-01T00:00:00Z',
+  onboardingSeen: true,
 }
 export const EDITOR: User = {
   ...ADMIN,
@@ -66,6 +67,13 @@ export const BASE_USER: User = {
   email: 'user@test.local',
   fullName: 'Ugo User',
   role: 'USER',
+}
+
+/** Renders a component with the providers it may need (query client, theme, i18n). */
+export function renderWithProviders(ui: React.ReactElement) {
+  const queryClient = createQueryClient()
+  queryClient.setDefaultOptions({ queries: { retry: false } })
+  return render(<Providers queryClient={queryClient}>{ui}</Providers>)
 }
 
 /** Renders the whole app at `path`, logged in as `user` (or anonymous). */
