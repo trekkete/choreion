@@ -149,7 +149,8 @@ public class LicenseService {
 
     private License manual(UUID id) {
         License license = licenses.findById(id).orElseThrow(() -> ApiException.notFound("License"));
-        if (license.getSource() != LicenseSource.MANUAL) {
+        // Manual licenses and trials started by the user can be managed; paid ones only by the provider.
+        if (license.getSource() == LicenseSource.PAYMENT) {
             throw ApiException.conflict("license_not_manual",
                     "Licenses from the payment provider are managed by the provider");
         }

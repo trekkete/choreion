@@ -50,6 +50,11 @@ test('an admin asks the owner for access to a project of someone else', async ({
     await expect(otherPage.getByText(/Accesso amministrativo approvato da/)).toBeVisible()
     await dialog.getByRole('button', { name: 'Revoca' }).click()
     await expect(dialog.getByText(/ha revocato/)).toBeVisible()
+    // The other admin, still on the project, is told and taken back to the list (within the check).
+    await expect(otherPage.getByText(/Non hai più accesso a questo progetto/)).toBeVisible({
+      timeout: 25_000,
+    })
+    await expect(otherPage).toHaveURL(/\/$/)
     await otherPage.context().close()
   } finally {
     await owner.call('DELETE', `/admin/users/${otherId}`)

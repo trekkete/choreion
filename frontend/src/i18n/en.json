@@ -183,7 +183,8 @@
       },
       "sources": {
         "MANUAL": "Manual",
-        "PAYMENT": "Payment"
+        "PAYMENT": "Payment",
+        "SELF": "Started by the user"
       },
       "unlimited": "Unlimited",
       "noEnd": "no expiry",
@@ -446,7 +447,9 @@
       "active": "Active links",
       "revoke": "Cancel the link",
       "expires": "Expires on {{date}} · created by {{by}}"
-    }
+    },
+    "accessLost": "You no longer have access to this project: the access was revoked, or the project was blocked or deleted. You are back to the project list.",
+    "editLost": "You can no longer edit this project (role changed or project blocked): you can only view it now."
   },
   "errors": {
     "generic": "Something went wrong",
@@ -514,7 +517,8 @@
     "registration_unavailable": "Registration is not available at the moment",
     "terms_required": "Accept the terms and confirm you are at least 14",
     "terms_outdated": "The terms changed: reload the page",
-    "trial_not_available": "The trial was already used or you already have a license"
+    "trial_not_available": "The trial was already used or you already have a license",
+    "project_unavailable": "Project not available"
   },
   "editor": {
     "tools": {

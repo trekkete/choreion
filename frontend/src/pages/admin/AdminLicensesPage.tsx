@@ -183,7 +183,7 @@ export function AdminLicensesPage() {
             </TableHead>
             <TableBody>
               {licenses.data.map((l) => {
-                const manual = l.source === 'MANUAL'
+                const manual = l.source !== 'PAYMENT'
                 const ended = l.status === 'EXPIRED' || l.status === 'REVOKED'
                 return (
                   <TableRow key={l.id} hover>

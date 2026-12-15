@@ -98,7 +98,12 @@ class ProjectRolesIntegrationTests extends IntegrationTest {
 
         assertThat(delete("/api/projects/" + project + "/access-requests/" + requestId, owner).status())
                 .isEqualTo(204);
-        assertThat(get("/api/projects/" + project, other.token()).status()).isEqualTo(404);
+        // Revoked: its own code, so that the app can say so and leave the project.
+        Response gone = get("/api/projects/" + project, other.token());
+        assertThat(gone.status()).isEqualTo(404);
+        assertThat(gone.code()).isEqualTo("project_unavailable");
+        assertThat(get("/api/projects/" + project + "/document", other.token()).code())
+                .isEqualTo("project_unavailable");
         assertThat(get("/api/projects/" + project + "/access-requests", owner).json().path("log").toString())
                 .contains("REVOKED");
     }

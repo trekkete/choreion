@@ -183,7 +183,8 @@
       },
       "sources": {
         "MANUAL": "Manuale",
-        "PAYMENT": "Pagamento"
+        "PAYMENT": "Pagamento",
+        "SELF": "Attivata dall'utente"
       },
       "unlimited": "Illimitati",
       "noEnd": "senza scadenza",
@@ -446,7 +447,9 @@
       "active": "Link attivi",
       "revoke": "Annulla il link",
       "expires": "Scade il {{date}} · creato da {{by}}"
-    }
+    },
+    "accessLost": "Non hai più accesso a questo progetto: l'accesso è stato revocato, il progetto è stato bloccato o eliminato. Sei tornato all'elenco dei progetti.",
+    "editLost": "Non puoi più modificare questo progetto (ruolo cambiato o progetto bloccato): ora puoi solo consultarlo."
   },
   "errors": {
     "generic": "Si è verificato un errore",
@@ -514,7 +517,8 @@
     "registration_unavailable": "La registrazione al momento non è disponibile",
     "terms_required": "Accetta i termini e conferma di avere almeno 14 anni",
     "terms_outdated": "I termini sono cambiati: ricarica la pagina",
-    "trial_not_available": "La prova è già stata usata o hai già una licenza"
+    "trial_not_available": "La prova è già stata usata o hai già una licenza",
+    "project_unavailable": "Progetto non disponibile"
   },
   "editor": {
     "tools": {
