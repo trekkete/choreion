@@ -44,7 +44,7 @@ di aprire la registrazione in produzione: `docs/legal-production.md`.
   richieste, decisioni e aperture restano nello storico del proprietario.
 - Il proprietario aggiunge account esistenti per email (fino agli inviti) come editor o atleti.
 
-## Inviti (Q36)
+## Inviti (Q36) — fatto in #93 (D91)
 
 Un link per atleta, monouso, scadenza configurabile (di base 14 giorni), revocabile e rigenerabile;
 non valido se l'atleta è già collegato. Inviti come editor con un link separato, senza atleta.
@@ -68,7 +68,7 @@ non valido se l'atleta è già collegato. Inviti come editor con un link separat
 |---|---|---|
 | 2. Proprietà e ruoli per progetto (#91, fatta) | `projects.owner_id`; ruoli per progetto; `ProjectAccess` basato su di essi; admin senza accesso ai progetti altrui salvo richiesta approvata (con registro); migrazione degli utenti esistenti (V8) | — |
 | 3. Limiti (#92, fatta, D90) | creare progetti solo con licenza attiva, entro il limite; import/export non in prova; progetti bloccati (sola lettura per il proprietario, invisibili agli atleti, niente export) | fase 2 |
-| 4. Inviti | entità `Invitation`; link `/invito/<codice>`; accettazione con account esistente o nuovo; generazione dal dialogo Utenti e atleti | fase 2 |
+| 4. Inviti (#93, fatta, D91) | entità `Invitation`; link `/invito/<codice>`; accettazione con account esistente o nuovo; generazione dal dialogo Utenti e atleti | fase 2 |
 | 5. Registrazione e prova | registrazione pubblica con verifica dell'email, limiti contro gli abusi, età minima, termini e privacy con accettazione registrata, eliminazione dell'account; pulsante "Attiva la prova" (una per account) | fase 3, `legal-production.md` |
 | 6. Pagamenti | fornitore esterno, webhook che creano/aggiornano licenze `PAYMENT`, prova con carta | Q30, `legal-production.md` |
 | 7. "Piano e fatturazione" | piano attuale, scadenza, progetti usati/disponibili, cambio piano, disdetta | fase 6 |

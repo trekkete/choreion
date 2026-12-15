@@ -227,6 +227,7 @@ export interface AppSettingsValues {
   trialDays: number | null
   silverMaxProjects: number | null
   adminAccessDays: number | null
+  inviteDays: number | null
 }
 
 export interface AppSettings {
@@ -334,4 +335,34 @@ export interface AdminProject {
   members: number
   myRole: ProjectRole | null
   myRequest: AccessRequest | null
+}
+
+// ---------------------------------------------------------------- invitations (#93)
+
+export type InvitationStatus = 'ACTIVE' | 'USED' | 'EXPIRED' | 'REVOKED'
+
+export interface Invitation {
+  id: string
+  role: MemberRole
+  athleteId: string | null
+  athleteName: string | null
+  createdBy: string | null
+  createdAt: string
+  expiresAt: string
+  status: InvitationStatus
+  usedBy: string | null
+  usedAt: string | null
+}
+
+export type InvitationState =
+  'VALID' | 'USED' | 'EXPIRED' | 'REVOKED' | 'ATHLETE_TAKEN' | 'UNAVAILABLE'
+
+/** What an invitation link is about, also before signing in. */
+export interface InvitationPreview {
+  state: InvitationState
+  projectName: string
+  ownerName: string
+  role: MemberRole
+  athleteName: string | null
+  expiresAt: string
 }

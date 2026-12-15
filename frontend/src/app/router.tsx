@@ -5,6 +5,7 @@ import { AdminSettingsPage } from '../pages/admin/AdminSettingsPage'
 import { AdminSmtpPage } from '../pages/admin/AdminSmtpPage'
 import { AdminUsersPage } from '../pages/admin/AdminUsersPage'
 import { ForgotPasswordPage } from '../pages/ForgotPasswordPage'
+import { InvitePage } from '../pages/InvitePage'
 import { LoginPage } from '../pages/LoginPage'
 import { ProfilePage } from '../pages/ProfilePage'
 import { ProjectPage } from '../pages/project/ProjectPage'
@@ -17,6 +18,7 @@ export const routes: RouteObject[] = [
   { path: '/login', element: <LoginPage /> },
   { path: '/forgot-password', element: <ForgotPasswordPage /> },
   { path: '/reset-password', element: <ResetPasswordPage /> },
+  { path: '/invite/:code', element: <InvitePage /> },
   {
     element: (
       <RequireAuth>

@@ -17,6 +17,7 @@ const none: AppSettingsValues = {
   trialDays: null,
   silverMaxProjects: null,
   adminAccessDays: null,
+  inviteDays: null,
 }
 const defaults: AppSettingsValues = {
   publicUrl: 'http://localhost:8080',
@@ -31,6 +32,7 @@ const defaults: AppSettingsValues = {
   trialDays: 7,
   silverMaxProjects: 1,
   adminAccessDays: 7,
+  inviteDays: 14,
 }
 const settings: AppSettings = {
   stored: { ...none, sessionMinutes: 90 },

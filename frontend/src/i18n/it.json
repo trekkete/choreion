@@ -213,6 +213,8 @@
       "resetRequestsPerEmail": "Richieste di recupero password per account (in un'ora)",
       "adminAccessDays": "Durata dell'accesso amministrativo (giorni)",
       "adminAccessDaysHint": "Per quanto un amministratore può aprire il progetto di un altro dopo l'approvazione.",
+      "inviteDays": "Validità dei link di invito (giorni)",
+      "inviteDaysHint": "Vale per i nuovi link.",
       "audio": "Audio dei brani",
       "audioMaxMb": "Dimensione massima dell'audio (MB)",
       "licenses": "Licenze",
@@ -418,6 +420,22 @@
       "NO_LICENSE": "Progetto bloccato: la licenza di {{owner}} non è attiva. Si può solo consultare; gli altri membri non lo vedono.",
       "PARKED": "Progetto archiviato da {{owner}}: si può solo consultare e gli altri membri non lo vedono. Si riattiva dall'elenco dei progetti.",
       "OVER_LIMIT": "Progetto bloccato: {{owner}} ha più progetti attivi di quanti ne consenta il piano e deve scegliere quali tenere attivi."
+    },
+    "invitations": {
+      "title": "Link di invito",
+      "hint": "Manda a ogni atleta il suo link: chi lo apre entra nel progetto ed è già collegato al suo atleta. Il link vale una volta sola e scade; crearne uno nuovo annulla il precedente.",
+      "athlete": "Atleta da invitare",
+      "allLinked": "Tutti gli atleti sono già collegati a una persona.",
+      "createAthlete": "Crea link",
+      "createEditor": "Link per un editor",
+      "editorLink": "Link per un editor",
+      "created": "Link per {{label}}, da mandare ora: non verrà più mostrato.",
+      "copy": "Copia",
+      "copied": "Link copiato",
+      "copyFailed": "Copia non riuscita: seleziona il link e copialo a mano",
+      "active": "Link attivi",
+      "revoke": "Annulla il link",
+      "expires": "Scade il {{date}} · creato da {{by}}"
     }
   },
   "errors": {
@@ -474,7 +492,13 @@
     "license_required": "Serve una licenza attiva",
     "plan_limit_reached": "Hai raggiunto il numero di progetti attivi del tuo piano",
     "not_in_trial": "Non disponibile durante la prova",
-    "project_blocked": "Il progetto è bloccato dalla licenza del proprietario"
+    "project_blocked": "Il progetto è bloccato dalla licenza del proprietario",
+    "athlete_required": "Scegli l'atleta da invitare",
+    "invitation_used": "Il link è già stato usato",
+    "invitation_expired": "Il link è scaduto",
+    "invitation_revoked": "Il link è stato annullato",
+    "invitation_athlete_taken": "L'atleta è già collegato a un'altra persona",
+    "invitation_unavailable": "Il progetto non è disponibile"
   },
   "editor": {
     "tools": {
@@ -803,5 +827,25 @@
     "EDITOR": "Editor",
     "ATHLETE": "Atleta",
     "ADMIN": "Accesso amministrativo"
+  },
+  "invite": {
+    "title": "Invito",
+    "notFound": "Questo link di invito non esiste. Chiedi a chi ti ha invitato di mandartene uno nuovo.",
+    "toApp": "Vai a Choreion",
+    "asEditor": "{{owner}} ti invita a lavorare come editor al progetto \"{{project}}\".",
+    "asAthlete": "{{owner}} ti invita a seguire il progetto \"{{project}}\" come atleta: {{athlete}}.",
+    "expires": "Il link vale fino al {{date}} e si può usare una sola volta.",
+    "signedInAs": "Hai effettuato l'accesso come {{name}} ({{email}}).",
+    "accept": "Accetta l'invito",
+    "signIn": "Accedi per accettare",
+    "noAccount": "Non hai ancora un account? Chiedilo a chi ti ha invitato: presto potrai registrarti da qui.",
+    "states": {
+      "USED": "Questo link è già stato usato.",
+      "EXPIRED": "Questo link è scaduto: chiedine uno nuovo.",
+      "REVOKED": "Questo link è stato annullato: chiedine uno nuovo.",
+      "ATHLETE_TAKEN": "Questo atleta è già collegato a un'altra persona.",
+      "UNAVAILABLE": "Il progetto al momento non è disponibile.",
+      "VALID": ""
+    }
   }
 }
