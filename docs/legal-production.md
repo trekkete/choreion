@@ -159,7 +159,14 @@ lavoro nell'applicazione; **[decidi]** = scelta tua.
 
 ## 9. Lavoro nell'applicazione derivato da questi punti
 
-Da pianificare nelle fasi 5–7 di `docs/licensing.md`:
+Da pianificare nelle fasi 5–7 di `docs/licensing.md`. **Fatto** (fase 5, #94, D92): pagine `/terms` e
+`/privacy` con versione (`Terms.VERSION`) e **testi provvisori marcati come bozza** (i18n `legal.*`, con
+segnaposto per titolare e contatti), accettazione di termini e informativa e dichiarazione dei 14 anni
+alla registrazione (versione e data salvate nell'account), eliminazione dell'account dal Profilo,
+richiesta di accesso dell'admin con approvazione e registro (#91). **Prima di aprire la registrazione in
+produzione** vanno sostituiti i testi con quelli definitivi (e aggiornato `Terms.VERSION`).
+
+Restano:
 
 - pagine pubbliche **Termini**, **Privacy**, **Condizioni di vendita** (versionate, con data), link
   nel piè di pagina e nella guida;

@@ -32,7 +32,8 @@ public final class AppSettingsDto {
             @Min(1) @Max(365) Integer trialDays,
             @Min(1) @Max(100) Integer silverMaxProjects,
             @Min(1) @Max(90) Integer adminAccessDays,
-            @Min(1) @Max(90) Integer inviteDays) {
+            @Min(1) @Max(90) Integer inviteDays,
+            Boolean registrationEnabled) {
     }
 
     /**

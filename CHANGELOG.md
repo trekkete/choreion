@@ -26,6 +26,10 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
   (o, per il proprietario, un link per un editor). Chi lo apre vede di che progetto si tratta, accede e
   accetta: entra nel progetto già collegato al suo atleta. Il link vale una volta sola, scade dopo 14
   giorni (impostabile in Configurazione) e si può annullare.
+- **Registrazione** (#94): se l'amministratore la apre in Configurazione, chiunque può creare un account
+  dalla pagina di accesso (o da quella di un invito), confermando l'email e accettando termini d'uso e
+  informativa sulla privacy (testi **provvisori** per ora). Chi non ha una licenza può **attivare la
+  prova** dall'elenco dei progetti, una volta sola. Dal **Profilo** si può eliminare il proprio account.
 - **Progetti bloccati**: senza licenza attiva, o con più progetti di quanti ne consenta il piano, i
   progetti del proprietario restano in sola lettura per lui e invisibili agli altri, senza essere
   cancellati. Con l'interruttore **Attivo** il proprietario sceglie quali tenere attivi.

@@ -22,6 +22,18 @@ altrimenti). Un progetto non visibile risponde `404`.
 | POST | `/auth/password-reset/request` | pubblico | `{email}`, risponde sempre 202 |
 | POST | `/auth/password-reset/confirm` | pubblico | `{token, newPassword}` |
 
+### Registrazione (#94, D92, pubbliche)
+
+| Metodo | Percorso | Note |
+|---|---|---|
+| POST | `/auth/register` | `{email, fullName, password, acceptTerms, ageConfirmed, termsVersion, next?}` → 202 sempre uguale (anche se l'email esiste); `registration_closed`, `registration_unavailable` (niente SMTP), `terms_required`, `terms_outdated`, `too_many_attempts` |
+| POST | `/auth/verify-email` | `{token}` dal link dell'email; `invalid_token` |
+| POST | `/auth/verify-email/resend` | `{email, next?}` → 202 sempre |
+| POST | `/auth/delete-account` | autenticato: `{password}`; `wrong_password`, `user_owns_projects`, `last_admin` |
+
+Il login di un account non confermato dà `email_not_verified` (403). `/system/info` ha
+`registrationEnabled` e `termsVersion`.
+
 ## Amministrazione (solo ADMIN)
 
 | Metodo | Percorso | Note |
@@ -32,7 +44,7 @@ altrimenti). Un progetto non visibile risponde `404`.
 | DELETE | `/admin/users/{id}` | `user_owns_projects` se è proprietario di progetti |
 | GET/PUT | `/admin/smtp` | la password non viene mai restituita (`hasPassword`) |
 | POST | `/admin/smtp/test` | `{to}` invia un'email di prova |
-| GET/PUT | `/admin/settings` | configurazione (#51): `{stored, defaults, effective, updatedAt}`; PUT con i valori (`null` = predefinito): `publicUrl`, `guideUrl`, `sessionMinutes` 15–43200, `lockTtlSeconds` 30–3600, `passwordResetMinutes` 10–10080, `loginFailuresPerEmail` 3–100, `loginFailuresPerClient` 5–1000, `resetRequestsPerEmail` 1–20, `audioMaxMb` 1–45, `trialDays` 1–365, `silverMaxProjects` 1–100, `adminAccessDays` 1–90 |
+| GET/PUT | `/admin/settings` | configurazione (#51): `{stored, defaults, effective, updatedAt}`; PUT con i valori (`null` = predefinito): `publicUrl`, `guideUrl`, `sessionMinutes` 15–43200, `lockTtlSeconds` 30–3600, `passwordResetMinutes` 10–10080, `loginFailuresPerEmail` 3–100, `loginFailuresPerClient` 5–1000, `resetRequestsPerEmail` 1–20, `audioMaxMb` 1–45, `trialDays` 1–365, `silverMaxProjects` 1–100, `adminAccessDays` 1–90, `inviteDays` 1–90, `registrationEnabled` |
 
 ### Licenze (solo ADMIN, in preparazione: #42, D76)
 
@@ -74,6 +86,7 @@ con accesso, 404 per gli altri; ogni scrittura dà `project_blocked`. Export e i
 | GET | `/projects` | quelli in cui si ha un ruolo, con `access`, `role`, `owner`, `adminAccessUntil`, `pendingAccessRequests` |
 | POST | `/projects` | chi ha una licenza attiva con posto nel piano (`license_required`, `plan_limit_reached`); chi crea è il proprietario |
 | GET | `/projects/plan` | piano dell'utente: `{plan, maxProjects, endsAt, ownedProjects, activeProjects, canCreate, canImport, overLimit}` |
+| POST | `/projects/plan/trial` | avvia la prova (una per account, senza licenza attiva); `trial_not_available` |
 | PUT | `/projects/{id}/parked` | OWNER: `{parked}` archivia o riattiva (D88); riattivare richiede posto (`plan_limit_reached`) |
 | GET | `/projects/{id}` | VIEW |
 | PUT | `/projects/{id}` | EDIT + lock (nome, descrizione) |

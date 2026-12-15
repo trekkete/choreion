@@ -50,7 +50,10 @@
     "changePassword": "Change password",
     "currentPassword": "Current password",
     "passwordChanged": "Password changed",
-    "profile": "Profile"
+    "profile": "Profile",
+    "createAccount": "Create an account",
+    "resendVerification": "Resend email",
+    "verificationResent": "We sent you a new confirmation link: check your mail (also spam)."
   },
   "nav": {
     "projects": "Projects",
@@ -109,7 +112,10 @@
       "unlimited_other": "{{count}} active projects, no limit",
       "usage": "{{active}} of {{max}} active projects",
       "trialFiles": "During the trial project files cannot be imported or exported.",
-      "overLimit": "Your plan allows {{max}} active projects and you have {{active}}: until you choose which stay active (Active switch), the projects are read-only."
+      "overLimit": "Your plan allows {{max}} active projects and you have {{active}}: until you choose which stay active (Active switch), the projects are read-only.",
+      "trialOffer": "Want to create your own projects? Try Choreion for free: the trial works as the Silver plan.",
+      "startTrial": "Start the trial",
+      "trialStarted": "Trial started: you can now create your project"
     }
   },
   "admin": {
@@ -124,7 +130,8 @@
       "setPassword": "Set password",
       "passwordSet": "Password set",
       "deleteConfirm": "Delete user {{name}}?",
-      "saved": "User saved"
+      "saved": "User saved",
+      "unverified": "Email to confirm"
     },
     "smtp": {
       "title": "Email (SMTP)",
@@ -195,6 +202,9 @@
     "settings": {
       "title": "Configuration",
       "hint": "Application settings, applied at once without restarting the server. An empty field uses the default (from the server's environment variable, if any).",
+      "registration": "Registration",
+      "registrationEnabled": "Registration open to everyone",
+      "registrationEnabledHint": "Anyone can create an account from the sign-in page, confirming the email (SMTP must be configured) and accepting terms and privacy. Before opening it in production replace the provisional texts.",
       "addresses": "Addresses",
       "publicUrl": "Public address of the app",
       "publicUrlHint": "Used in email links (password recovery).",
@@ -498,7 +508,13 @@
     "invitation_expired": "The link expired",
     "invitation_revoked": "The link was cancelled",
     "invitation_athlete_taken": "The athlete is already linked to someone else",
-    "invitation_unavailable": "The project is not available"
+    "invitation_unavailable": "The project is not available",
+    "email_not_verified": "First confirm your email address with the link we sent you.",
+    "registration_closed": "Registration is not open",
+    "registration_unavailable": "Registration is not available at the moment",
+    "terms_required": "Accept the terms and confirm you are at least 14",
+    "terms_outdated": "The terms changed: reload the page",
+    "trial_not_available": "The trial was already used or you already have a license"
   },
   "editor": {
     "tools": {
@@ -843,6 +859,104 @@
       "ATHLETE_TAKEN": "This athlete is already linked to someone else.",
       "UNAVAILABLE": "The project is not available at the moment.",
       "VALID": ""
+    },
+    "register": "Create an account"
+  },
+  "register": {
+    "title": "Create an account",
+    "closed": "Registration is not open: ask the administrator or whoever invited you for an account.",
+    "toLogin": "Go to sign in",
+    "fullName": "Full name",
+    "acceptTerms": "I accept the <terms>terms of use</terms> and have read the <privacy>privacy notice</privacy>",
+    "ageConfirmed": "I am at least 14 years old",
+    "submit": "Sign up",
+    "haveAccount": "Already have an account? Sign in",
+    "checkEmailTitle": "Check your mail",
+    "checkEmail": "We sent {{email}} a link to confirm the address. Open it to activate the account.",
+    "checkEmailHint": "Not there? Check spam. The link lasts 2 days; from the sign-in page you can have a new one sent."
+  },
+  "verify": {
+    "title": "Email confirmation",
+    "done": "Address confirmed: your account is active.",
+    "signIn": "Sign in",
+    "continue": "Continue",
+    "invalid": "The link is not valid.",
+    "invalidHint": "The link may have expired or been used. Try to sign in: if the account is not confirmed you can have the link sent again."
+  },
+  "legal": {
+    "draft": "DRAFT: provisional text, to be replaced by the final one before opening registration to the public.",
+    "version": "Version {{version}}",
+    "terms": {
+      "title": "Terms of use",
+      "sections": [
+        {
+          "title": "1. The service",
+          "text": "Choreion is a web application to design, consult and rehearse the choreographies of music groups. The service is provided by [PROVIDER TO BE STATED]."
+        },
+        {
+          "title": "2. Account",
+          "text": "To use Choreion you need a personal account with a confirmed email address. You are responsible for keeping your password private and for what happens with your account. You must be at least 14 years old."
+        },
+        {
+          "title": "3. Licenses and projects",
+          "text": "Creating projects requires a license (trial, Silver or Gold). When the license ends the projects are not deleted: they stay read-only for the owner and are no longer visible to the other members."
+        },
+        {
+          "title": "4. Content",
+          "text": "The content you enter (projects, pieces, choreographies, audio) stays yours. You allow us to store it and show it to the people you invite to your projects, only to provide the service. Do not upload material you do not have the rights to."
+        },
+        {
+          "title": "5. Fair use",
+          "text": "Do not use Choreion for unlawful activities, to get around the license limits or to harm the service."
+        },
+        {
+          "title": "6. Closing the account",
+          "text": "You can delete your account at any time from the Profile, after deleting the projects you own."
+        },
+        {
+          "title": "7. Changes",
+          "text": "These terms may change: if so, we will ask you to accept them again."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Privacy notice",
+      "sections": [
+        {
+          "title": "Controller",
+          "text": "[NAME, ADDRESS AND CONTACT OF THE CONTROLLER TO BE STATED]."
+        },
+        {
+          "title": "Data collected",
+          "text": "Name, email address, password (stored only as a non-reversible hash), when you accepted the terms and this notice, the content of your projects and the link between your account and your athlete in the projects you take part in. The server also logs technical information (IP address, date and time) for security."
+        },
+        {
+          "title": "Purposes and legal basis",
+          "text": "Providing the service (contract), sending the necessary emails (address confirmation, password recovery, invitations) and protecting the service from abuse (legitimate interest). We do not use your data for advertising and do not sell it."
+        },
+        {
+          "title": "Who sees your data",
+          "text": "The people of the projects you are part of see your name and email. The server provider and the email provider process them on our behalf."
+        },
+        {
+          "title": "Retention",
+          "text": "As long as you have an account. Deleting the account deletes your personal data, except what the law requires us to keep."
+        },
+        {
+          "title": "Your rights",
+          "text": "You can ask for access, correction, deletion, restriction, portability and object to the processing by writing to [CONTACT TO BE STATED]. You can also lodge a complaint with the data protection authority."
+        },
+        {
+          "title": "Cookies",
+          "text": "Choreion uses no profiling cookies or third-party tracking. The browser stores only what is needed to work (session, language, preferences)."
+        }
+      ]
     }
+  },
+  "account": {
+    "deleteTitle": "Delete account",
+    "deleteHint": "The account and your personal data are deleted and cannot be recovered. First delete the projects you own.",
+    "delete": "Delete the account",
+    "deleteConfirm": "Delete permanently"
   }
 }

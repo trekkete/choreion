@@ -100,6 +100,27 @@ public class LicenseService {
         licenses.save(license);
     }
 
+    /** Whether the user can still start the free trial: once per account, and not with a license (#94). */
+    @Transactional(readOnly = true)
+    public boolean trialAvailable(UUID userId) {
+        return licenses.findByUserId(userId).stream().noneMatch(l -> l.getPlan() == LicensePlan.TRIAL)
+                && entitlement(userId).isEmpty();
+    }
+
+    /** The user starts the trial themselves (#94): works as SILVER for the configured days. */
+    @Transactional
+    public void startTrial(UUID userId) {
+        if (!trialAvailable(userId)) {
+            throw ApiException.conflict("trial_not_available", "The trial was already used or a license is active");
+        }
+        Instant now = Instant.now(clock);
+        License license = new License(UUID.randomUUID(), userId, LicensePlan.TRIAL, LicenseSource.SELF, now, userId,
+                now);
+        apply(license, LicensePlan.TRIAL, now, now.plus(Duration.ofDays(settings.trialDays())), null,
+                "Prova attivata dall'utente");
+        licenses.save(license);
+    }
+
     /** Ends a manual license now (kept in the history as revoked). */
     @Transactional
     public LicenseDto revoke(UUID id) {

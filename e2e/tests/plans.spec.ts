@@ -53,3 +53,31 @@ test('a trial user creates one project, which stays read-only when the license e
     await admin.call('DELETE', `/admin/users/${userId}`)
   }
 })
+
+// Registration (#94): a user without a license starts the free trial from the project list.
+test('a user without a license starts the trial once', async ({ page }) => {
+  const admin = await Api.login(ADMIN.email, ADMIN.password)
+  const email = `trial-${Date.now()}@e2e.local`
+  const { id: userId } = await admin.call<{ id: string }>('POST', '/admin/users', {
+    email,
+    fullName: 'Tina Trial',
+    role: 'USER',
+    password: 'e2e-password-123',
+  })
+  const user = await Api.login(email, 'e2e-password-123')
+  await user.call('POST', '/auth/onboarding-seen')
+  try {
+    const r = await page.request.post('/api/auth/login', {
+      data: { email, password: 'e2e-password-123' },
+    })
+    const { token } = (await r.json()) as { token: string }
+    await page.addInitScript((value) => localStorage.setItem('choreion.token', value), token)
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Attiva la prova' }).click()
+    await expect(page.getByText(/Piano Prova: 0 di 1 progetti attivi/)).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Nuovo progetto' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Attiva la prova' })).toHaveCount(0)
+  } finally {
+    await admin.call('DELETE', `/admin/users/${userId}`)
+  }
+})

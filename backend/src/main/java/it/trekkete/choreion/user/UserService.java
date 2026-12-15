@@ -70,6 +70,8 @@ public class UserService {
         }
         User user = new User(UUID.randomUUID(), email, passwordEncoder.encode(request.password()),
                 request.fullName().trim(), request.role(), Instant.now(clock));
+        // Created by an admin: the address counts as verified (#94).
+        user.setEmailVerifiedAt(Instant.now(clock));
         return users.save(user);
     }
 

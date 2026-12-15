@@ -84,6 +84,12 @@ public class ProjectController {
         return projects.plan(user);
     }
 
+    /** Starts the free trial (#94): once per account. */
+    @PostMapping("/plan/trial")
+    public PlanDto startTrial(@AuthenticationPrincipal AuthUser user) {
+        return projects.startTrial(user);
+    }
+
     @DeleteMapping("/{projectId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@AuthenticationPrincipal AuthUser user, @PathVariable UUID projectId) {

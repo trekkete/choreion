@@ -43,6 +43,17 @@ public class User {
     @Column(name = "onboarding_seen_at")
     private Instant onboardingSeenAt;
 
+    /** Null until the address is confirmed (self-registered accounts, #94). */
+    @Column(name = "email_verified_at")
+    private Instant emailVerifiedAt;
+
+    /** Terms of use and privacy notice accepted at registration (null = account created by an admin). */
+    @Column(name = "terms_version")
+    private String termsVersion;
+
+    @Column(name = "terms_accepted_at")
+    private Instant termsAcceptedAt;
+
     protected User() {
     }
 
@@ -72,4 +83,13 @@ public class User {
     public void touch(Instant now) { this.updatedAt = now; }
     public Instant getOnboardingSeenAt() { return onboardingSeenAt; }
     public void setOnboardingSeenAt(Instant at) { this.onboardingSeenAt = at; }
+    public Instant getEmailVerifiedAt() { return emailVerifiedAt; }
+    public void setEmailVerifiedAt(Instant at) { this.emailVerifiedAt = at; }
+    public boolean isEmailVerified() { return emailVerifiedAt != null; }
+    public String getTermsVersion() { return termsVersion; }
+    public Instant getTermsAcceptedAt() { return termsAcceptedAt; }
+    public void acceptTerms(String version, Instant at) {
+        this.termsVersion = version;
+        this.termsAcceptedAt = at;
+    }
 }

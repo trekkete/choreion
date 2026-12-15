@@ -37,6 +37,7 @@ const gold: Plan = {
   canCreate: true,
   canImport: true,
   overLimit: false,
+  trialAvailable: false,
 }
 const none: Plan = {
   ...gold,

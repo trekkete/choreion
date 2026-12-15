@@ -50,6 +50,23 @@ export const authApi = {
     api<void>('/auth/password-reset/request', { method: 'POST', body: { email } }),
   confirmReset: (token: string, newPassword: string) =>
     api<void>('/auth/password-reset/confirm', { method: 'POST', body: { token, newPassword } }),
+  register: (body: RegisterRequest) => api<void>('/auth/register', { method: 'POST', body }),
+  resendVerification: (email: string, next: string | null) =>
+    api<void>('/auth/verify-email/resend', { method: 'POST', body: { email, next } }),
+  verifyEmail: (token: string) =>
+    api<void>('/auth/verify-email', { method: 'POST', body: { token } }),
+  deleteAccount: (password: string) =>
+    api<void>('/auth/delete-account', { method: 'POST', body: { password } }),
+}
+
+export interface RegisterRequest {
+  email: string
+  fullName: string
+  password: string
+  acceptTerms: boolean
+  ageConfirmed: boolean
+  termsVersion: string
+  next: string | null
 }
 
 export interface UserCreate {
@@ -118,6 +135,7 @@ export const projectApi = {
     api<Project>(`${p(id)}/settings`, { method: 'PUT', body: { settings } }),
   remove: (id: string) => api<void>(p(id), { method: 'DELETE' }),
   plan: () => api<Plan>('/projects/plan'),
+  startTrial: () => api<Plan>('/projects/plan/trial', { method: 'POST' }),
   setParked: (id: string, parked: boolean) =>
     api<Project>(`${p(id)}/parked`, { method: 'PUT', body: { parked } }),
   document: (id: string) => api<ProjectDocument>(`${p(id)}/document`),
