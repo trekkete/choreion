@@ -19,6 +19,7 @@ import it.trekkete.choreion.project.ProjectAccess.Level;
 import it.trekkete.choreion.project.ProjectDtos.AddMemberRequest;
 import it.trekkete.choreion.project.ProjectDtos.MemberDto;
 import it.trekkete.choreion.project.ProjectDtos.OwnerDto;
+import it.trekkete.choreion.project.ProjectDtos.PlanDto;
 import it.trekkete.choreion.project.ProjectDtos.ProjectDto;
 import it.trekkete.choreion.project.ProjectDtos.ProjectRequest;
 import it.trekkete.choreion.security.AuthUser;
@@ -38,14 +39,15 @@ public class ProjectService {
     private final UserRepository users;
     private final ProjectAccess access;
     private final AdminAccessService adminAccess;
+    private final ProjectPlans plans;
     private final EditLockService locks;
     private final JsonMapper json;
     private final Clock clock;
 
     public ProjectService(ProjectRepository projects, ProjectMemberRepository members,
             AthleteMappingRepository mappings, AthleteRepository athletes, UserRepository users,
-            ProjectAccess access, AdminAccessService adminAccess, EditLockService locks, JsonMapper json,
-            Clock clock) {
+            ProjectAccess access, AdminAccessService adminAccess, ProjectPlans plans, EditLockService locks,
+            JsonMapper json, Clock clock) {
         this.projects = projects;
         this.members = members;
         this.mappings = mappings;
@@ -53,6 +55,7 @@ public class ProjectService {
         this.users = users;
         this.access = access;
         this.adminAccess = adminAccess;
+        this.plans = plans;
         this.locks = locks;
         this.json = json;
         this.clock = clock;
@@ -69,7 +72,7 @@ public class ProjectService {
         }
         return visible.values().stream()
                 .sorted((a, b) -> a.getName().compareToIgnoreCase(b.getName()))
-                .map(p -> toDto(p, user)).toList();
+                .map(p -> toDto(p, user)).filter(p -> p.access() != null).toList();
     }
 
     /** Opening a project; an admin access is logged (D89). */
@@ -79,9 +82,9 @@ public class ProjectService {
         return toDto(project, user);
     }
 
+    /** Anyone with an active license and room in the plan (#92); the creator owns the project. */
     public ProjectDto create(AuthUser user, ProjectRequest request) {
-        // Until the license limits (#92) only admins create projects; the creator owns them.
-        requireAdmin(user);
+        plans.requireRoomForProject(user.id(), false);
         Project project = new Project(UUID.randomUUID(), user.id(), request.name().trim(),
                 blankToNull(request.description()), writeSettings(ProjectSettings.defaults()), Instant.now(clock));
         return toDto(projects.save(project), user);
@@ -106,6 +109,24 @@ public class ProjectService {
         projects.delete(access.requireOwner(user, projectId));
     }
 
+    /** The owner sets a project aside (or back) to stay within the plan (D88). */
+    public ProjectDto setParked(AuthUser user, UUID projectId, boolean parked) {
+        Project project = access.requireOwner(user, projectId);
+        plans.setParked(project, parked);
+        if (parked) {
+            locks.releaseAllOf(projectId);
+        }
+        return toDto(project, user);
+    }
+
+    @Transactional(readOnly = true)
+    public PlanDto plan(AuthUser user) {
+        ProjectPlans.OwnerPlan plan = plans.planOf(user.id());
+        return new PlanDto(plan.entitlement().map(e -> e.plan()).orElse(null), plan.maxProjects(),
+                plan.entitlement().map(e -> e.endsAt()).orElse(null), plan.owned(), plan.active(),
+                plan.roomForOneMore(), plan.roomForOneMore() && plan.filesAllowed(), plan.overLimit());
+    }
+
     public ProjectSettings readSettings(Project p) {
         return json.readValue(p.getSettings(), ProjectSettings.class).normalized();
     }
@@ -116,11 +137,15 @@ public class ProjectService {
 
     public ProjectDto toDto(Project p, AuthUser user) {
         ProjectRole role = access.roleOf(user, p);
+        ProjectPlans.OwnerPlan plan = plans.planOf(p.getOwnerId());
+        BlockReason blocked = plans.blockReason(p, plan);
+        Level level = !ProjectAccess.canSee(role, blocked) ? null
+                : role.canEdit() && blocked == null ? Level.EDIT : Level.VIEW;
         Instant until = role == ProjectRole.ADMIN ? adminAccess.activeUntil(user, p) : null;
         int pending = role == ProjectRole.OWNER ? adminAccess.pendingCount(p.getId()) : 0;
         return new ProjectDto(p.getId(), p.getName(), p.getDescription(), readSettings(p), p.getCreatedAt(),
-                p.getUpdatedAt(), role == null ? null : role.canEdit() ? Level.EDIT : Level.VIEW, role,
-                owner(p.getOwnerId()), until, pending);
+                p.getUpdatedAt(), level, role, owner(p.getOwnerId()), until, pending, blocked, p.isParked(),
+                blocked == null && plan.filesAllowed());
     }
 
     OwnerDto owner(UUID ownerId) {
@@ -218,12 +243,6 @@ public class ProjectService {
     public UUID myAthlete(AuthUser user, UUID projectId) {
         access.requireView(user, projectId);
         return mappings.findByProjectIdAndUserId(projectId, user.id()).map(AthleteMapping::getAthleteId).orElse(null);
-    }
-
-    private static void requireAdmin(AuthUser user) {
-        if (!user.isAdmin()) {
-            throw ApiException.forbidden();
-        }
     }
 
     private static String blankToNull(String s) {

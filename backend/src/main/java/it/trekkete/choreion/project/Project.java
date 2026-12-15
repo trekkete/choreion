@@ -31,6 +31,10 @@ public class Project {
     @Column(nullable = false, columnDefinition = "jsonb")
     private String settings;
 
+    /** Set aside by the owner to stay within the plan (#92): blocked like an expired license. */
+    @Column(nullable = false)
+    private boolean parked;
+
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
@@ -59,6 +63,8 @@ public class Project {
     public void setDescription(String description) { this.description = description; }
     public String getSettings() { return settings; }
     public void setSettings(String settings) { this.settings = settings; }
+    public boolean isParked() { return parked; }
+    public void setParked(boolean parked) { this.parked = parked; }
     public Instant getCreatedAt() { return createdAt; }
     public Instant getUpdatedAt() { return updatedAt; }
     public void touch(Instant now) { this.updatedAt = now; }

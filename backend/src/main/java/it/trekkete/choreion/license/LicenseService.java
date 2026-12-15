@@ -25,8 +25,8 @@ import it.trekkete.choreion.user.User;
 import it.trekkete.choreion.user.UserRepository;
 
 /**
- * Licenses (#42, D76): manual assignment by admins and the resulting entitlement. Nothing is
- * enforced yet: project creation is still reserved to admins until the licensing work is complete.
+ * Licenses (#42, D76): manual assignment by admins and the resulting entitlement, which
+ * {@link it.trekkete.choreion.project.ProjectPlans} enforces on projects (#92).
  */
 @Service
 public class LicenseService {
@@ -88,6 +88,16 @@ public class LicenseService {
         apply(license, request.plan(), request.startsAt(), request.endsAt(), request.maxProjects(), request.note());
         license.touch(now);
         return toDto(license, users.findById(license.getUserId()).orElse(null), now);
+    }
+
+    /** A free GOLD license without end, e.g. for the first admin (#92). */
+    @Transactional
+    public void grantPerpetualGold(UUID userId, String note) {
+        Instant now = Instant.now(clock);
+        License license = new License(UUID.randomUUID(), userId, LicensePlan.GOLD, LicenseSource.MANUAL, now, null,
+                now);
+        apply(license, LicensePlan.GOLD, now, null, null, note);
+        licenses.save(license);
     }
 
     /** Ends a manual license now (kept in the history as revoked). */

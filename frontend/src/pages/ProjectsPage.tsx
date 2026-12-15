@@ -1,5 +1,6 @@
 import AddIcon from '@mui/icons-material/Add'
 import DeleteIcon from '@mui/icons-material/Delete'
+import LockIcon from '@mui/icons-material/Lock'
 import UploadFileIcon from '@mui/icons-material/UploadFile'
 import {
   Alert,
@@ -14,7 +15,9 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  FormControlLabel,
   IconButton,
+  Switch,
   TextField,
   Tooltip,
   Typography,
@@ -24,10 +27,9 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
 import { projectApi } from '../api/endpoints'
-import type { Project } from '../api/types'
+import type { Plan, Project } from '../api/types'
 import { errorMessage } from '../app/errors'
 import { useApiMutation } from '../app/hooks'
-import { isAdmin, useAuth } from '../auth/authStore'
 import { CenteredSpinner } from '../components/CenteredSpinner'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { HelpLink } from '../help/HelpLink'
@@ -35,8 +37,10 @@ import { HelpLink } from '../help/HelpLink'
 export function ProjectsPage() {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
-  const admin = isAdmin(useAuth((s) => s.user))
   const projects = useQuery({ queryKey: ['projects'], queryFn: projectApi.list })
+  const plan = useQuery({ queryKey: ['plan'], queryFn: projectApi.plan })
+  const canCreate = plan.data?.canCreate ?? false
+  const limited = plan.data?.plan != null && plan.data.maxProjects != null
   const [createOpen, setCreateOpen] = useState(false)
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
@@ -44,18 +48,22 @@ export function ProjectsPage() {
   const fileInput = useRef<HTMLInputElement>(null)
 
   const create = useApiMutation(() => projectApi.create(name.trim(), description.trim() || null), {
-    invalidate: [['projects']],
+    invalidate: [['projects'], ['plan']],
     success: t('projects.created'),
     onSuccess: (project) => navigate(`/projects/${project.id}`),
   })
   const importFile = useApiMutation((file: File) => projectApi.importAsNew(file), {
-    invalidate: [['projects']],
+    invalidate: [['projects'], ['plan']],
     success: t('projects.imported'),
   })
   const remove = useApiMutation((id: string) => projectApi.remove(id), {
-    invalidate: [['projects']],
+    invalidate: [['projects'], ['plan']],
     onSuccess: () => setToDelete(null),
   })
+  const park = useApiMutation(
+    ({ id, parked }: { id: string; parked: boolean }) => projectApi.setParked(id, parked),
+    { invalidate: [['projects'], ['plan']] },
+  )
 
   return (
     <Box sx={{ p: 3, maxWidth: 1100, width: '100%', mx: 'auto' }}>
@@ -63,11 +71,13 @@ export function ProjectsPage() {
         <Typography variant="h5">{t('projects.title')}</Typography>
         <HelpLink topic="start" />
         <Box sx={{ flex: 1 }} />
-        {admin && (
+        {canCreate && (
           <>
-            <Button startIcon={<UploadFileIcon />} onClick={() => fileInput.current?.click()}>
-              {t('projects.import')}
-            </Button>
+            {plan.data?.canImport && (
+              <Button startIcon={<UploadFileIcon />} onClick={() => fileInput.current?.click()}>
+                {t('projects.import')}
+              </Button>
+            )}
             <input
               ref={fileInput}
               type="file"
@@ -86,10 +96,11 @@ export function ProjectsPage() {
         )}
       </Box>
 
+      {plan.data && <PlanSummary plan={plan.data} />}
       {projects.isPending && <CenteredSpinner />}
       {projects.isError && <Alert severity="error">{errorMessage(t, projects.error)}</Alert>}
       {projects.isSuccess && projects.data.length === 0 && (
-        <Alert severity="info">{admin ? t('projects.emptyAdmin') : t('projects.empty')}</Alert>
+        <Alert severity="info">{canCreate ? t('projects.emptyAdmin') : t('projects.empty')}</Alert>
       )}
       {projects.isSuccess && (
         <Box
@@ -128,6 +139,13 @@ export function ProjectsPage() {
                   color={project.access === 'EDIT' ? 'primary' : 'default'}
                   variant="outlined"
                 />
+                {project.blocked && (
+                  <Chip
+                    size="small"
+                    icon={<LockIcon />}
+                    label={t(`projects.blocked.${project.blocked}`)}
+                  />
+                )}
                 {project.pendingAccessRequests > 0 && (
                   <Chip
                     size="small"
@@ -136,6 +154,21 @@ export function ProjectsPage() {
                   />
                 )}
                 <Box sx={{ flex: 1 }} />
+                {project.role === 'OWNER' && (limited || project.parked) && (
+                  <FormControlLabel
+                    sx={{ mr: 0 }}
+                    label={<Typography variant="body2">{t('projects.active')}</Typography>}
+                    control={
+                      <Switch
+                        size="small"
+                        checked={!project.parked}
+                        slotProps={{ input: { title: t('projects.activeHint') } }}
+                        disabled={park.isPending}
+                        onChange={(e) => park.mutate({ id: project.id, parked: !e.target.checked })}
+                      />
+                    }
+                  />
+                )}
                 {project.role === 'OWNER' && (
                   <Tooltip title={t('common.delete')}>
                     <IconButton size="small" onClick={() => setToDelete(project)}>
@@ -188,5 +221,41 @@ export function ProjectsPage() {
         onClose={() => setToDelete(null)}
       />
     </Box>
+  )
+}
+
+/** The user's plan (#92): what it allows and, over the limit, what to do. */
+function PlanSummary({ plan }: { plan: Plan }) {
+  const { t, i18n } = useTranslation()
+  if (plan.plan === null) {
+    return plan.ownedProjects > 0 ? (
+      <Alert severity="warning" sx={{ mb: 2 }}>
+        {t('projects.plan.none')}
+      </Alert>
+    ) : null
+  }
+  const name = t(`admin.licenses.plans.${plan.plan}`)
+  const until = plan.endsAt
+    ? t('projects.plan.until', { date: new Date(plan.endsAt).toLocaleDateString(i18n.language) })
+    : ''
+  const usage =
+    plan.maxProjects === null
+      ? t('projects.plan.unlimited', { count: plan.activeProjects })
+      : t('projects.plan.usage', { active: plan.activeProjects, max: plan.maxProjects })
+  return (
+    <>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, mb: 2 }}>
+        <Typography variant="body2" color="text.secondary">
+          {t('projects.plan.summary', { name, usage, until })}
+          {plan.plan === 'TRIAL' && ` ${t('projects.plan.trialFiles')}`}
+        </Typography>
+        <HelpLink topic="plans" />
+      </Box>
+      {plan.overLimit && (
+        <Alert severity="warning" sx={{ mb: 2 }}>
+          {t('projects.plan.overLimit', { max: plan.maxProjects, active: plan.activeProjects })}
+        </Alert>
+      )}
+    </>
   )
 }

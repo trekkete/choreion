@@ -17,9 +17,14 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - Un utente proprietario di progetti non si può eliminare finché i progetti esistono.
 
 ### Aggiunto
-- **Licenze** (in preparazione): pagina **Amministrazione → Licenze** per assegnare a mano licenze di
-  prova, Silver e Gold; durata della prova e progetti Silver in **Configurazione**. Non limitano ancora
-  nulla.
+- **Licenze**: pagina **Amministrazione → Licenze** per assegnare a mano licenze di prova, Silver e
+  Gold; durata della prova e progetti Silver in **Configurazione**.
+- **Piani** (#92): crea progetti chiunque abbia una licenza attiva, entro il limite del piano (Prova e
+  Silver un numero fissato, Gold illimitati); in prova non si importano né esportano file. Il piano e i
+  progetti attivi sono scritti sopra l'elenco dei progetti.
+- **Progetti bloccati**: senza licenza attiva, o con più progetti di quanti ne consenta il piano, i
+  progetti del proprietario restano in sola lettura per lui e invisibili agli altri, senza essere
+  cancellati. Con l'interruttore **Attivo** il proprietario sceglie quali tenere attivi.
 
 ## [1.9.0] — 2026-12-14
 

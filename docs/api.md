@@ -57,12 +57,17 @@ altrimenti). Un progetto non visibile risponde `404`.
 
 Ruoli per progetto (#91): `OWNER` (proprietario), `EDITOR`, `ATHLETE`, `ADMIN` (amministratore con accesso
 approvato dal proprietario, D89). VIEW = qualunque ruolo; EDIT = tutti tranne `ATHLETE`; OWNER = solo il
-proprietario. Chi non ha un ruolo riceve 404.
+proprietario. Chi non ha un ruolo riceve 404. Un progetto **bloccato** dalla licenza del proprietario
+(#92, campo `blocked`: `NO_LICENSE`, `PARKED`, `OVER_LIMIT`) è VIEW solo per il proprietario e per un admin
+con accesso, 404 per gli altri; ogni scrittura dà `project_blocked`. Export e import da file danno
+`not_in_trial` se il proprietario è in prova (`filesAllowed`).
 
 | Metodo | Percorso | Accesso |
 |---|---|---|
 | GET | `/projects` | quelli in cui si ha un ruolo, con `access`, `role`, `owner`, `adminAccessUntil`, `pendingAccessRequests` |
-| POST | `/projects` | admin (chi crea è il proprietario) |
+| POST | `/projects` | chi ha una licenza attiva con posto nel piano (`license_required`, `plan_limit_reached`); chi crea è il proprietario |
+| GET | `/projects/plan` | piano dell'utente: `{plan, maxProjects, endsAt, ownedProjects, activeProjects, canCreate, canImport, overLimit}` |
+| PUT | `/projects/{id}/parked` | OWNER: `{parked}` archivia o riattiva (D88); riattivare richiede posto (`plan_limit_reached`) |
 | GET | `/projects/{id}` | VIEW |
 | PUT | `/projects/{id}` | EDIT + lock (nome, descrizione) |
 | PUT | `/projects/{id}/settings` | EDIT + lock |

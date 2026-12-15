@@ -27,6 +27,7 @@ import type {
   AccessRequest,
   AdminProject,
   MemberRole,
+  Plan,
 } from './types'
 
 const p = (projectId: string) => `/projects/${projectId}`
@@ -106,6 +107,9 @@ export const projectApi = {
   updateSettings: (id: string, settings: ProjectSettings) =>
     api<Project>(`${p(id)}/settings`, { method: 'PUT', body: { settings } }),
   remove: (id: string) => api<void>(p(id), { method: 'DELETE' }),
+  plan: () => api<Plan>('/projects/plan'),
+  setParked: (id: string, parked: boolean) =>
+    api<Project>(`${p(id)}/parked`, { method: 'PUT', body: { parked } }),
   document: (id: string) => api<ProjectDocument>(`${p(id)}/document`),
 
   members: (id: string) => api<Member[]>(`${p(id)}/members`),

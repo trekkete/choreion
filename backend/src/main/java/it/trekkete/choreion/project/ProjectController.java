@@ -21,6 +21,8 @@ import jakarta.validation.Valid;
 import it.trekkete.choreion.project.EditLockService.LockStatus;
 import it.trekkete.choreion.project.ProjectDtos.AddMemberRequest;
 import it.trekkete.choreion.project.ProjectDtos.MappingRequest;
+import it.trekkete.choreion.project.ProjectDtos.ParkedRequest;
+import it.trekkete.choreion.project.ProjectDtos.PlanDto;
 import it.trekkete.choreion.project.ProjectDtos.MemberRoleRequest;
 import it.trekkete.choreion.project.ProjectDtos.MemberDto;
 import it.trekkete.choreion.project.ProjectDtos.MyAthleteDto;
@@ -67,6 +69,19 @@ public class ProjectController {
     public ProjectDto updateSettings(@AuthenticationPrincipal AuthUser user, @PathVariable UUID projectId,
             @Valid @RequestBody SettingsRequest request) {
         return projects.updateSettings(user, projectId, request.settings());
+    }
+
+    /** The owner sets a project aside (or back) to stay within the plan (#92, D88). */
+    @PutMapping("/{projectId}/parked")
+    public ProjectDto setParked(@AuthenticationPrincipal AuthUser user, @PathVariable UUID projectId,
+            @RequestBody ParkedRequest request) {
+        return projects.setParked(user, projectId, request.parked());
+    }
+
+    /** The plan of the signed-in user: license, projects used, what they may do (#92). */
+    @GetMapping("/plan")
+    public PlanDto plan(@AuthenticationPrincipal AuthUser user) {
+        return projects.plan(user);
     }
 
     @DeleteMapping("/{projectId}")

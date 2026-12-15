@@ -30,6 +30,9 @@ const project = (access: 'VIEW' | 'EDIT'): Project => ({
   owner: { id: 'u-admin', fullName: 'Ada Admin', email: 'admin@test.local' },
   adminAccessUntil: null,
   pendingAccessRequests: 0,
+  blocked: null,
+  parked: false,
+  filesAllowed: true,
 })
 
 const document: ProjectDocument = {
