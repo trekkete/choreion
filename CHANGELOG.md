@@ -5,6 +5,8 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 ## [Unreleased]
 
+## [2.0.0] — 2026-12-16
+
 ### Cambiato
 - **Ruoli per progetto** (#91): ogni progetto ha un **proprietario** (chi lo crea) che aggiunge le
   persone per email come **editor** o **atleti**, ne cambia il ruolo e le toglie. Il ruolo globale
