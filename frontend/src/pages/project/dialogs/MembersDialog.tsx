@@ -101,7 +101,7 @@ export function MembersDialog({ projectId, athletes, owner, onClose }: Props) {
                       </Tooltip>
                     )
                   }
-                  sx={{ gap: 2, pr: removable ? 7 : 2, flexWrap: { xs: 'wrap', sm: 'nowrap' } }}
+                  sx={{ gap: 2, pr: owner ? 7 : 2, flexWrap: { xs: 'wrap', sm: 'nowrap' } }}
                 >
                   <ListItemText
                     primary={member.fullName}
@@ -130,12 +130,14 @@ export function MembersDialog({ projectId, athletes, owner, onClose }: Props) {
                       ))}
                     </TextField>
                   ) : (
-                    <Chip
-                      size="small"
-                      label={t(`projectRoles.${member.role}`)}
-                      color={isOwner ? 'primary' : 'default'}
-                      variant="outlined"
-                    />
+                    <Box sx={{ width: owner ? 140 : 'auto', flexShrink: 0 }}>
+                      <Chip
+                        size="small"
+                        label={t(`projectRoles.${member.role}`)}
+                        color={isOwner ? 'primary' : 'default'}
+                        variant="outlined"
+                      />
+                    </Box>
                   )}
                   <TextField
                     select
