@@ -269,9 +269,9 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
       propone formazioni d'arrivo e percorsi possibili, nel rispetto dei vincoli della tipologia e senza
       ripetere la figura precedente.
 - [ ] **Dinamiche di gruppo** (#104, Backlog; richiesta 2026-12-16): percorsi disegnati in automatico secondo
-      come si muove il gruppo: in blocco e poi ognuno al suo posto; ognuno dritto al suo posto; a
-      sottogruppi; proposte in più: in fila/a serpente, a onda (partenze sfalsate), rotazione su perno /
-      cancello, a specchio, a ventaglio, incrocio di due file. Percorsi verificati dal suggeritore.
+      come si muove il gruppo, tutte confermate: in blocco e poi ognuno al suo posto; ognuno dritto al
+      suo posto; a sottogruppi; in fila/a serpente; a onda (partenze sfalsate); rotazione su perno /
+      cancello; a specchio; a ventaglio; incrocio di due file. Percorsi verificati dal suggeritore.
 
 ## Idee per dopo (non in scope v1)
 
