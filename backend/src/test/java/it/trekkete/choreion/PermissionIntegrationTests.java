@@ -126,9 +126,9 @@ class PermissionIntegrationTests extends IntegrationTest {
         lock(editor.token(), project);
         UUID athlete = createAthlete(editor.token(), project, "Marco", "M", "PERCUSSION");
 
-        // Editors cannot assign users to projects: only admins.
-        assertThat(put("/api/projects/" + project + "/members/" + outsider.id(), editor.token(), null).status())
-                .isEqualTo(403);
+        // Editors cannot add people to the project: only the owner.
+        assertThat(post("/api/projects/" + project + "/members", editor.token(),
+                Map.of("email", outsider.email(), "role", "ATHLETE")).status()).isEqualTo(403);
 
         Response notMember = put("/api/projects/" + project + "/members/" + outsider.id() + "/athlete",
                 editor.token(), Map.of("athleteId", athlete));
@@ -143,8 +143,10 @@ class PermissionIntegrationTests extends IntegrationTest {
                 Map.of("athleteId", athlete));
         assertThat(taken.status()).isEqualTo(409);
 
+        // Owner first, then the two members.
         Response members = get("/api/projects/" + project + "/members", editor.token());
-        assertThat(members.json().size()).isEqualTo(2);
+        assertThat(members.json().size()).isEqualTo(3);
+        assertThat(members.json().get(0).path("role").asString()).isEqualTo("OWNER");
 
         // Removing the member also removes the mapping.
         assertThat(delete("/api/projects/" + project + "/members/" + athleteUser.id(), admin).status())

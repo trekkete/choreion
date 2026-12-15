@@ -26,6 +26,13 @@ const project = (access: 'VIEW' | 'EDIT'): Project => ({
   createdAt: '2026-12-01T00:00:00Z',
   updatedAt: '2026-12-01T00:00:00Z',
   access,
+  role: access === 'EDIT' ? 'OWNER' : 'ATHLETE',
+  owner: { id: 'u-admin', fullName: 'Ada Admin', email: 'admin@test.local' },
+  adminAccessUntil: null,
+  pendingAccessRequests: 0,
+  blocked: null,
+  parked: false,
+  filesAllowed: true,
 })
 
 const document: ProjectDocument = {
@@ -157,6 +164,40 @@ describe('ProjectPage', () => {
       await screen.findByText('Bea sta modificando questo progetto: lo vedi in sola lettura.'),
     ).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Nuovo brano' })).not.toBeInTheDocument()
+  })
+
+  it('goes back to the project list when the access is gone', async () => {
+    const id = '0f8fad5b-d9cb-469f-a165-70867728950e'
+    mockApi({
+      'GET /api/auth/me': BASE_USER,
+      [`GET /api/projects/${id}`]: {
+        status: 404,
+        body: { code: 'project_unavailable', status: 404 },
+      },
+      [`GET /api/projects/${id}/document`]: {
+        status: 404,
+        body: { code: 'project_unavailable', status: 404 },
+      },
+      [`GET /api/projects/${id}/my-athlete`]: {
+        status: 404,
+        body: { code: 'project_unavailable', status: 404 },
+      },
+      'GET /api/projects': [],
+      'GET /api/projects/plan': {
+        plan: null,
+        maxProjects: 0,
+        endsAt: null,
+        ownedProjects: 0,
+        activeProjects: 0,
+        canCreate: false,
+        canImport: false,
+        overLimit: false,
+        trialAvailable: false,
+      },
+    })
+    const { router } = renderApp(`/projects/${id}`, BASE_USER)
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'))
+    expect(await screen.findByText(/Non hai più accesso a questo progetto/)).toBeInTheDocument()
   })
 
   it('offers no edit mode on mobile', async () => {

@@ -27,9 +27,12 @@ public class SystemInfoController {
 
     @GetMapping("/info")
     public SystemInfo info() {
-        return new SystemInfo("choreion", version, settings.guideUrl());
+        return new SystemInfo("choreion", version, settings.guideUrl(), settings.registrationEnabled(),
+                it.trekkete.choreion.user.Terms.VERSION);
     }
 
-    public record SystemInfo(String name, String version, String guideUrl) {
+    /** {@code registrationEnabled} and {@code termsVersion}: public registration (#94). */
+    public record SystemInfo(String name, String version, String guideUrl, boolean registrationEnabled,
+            String termsVersion) {
     }
 }

@@ -21,6 +21,12 @@ export class ApiError extends Error {
 }
 
 export const UNAUTHORIZED_EVENT = 'choreion:unauthorized'
+/**
+ * A request about a project answered that the project is not available (any more): access revoked,
+ * person removed, project blocked or deleted. `detail` of the event = the project id.
+ */
+export const PROJECT_UNAVAILABLE_EVENT = 'choreion:project-unavailable'
+export const PROJECT_UNAVAILABLE = 'project_unavailable'
 
 let token: string | null = readStoredToken()
 
@@ -56,6 +62,8 @@ interface RequestOptions {
   keepalive?: boolean
 }
 
+const PROJECT_PATH = /^\/projects\/([0-9a-f-]{36})(\/|$)/
+
 async function send(path: string, options: RequestOptions): Promise<Response> {
   const headers: Record<string, string> = {}
   if (token) headers.Authorization = `Bearer ${token}`
@@ -74,7 +82,12 @@ async function send(path: string, options: RequestOptions): Promise<Response> {
     keepalive: options.keepalive,
   })
   if (!response.ok) {
-    throw await toError(response)
+    const error = await toError(response)
+    const project = PROJECT_PATH.exec(path)?.[1]
+    if (project && error.code === PROJECT_UNAVAILABLE) {
+      window.dispatchEvent(new CustomEvent(PROJECT_UNAVAILABLE_EVENT, { detail: project }))
+    }
+    throw error
   }
   return response
 }

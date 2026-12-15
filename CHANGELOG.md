@@ -5,6 +5,43 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 ## [Unreleased]
 
+## [2.0.0] — 2026-12-16
+
+### Cambiato
+- **Ruoli per progetto** (#91): ogni progetto ha un **proprietario** (chi lo crea) che aggiunge le
+  persone per email come **editor** o **atleti**, ne cambia il ruolo e le toglie. Il ruolo globale
+  "Editor" non esiste più: gli editor esistenti diventano editor dei progetti a cui erano assegnati, gli
+  utenti atleti, e i progetti esistenti passano al primo amministratore.
+- **Gli amministratori non vedono più i progetti degli altri**: da **Amministrazione → Tutti i
+  progetti** ne vedono nome e proprietario e possono chiedere l'accesso con un motivo. Il proprietario
+  approva o rifiuta da **⋮ → Accessi dell'amministrazione**; l'accesso dura 7 giorni (impostabile in
+  Configurazione), si può revocare e tutto resta nello storico.
+- Un utente proprietario di progetti non si può eliminare finché i progetti esistono.
+- Se mentre un progetto è aperto si perde l'accesso (accesso amministrativo revocato, rimossi dal
+  progetto, progetto bloccato o eliminato), entro pochi secondi compare un messaggio che lo spiega e si
+  torna all'elenco dei progetti, invece di un generico "elemento non trovato" alla prima azione. Se
+  invece si perde solo il permesso di modifica, un avviso lo dice e si torna in riproduzione.
+- Le prove attivate dagli utenti compaiono nelle Licenze come "Attivata dall'utente" e l'amministratore
+  può modificarle o revocarle.
+
+### Aggiunto
+- **Licenze**: pagina **Amministrazione → Licenze** per assegnare a mano licenze di prova, Silver e
+  Gold; durata della prova e progetti Silver in **Configurazione**.
+- **Piani** (#92): crea progetti chiunque abbia una licenza attiva, entro il limite del piano (Prova e
+  Silver un numero fissato, Gold illimitati); in prova non si importano né esportano file. Il piano e i
+  progetti attivi sono scritti sopra l'elenco dei progetti.
+- **Link di invito** (#93): in **Utenti e atleti** si crea un link per ogni atleta non ancora collegato
+  (o, per il proprietario, un link per un editor). Chi lo apre vede di che progetto si tratta, accede e
+  accetta: entra nel progetto già collegato al suo atleta. Il link vale una volta sola, scade dopo 14
+  giorni (impostabile in Configurazione) e si può annullare.
+- **Registrazione** (#94): se l'amministratore la apre in Configurazione, chiunque può creare un account
+  dalla pagina di accesso (o da quella di un invito), confermando l'email e accettando termini d'uso e
+  informativa sulla privacy (testi **provvisori** per ora). Chi non ha una licenza può **attivare la
+  prova** dall'elenco dei progetti, una volta sola. Dal **Profilo** si può eliminare il proprio account.
+- **Progetti bloccati**: senza licenza attiva, o con più progetti di quanti ne consenta il piano, i
+  progetti del proprietario restano in sola lettura per lui e invisibili agli altri, senza essere
+  cancellati. Con l'interruttore **Attivo** il proprietario sceglie quali tenere attivi.
+
 ## [1.9.0] — 2026-12-14
 
 ### Cambiato

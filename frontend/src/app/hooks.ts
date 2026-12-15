@@ -1,6 +1,7 @@
 import { useMediaQuery, useTheme } from '@mui/material'
 import { useMutation, useQueryClient, type QueryKey } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
+import { ApiError, PROJECT_UNAVAILABLE } from '../api/client'
 import { notify } from '../components/notifyStore'
 import { errorMessage } from './errors'
 
@@ -36,6 +37,8 @@ export function useApiMutation<TVariables, TResult = unknown>(
       options.onSuccess?.(result)
     },
     onError: (error) => {
+      // A project no longer accessible is handled by its page (message and back to the list).
+      if (error instanceof ApiError && error.code === PROJECT_UNAVAILABLE) return
       if (!options.inlineError) notify(errorMessage(t, error), 'error')
     },
   })

@@ -24,6 +24,10 @@ public class AppSettingsService {
     public static final int DEFAULT_LOGIN_FAILURES_PER_CLIENT = 20;
     public static final int DEFAULT_RESET_REQUESTS_PER_EMAIL = 3;
     public static final int DEFAULT_AUDIO_MAX_MB = 20;
+    public static final int DEFAULT_TRIAL_DAYS = 7;
+    public static final int DEFAULT_SILVER_MAX_PROJECTS = 1;
+    public static final int DEFAULT_ADMIN_ACCESS_DAYS = 7;
+    public static final int DEFAULT_INVITE_DAYS = 14;
     /** Hard limit of any upload (nginx and Spring multipart are set to 50 MB). */
     public static final int UPLOAD_LIMIT_MB = 45;
 
@@ -44,7 +48,12 @@ public class AppSettingsService {
                 DEFAULT_LOGIN_FAILURES_PER_EMAIL,
                 DEFAULT_LOGIN_FAILURES_PER_CLIENT,
                 DEFAULT_RESET_REQUESTS_PER_EMAIL,
-                DEFAULT_AUDIO_MAX_MB);
+                DEFAULT_AUDIO_MAX_MB,
+                DEFAULT_TRIAL_DAYS,
+                DEFAULT_SILVER_MAX_PROJECTS,
+                DEFAULT_ADMIN_ACCESS_DAYS,
+                DEFAULT_INVITE_DAYS,
+                false);
     }
 
     // ------------------------------------------------------------------ admin page
@@ -62,7 +71,9 @@ public class AppSettingsService {
         AppSettingsDto.Values clean = new AppSettingsDto.Values(trimUrl(request.publicUrl()),
                 trimUrl(request.guideUrl()), request.sessionMinutes(), request.lockTtlSeconds(),
                 request.passwordResetMinutes(), request.loginFailuresPerEmail(), request.loginFailuresPerClient(),
-                request.resetRequestsPerEmail(), request.audioMaxMb());
+                request.resetRequestsPerEmail(), request.audioMaxMb(), request.trialDays(),
+                request.silverMaxProjects(), request.adminAccessDays(), request.inviteDays(),
+                request.registrationEnabled());
         AppSettings row = repository.findById(AppSettings.SINGLETON_ID).orElseGet(AppSettings::new);
         row.apply(clean, Instant.now(clock), by);
         repository.save(row);
@@ -109,6 +120,31 @@ public class AppSettingsService {
         return value(AppSettingsDto.Values::audioMaxMb);
     }
 
+    /** Length of the free trial (licenses, #42). */
+    public int trialDays() {
+        return value(AppSettingsDto.Values::trialDays);
+    }
+
+    /** Projects of the SILVER plan, also used by the trial (licenses, #42). */
+    public int silverMaxProjects() {
+        return value(AppSettingsDto.Values::silverMaxProjects);
+    }
+
+    /** How long an admin access approved by a project owner lasts (D89). */
+    public int adminAccessDays() {
+        return value(AppSettingsDto.Values::adminAccessDays);
+    }
+
+    /** How long an invitation link lasts (#93). */
+    public int inviteDays() {
+        return value(AppSettingsDto.Values::inviteDays);
+    }
+
+    /** Public registration (#94): off until the administrator opens it. */
+    public boolean registrationEnabled() {
+        return value(AppSettingsDto.Values::registrationEnabled);
+    }
+
     // ------------------------------------------------------------------ helpers
 
     private <T> T value(Function<AppSettingsDto.Values, T> field) {
@@ -131,11 +167,16 @@ public class AppSettingsService {
                 or(v.loginFailuresPerEmail(), defaults.loginFailuresPerEmail()),
                 or(v.loginFailuresPerClient(), defaults.loginFailuresPerClient()),
                 or(v.resetRequestsPerEmail(), defaults.resetRequestsPerEmail()),
-                or(v.audioMaxMb(), defaults.audioMaxMb()));
+                or(v.audioMaxMb(), defaults.audioMaxMb()),
+                or(v.trialDays(), defaults.trialDays()),
+                or(v.silverMaxProjects(), defaults.silverMaxProjects()),
+                or(v.adminAccessDays(), defaults.adminAccessDays()),
+                or(v.inviteDays(), defaults.inviteDays()),
+                or(v.registrationEnabled(), defaults.registrationEnabled()));
     }
 
     private AppSettingsDto.Values empty() {
-        return new AppSettingsDto.Values(null, null, null, null, null, null, null, null, null);
+        return new AppSettingsDto.Values(null, null, null, null, null, null, null, null, null, null, null, null, null, null);
     }
 
     private static <T> T or(T value, T fallback) {

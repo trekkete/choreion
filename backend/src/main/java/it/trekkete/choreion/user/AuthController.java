@@ -32,12 +32,13 @@ public class AuthController {
     private final PasswordResetService passwordReset;
     private final EditLockService locks;
     private final RateLimits rateLimits;
+    private final RegistrationService registration;
     /** Compared against when the email is unknown, so timing does not reveal registered emails. */
     private final String dummyHash;
 
     public AuthController(UserRepository users, UserService userService, PasswordEncoder passwordEncoder,
             JwtService jwtService, PasswordResetService passwordReset, EditLockService locks,
-            RateLimits rateLimits) {
+            RateLimits rateLimits, RegistrationService registration) {
         this.users = users;
         this.userService = userService;
         this.passwordEncoder = passwordEncoder;
@@ -45,6 +46,7 @@ public class AuthController {
         this.passwordReset = passwordReset;
         this.locks = locks;
         this.rateLimits = rateLimits;
+        this.registration = registration;
         this.dummyHash = passwordEncoder.encode("choreion-dummy-password");
     }
 
@@ -60,14 +62,18 @@ public class AuthController {
             rateLimits.loginFailed(email, client);
             throw new ApiException(HttpStatus.UNAUTHORIZED, "invalid_credentials", "Invalid email or password");
         }
+        if (!user.isEmailVerified()) {
+            // Right password, address not confirmed yet (#94).
+            throw new ApiException(HttpStatus.FORBIDDEN, "email_not_verified", "Confirm your email address first");
+        }
         rateLimits.loginSucceeded(email);
         JwtService.IssuedToken token = jwtService.issue(user);
-        return new LoginResponse(token.token(), token.expiresAt(), UserDto.of(user));
+        return new LoginResponse(token.token(), token.expiresAt(), userService.toDto(user));
     }
 
     @GetMapping("/me")
     public UserDto me(@AuthenticationPrincipal AuthUser user) {
-        return UserDto.of(userService.get(user.id()));
+        return userService.toDto(userService.get(user.id()));
     }
 
     /** The introduction of the first access was shown (or skipped): do not open it again (#55). */
@@ -89,6 +95,36 @@ public class AuthController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void logout(@AuthenticationPrincipal AuthUser user) {
         locks.releaseAll(user.id());
+    }
+
+    // ---------------------------------------------------------------- registration (#94)
+
+    @PostMapping("/register")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public void register(@Valid @RequestBody UserRequests.Register request, HttpServletRequest http) {
+        rateLimits.checkAndRecordRegistration(http.getRemoteAddr());
+        registration.register(request);
+    }
+
+    @PostMapping("/verify-email/resend")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public void resendVerification(@Valid @RequestBody UserRequests.ResendVerification request) {
+        rateLimits.checkAndRecordVerification(UserService.normalizeEmail(request.email()));
+        registration.resend(request.email(), request.next());
+    }
+
+    @PostMapping("/verify-email")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void verifyEmail(@Valid @RequestBody UserRequests.VerifyEmail request) {
+        registration.verify(request.token());
+    }
+
+    /** The user deletes their own account (#94). */
+    @PostMapping("/delete-account")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteAccount(@AuthenticationPrincipal AuthUser user,
+            @Valid @RequestBody UserRequests.DeleteAccount request) {
+        registration.deleteOwnAccount(user.id(), request.password());
     }
 
     @PostMapping("/password-reset/request")

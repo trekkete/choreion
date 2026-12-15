@@ -103,15 +103,36 @@ public abstract class IntegrationTest {
         return login(ADMIN_EMAIL, ADMIN_PASSWORD);
     }
 
-    /** Creates a user with the given role and returns {id, token}. */
+    /** Email and role in projects of the test users, for {@link #addMember}. */
+    private static final Map<UUID, String[]> TEST_USERS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * Creates a user and returns {id, email, token}. "ADMIN" creates an admin; "EDITOR" and "USER"
+     * create a plain account that {@link #addMember} adds as editor or athlete (#91).
+     */
     protected TestUser createUser(String role) throws Exception {
         String email = unique(role.toLowerCase()) + "@test.local";
+        String global = role.equals("ADMIN") ? "ADMIN" : "USER";
         Response r = post("/api/admin/users", adminToken(),
-                Map.of("email", email, "fullName", "User " + email, "role", role, "password", "password-123"));
+                Map.of("email", email, "fullName", "User " + email, "role", global, "password", "password-123"));
         if (r.status() != 201) {
             throw new AssertionError("create user failed: " + r);
         }
+        TEST_USERS.put(r.id(), new String[] {email, role.equals("EDITOR") ? "EDITOR" : "ATHLETE"});
         return new TestUser(r.id(), email, login(email, "password-123"));
+    }
+
+    /** A manual license (#92); {@code maxProjects} null = default of the plan. Returns its id. */
+    protected UUID grantLicense(UUID userId, String plan, Integer maxProjects) throws Exception {
+        Map<String, Object> body = new java.util.HashMap<>(Map.of("userId", userId, "plan", plan));
+        if (maxProjects != null) {
+            body.put("maxProjects", maxProjects);
+        }
+        Response r = post("/api/admin/licenses", adminToken(), body);
+        if (r.status() != 201 && r.status() != 200) {
+            throw new AssertionError("grant license failed: " + r);
+        }
+        return r.id();
     }
 
     protected UUID createProject(String admin) throws Exception {
@@ -122,9 +143,15 @@ public abstract class IntegrationTest {
         return r.id();
     }
 
-    protected void addMember(String admin, UUID projectId, UUID userId) throws Exception {
-        Response r = put("/api/projects/" + projectId + "/members/" + userId, admin, null);
-        if (r.status() != 204) {
+    /** The owner adds a test user with the role chosen at {@link #createUser}. */
+    protected void addMember(String owner, UUID projectId, UUID userId) throws Exception {
+        String[] user = TEST_USERS.get(userId);
+        addMember(owner, projectId, user[0], user[1]);
+    }
+
+    protected void addMember(String owner, UUID projectId, String email, String role) throws Exception {
+        Response r = post("/api/projects/" + projectId + "/members", owner, Map.of("email", email, "role", role));
+        if (r.status() != 201) {
             throw new AssertionError("add member failed: " + r);
         }
     }

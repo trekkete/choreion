@@ -73,7 +73,7 @@ export function OnboardingDialog() {
   }, [user, show])
 
   if (!user) return null
-  const slides = slidesFor(user.role)
+  const slides = slidesFor(user)
   const slide = slides[Math.min(index, slides.length - 1)]
   const last = index >= slides.length - 1
   const Icon = ICONS[slide.icon]

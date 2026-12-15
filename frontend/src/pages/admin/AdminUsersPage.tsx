@@ -127,6 +127,9 @@ export function AdminUsersPage() {
                   <TableCell>{t(`roles.${user.role}`)}</TableCell>
                   <TableCell>
                     {!user.enabled && <Chip size="small" label={t('admin.users.disabled')} />}
+                    {!user.emailVerified && (
+                      <Chip size="small" color="warning" label={t('admin.users.unverified')} />
+                    )}
                   </TableCell>
                   <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
                     <Tooltip title={t('common.edit')}>

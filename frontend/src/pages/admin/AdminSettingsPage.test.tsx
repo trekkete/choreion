@@ -14,6 +14,11 @@ const none: AppSettingsValues = {
   loginFailuresPerClient: null,
   resetRequestsPerEmail: null,
   audioMaxMb: null,
+  trialDays: null,
+  silverMaxProjects: null,
+  adminAccessDays: null,
+  inviteDays: null,
+  registrationEnabled: null,
 }
 const defaults: AppSettingsValues = {
   publicUrl: 'http://localhost:8080',
@@ -25,6 +30,11 @@ const defaults: AppSettingsValues = {
   loginFailuresPerClient: 20,
   resetRequestsPerEmail: 3,
   audioMaxMb: 20,
+  trialDays: 7,
+  silverMaxProjects: 1,
+  adminAccessDays: 7,
+  inviteDays: 14,
+  registrationEnabled: false,
 }
 const settings: AppSettings = {
   stored: { ...none, sessionMinutes: 90 },

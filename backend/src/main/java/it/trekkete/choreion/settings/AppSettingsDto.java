@@ -28,7 +28,12 @@ public final class AppSettingsDto {
             @Min(3) @Max(100) Integer loginFailuresPerEmail,
             @Min(5) @Max(1000) Integer loginFailuresPerClient,
             @Min(1) @Max(20) Integer resetRequestsPerEmail,
-            @Min(1) @Max(45) Integer audioMaxMb) {
+            @Min(1) @Max(45) Integer audioMaxMb,
+            @Min(1) @Max(365) Integer trialDays,
+            @Min(1) @Max(100) Integer silverMaxProjects,
+            @Min(1) @Max(90) Integer adminAccessDays,
+            @Min(1) @Max(90) Integer inviteDays,
+            Boolean registrationEnabled) {
     }
 
     /**

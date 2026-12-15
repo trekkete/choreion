@@ -20,6 +20,16 @@ import type {
   Snapshot,
   SystemInfo,
   User,
+  License,
+  LicenseRequest,
+  LicenseSettings,
+  AccessOverview,
+  AccessRequest,
+  AdminProject,
+  MemberRole,
+  Plan,
+  Invitation,
+  InvitationPreview,
 } from './types'
 
 const p = (projectId: string) => `/projects/${projectId}`
@@ -40,6 +50,23 @@ export const authApi = {
     api<void>('/auth/password-reset/request', { method: 'POST', body: { email } }),
   confirmReset: (token: string, newPassword: string) =>
     api<void>('/auth/password-reset/confirm', { method: 'POST', body: { token, newPassword } }),
+  register: (body: RegisterRequest) => api<void>('/auth/register', { method: 'POST', body }),
+  resendVerification: (email: string, next: string | null) =>
+    api<void>('/auth/verify-email/resend', { method: 'POST', body: { email, next } }),
+  verifyEmail: (token: string) =>
+    api<void>('/auth/verify-email', { method: 'POST', body: { token } }),
+  deleteAccount: (password: string) =>
+    api<void>('/auth/delete-account', { method: 'POST', body: { password } }),
+}
+
+export interface RegisterRequest {
+  email: string
+  fullName: string
+  password: string
+  acceptTerms: boolean
+  ageConfirmed: boolean
+  termsVersion: string
+  next: string | null
 }
 
 export interface UserCreate {
@@ -71,6 +98,30 @@ export const adminApi = {
   saveSmtp: (body: SmtpSettingsRequest) =>
     api<SmtpSettings>('/admin/smtp', { method: 'PUT', body }),
   testSmtp: (to: string) => api<void>('/admin/smtp/test', { method: 'POST', body: { to } }),
+  licenses: (activeOnly: boolean) =>
+    api<License[]>(`/admin/licenses${activeOnly ? '?activeOnly=true' : ''}`),
+  licenseSettings: () => api<LicenseSettings>('/admin/licenses/settings'),
+  createLicense: (userId: string, body: LicenseRequest) =>
+    api<License>('/admin/licenses', { method: 'POST', body: { userId, ...body } }),
+  updateLicense: (id: string, body: LicenseRequest) =>
+    api<License>(`/admin/licenses/${id}`, { method: 'PUT', body }),
+  revokeLicense: (id: string) => api<License>(`/admin/licenses/${id}/revoke`, { method: 'POST' }),
+  projects: () => api<AdminProject[]>('/admin/projects'),
+  requestAccess: (projectId: string, reason: string) =>
+    api<AccessRequest>(`/admin/projects/${projectId}/access-requests`, {
+      method: 'POST',
+      body: { reason },
+    }),
+  withdrawAccess: (requestId: string) =>
+    api<void>(`/admin/access-requests/${requestId}`, { method: 'DELETE' }),
+}
+
+export const invitationApi = {
+  preview: (code: string) => api<InvitationPreview>(`/invitations/${encodeURIComponent(code)}`),
+  accept: (code: string) =>
+    api<{ projectId: string }>(`/invitations/${encodeURIComponent(code)}/accept`, {
+      method: 'POST',
+    }),
 }
 
 export const projectApi = {
@@ -83,11 +134,32 @@ export const projectApi = {
   updateSettings: (id: string, settings: ProjectSettings) =>
     api<Project>(`${p(id)}/settings`, { method: 'PUT', body: { settings } }),
   remove: (id: string) => api<void>(p(id), { method: 'DELETE' }),
+  plan: () => api<Plan>('/projects/plan'),
+  startTrial: () => api<Plan>('/projects/plan/trial', { method: 'POST' }),
+  setParked: (id: string, parked: boolean) =>
+    api<Project>(`${p(id)}/parked`, { method: 'PUT', body: { parked } }),
   document: (id: string) => api<ProjectDocument>(`${p(id)}/document`),
 
   members: (id: string) => api<Member[]>(`${p(id)}/members`),
-  addMember: (id: string, userId: string) =>
-    api<void>(`${p(id)}/members/${userId}`, { method: 'PUT' }),
+  addMember: (id: string, email: string, role: MemberRole) =>
+    api<Member>(`${p(id)}/members`, { method: 'POST', body: { email, role } }),
+  setMemberRole: (id: string, userId: string, role: MemberRole) =>
+    api<void>(`${p(id)}/members/${userId}/role`, { method: 'PUT', body: { role } }),
+  invitations: (id: string) => api<Invitation[]>(`${p(id)}/invitations`),
+  createInvitation: (id: string, role: MemberRole, athleteId: string | null) =>
+    api<{ invitation: Invitation; link: string }>(`${p(id)}/invitations`, {
+      method: 'POST',
+      body: { role, athleteId },
+    }),
+  revokeInvitation: (id: string, invitationId: string) =>
+    api<void>(`${p(id)}/invitations/${invitationId}`, { method: 'DELETE' }),
+  accessRequests: (id: string) => api<AccessOverview>(`${p(id)}/access-requests`),
+  approveAccess: (id: string, requestId: string) =>
+    api<void>(`${p(id)}/access-requests/${requestId}/approve`, { method: 'POST' }),
+  denyAccess: (id: string, requestId: string) =>
+    api<void>(`${p(id)}/access-requests/${requestId}/deny`, { method: 'POST' }),
+  revokeAccess: (id: string, requestId: string) =>
+    api<void>(`${p(id)}/access-requests/${requestId}`, { method: 'DELETE' }),
   removeMember: (id: string, userId: string) =>
     api<void>(`${p(id)}/members/${userId}`, { method: 'DELETE' }),
   mapAthlete: (id: string, userId: string, athleteId: string) =>

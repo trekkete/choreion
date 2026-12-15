@@ -20,7 +20,11 @@ describe('introduction of the first access', () => {
   beforeEach(() => useOnboarding.setState({ open: false, index: 0 }))
 
   it('has cards for each role: athletes consult, editors design, admins also administer', () => {
-    const ids = (role: 'USER' | 'EDITOR' | 'ADMIN') => slidesFor(role).map((s) => s.id)
+    const ids = (role: 'USER' | 'EDITOR' | 'ADMIN') =>
+      slidesFor({
+        role: role === 'ADMIN' ? 'ADMIN' : 'USER',
+        editsProjects: role !== 'USER',
+      }).map((s) => s.id)
     expect(ids('USER')).toContain('views')
     expect(ids('USER')).not.toContain('draw')
     expect(ids('EDITOR')).toContain('draw')
