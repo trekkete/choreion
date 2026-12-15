@@ -125,11 +125,12 @@ Ruoli **per progetto** (#91, licenze fase 2; piano completo in `docs/licensing.m
 è solo `ADMIN` (piattaforma) o `USER`.
 
 - **Proprietario** (`projects.owner_id`, chi crea il progetto): tutto sul progetto; aggiunge persone
-  (account esistenti, per email) come editor o atleti, cambia il loro ruolo, le toglie, elimina il
+  (account esistenti per email, o con un **link di invito** per editor, #93) come editor o atleti, cambia il loro ruolo, le toglie, elimina il
   progetto, forza il rilascio del lock, approva gli accessi dell'amministrazione. Le licenze (piano e
   limiti) saranno sue.
 - **Editor** (`project_members.role = EDITOR`): CRUD di brani, coreografie, atleti, spostamenti;
-  mapping utente↔atleta; vede le persone del progetto ma non le gestisce.
+  mapping utente↔atleta; crea i link di invito per gli atleti (`/invite/<codice>`, monouso, D91); vede
+  le persone del progetto ma non le gestisce.
 - **Atleta** (`ATHLETE`): solo lettura e playback.
 - **ADMIN** di piattaforma: utenti, licenze, configurazione, SMTP. **Non vede i progetti altrui**: da
   Amministrazione → Tutti i progetti ne vede solo nome e proprietario e chiede l'accesso con un motivo;

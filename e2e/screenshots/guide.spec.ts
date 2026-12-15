@@ -3,6 +3,8 @@
 // The guide refers to them as ![...](screenshots/<device>/<name>.png).
 import { devices, type Page } from '@playwright/test'
 import { join } from 'node:path'
+import { Api } from '../support/api'
+import { ADMIN } from '../support/env'
 import { signIn, openProject, expect, test } from '../support/fixtures'
 import { translator, type Lang } from '../support/i18n'
 
@@ -122,6 +124,24 @@ const SHOTS: Shot[] = [
       await page.getByRole('button', { name: t('project.menu.label') }).click()
       await page.getByRole('menuitem', { name: t('project.menu.members') }).click()
       return page.getByRole('dialog')
+    },
+  },
+  {
+    name: 'invite',
+    device: 'mobile',
+    who: null,
+    run: async (page, t, id) => {
+      const owner = await Api.login(ADMIN.email, ADMIN.password)
+      const document = await owner.get<{ athletes: Array<{ id: string; initial: string }> }>(
+        `/projects/${id}/document`,
+      )
+      const athlete = document.athletes.find((a) => a.initial === 'Gi')
+      const { link } = await owner.call<{ link: string }>('POST', `/projects/${id}/invitations`, {
+        role: 'ATHLETE',
+        athleteId: athlete?.id,
+      })
+      await page.goto(new URL(link).pathname)
+      await page.getByRole('link', { name: t('invite.signIn') }).waitFor()
     },
   },
   {

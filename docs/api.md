@@ -53,6 +53,13 @@ altrimenti). Un progetto non visibile risponde `404`.
 | POST | `/admin/projects/{id}/access-requests` | `{reason}` chiede l'accesso al proprietario (email se l'SMTP è configurato) |
 | DELETE | `/admin/access-requests/{requestId}` | ritira la richiesta o chiude l'accesso |
 
+## Inviti (#93, D91)
+
+| Metodo | Percorso | Accesso |
+|---|---|---|
+| GET | `/invitations/{code}` | **pubblico**: `{state, projectName, ownerName, role, athleteName, expiresAt}`; `state` = `VALID`, `USED`, `EXPIRED`, `REVOKED`, `ATHLETE_TAKEN`, `UNAVAILABLE`; codice sconosciuto 404 |
+| POST | `/invitations/{code}/accept` | autenticato: entra nel progetto (e si collega all'atleta); `invitation_<stato>`, `already_owner` |
+
 ## Progetti
 
 Ruoli per progetto (#91): `OWNER` (proprietario), `EDITOR`, `ATHLETE`, `ADMIN` (amministratore con accesso
@@ -82,6 +89,9 @@ con accesso, 404 per gli altri; ogni scrittura dà `project_blocked`. Export e i
 | GET | `/projects/{id}/lock` | VIEW: stato del lock |
 | POST | `/projects/{id}/lock` | EDIT: acquisisce o rinnova (heartbeat) |
 | DELETE | `/projects/{id}/lock[?force=true]` | rilascia; `force` solo proprietario o admin con accesso |
+| GET | `/projects/{id}/invitations` | EDIT: link di invito con stato (`ACTIVE`, `USED`, `EXPIRED`, `REVOKED`) |
+| POST | `/projects/{id}/invitations` | `{role, athleteId?}`: `ATHLETE` (EDIT, atleta non collegato; annulla il link precedente dell'atleta) o `EDITOR` (OWNER); risponde `{invitation, link}`, il link solo qui |
+| DELETE | `/projects/{id}/invitations/{invitationId}` | annulla (i link da editor solo il proprietario) |
 | GET | `/projects/{id}/access-requests` | OWNER: `{requests, log, approvalDays}` degli accessi dell'amministrazione |
 | POST | `/projects/{id}/access-requests/{requestId}/approve` \| `/deny` | OWNER |
 | DELETE | `/projects/{id}/access-requests/{requestId}` | OWNER: revoca un accesso in corso |

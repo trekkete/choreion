@@ -28,6 +28,8 @@ import type {
   AdminProject,
   MemberRole,
   Plan,
+  Invitation,
+  InvitationPreview,
 } from './types'
 
 const p = (projectId: string) => `/projects/${projectId}`
@@ -97,6 +99,14 @@ export const adminApi = {
     api<void>(`/admin/access-requests/${requestId}`, { method: 'DELETE' }),
 }
 
+export const invitationApi = {
+  preview: (code: string) => api<InvitationPreview>(`/invitations/${encodeURIComponent(code)}`),
+  accept: (code: string) =>
+    api<{ projectId: string }>(`/invitations/${encodeURIComponent(code)}/accept`, {
+      method: 'POST',
+    }),
+}
+
 export const projectApi = {
   list: () => api<Project[]>('/projects'),
   get: (id: string) => api<Project>(p(id)),
@@ -117,6 +127,14 @@ export const projectApi = {
     api<Member>(`${p(id)}/members`, { method: 'POST', body: { email, role } }),
   setMemberRole: (id: string, userId: string, role: MemberRole) =>
     api<void>(`${p(id)}/members/${userId}/role`, { method: 'PUT', body: { role } }),
+  invitations: (id: string) => api<Invitation[]>(`${p(id)}/invitations`),
+  createInvitation: (id: string, role: MemberRole, athleteId: string | null) =>
+    api<{ invitation: Invitation; link: string }>(`${p(id)}/invitations`, {
+      method: 'POST',
+      body: { role, athleteId },
+    }),
+  revokeInvitation: (id: string, invitationId: string) =>
+    api<void>(`${p(id)}/invitations/${invitationId}`, { method: 'DELETE' }),
   accessRequests: (id: string) => api<AccessOverview>(`${p(id)}/access-requests`),
   approveAccess: (id: string, requestId: string) =>
     api<void>(`${p(id)}/access-requests/${requestId}/approve`, { method: 'POST' }),

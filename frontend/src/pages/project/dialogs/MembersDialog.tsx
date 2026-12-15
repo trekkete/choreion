@@ -27,6 +27,7 @@ import { useApiMutation } from '../../../app/hooks'
 import { CenteredSpinner } from '../../../components/CenteredSpinner'
 import { ConfirmDialog } from '../../../components/ConfirmDialog'
 import { HelpLink } from '../../../help/HelpLink'
+import { InvitationsSection } from './InvitationsSection'
 
 interface Props {
   projectId: string
@@ -203,6 +204,14 @@ export function MembersDialog({ projectId, athletes, owner, onClose }: Props) {
               {t('common.add')}
             </Button>
           </Box>
+        )}
+        {members.isSuccess && (
+          <InvitationsSection
+            projectId={projectId}
+            athletes={athletes}
+            members={members.data}
+            owner={owner}
+          />
         )}
       </DialogContent>
       <DialogActions>

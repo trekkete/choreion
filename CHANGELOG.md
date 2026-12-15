@@ -22,6 +22,10 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 - **Piani** (#92): crea progetti chiunque abbia una licenza attiva, entro il limite del piano (Prova e
   Silver un numero fissato, Gold illimitati); in prova non si importano né esportano file. Il piano e i
   progetti attivi sono scritti sopra l'elenco dei progetti.
+- **Link di invito** (#93): in **Utenti e atleti** si crea un link per ogni atleta non ancora collegato
+  (o, per il proprietario, un link per un editor). Chi lo apre vede di che progetto si tratta, accede e
+  accetta: entra nel progetto già collegato al suo atleta. Il link vale una volta sola, scade dopo 14
+  giorni (impostabile in Configurazione) e si può annullare.
 - **Progetti bloccati**: senza licenza attiva, o con più progetti di quanti ne consenta il piano, i
   progetti del proprietario restano in sola lettura per lui e invisibili agli altri, senza essere
   cancellati. Con l'interruttore **Attivo** il proprietario sceglie quali tenere attivi.
