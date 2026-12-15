@@ -16,6 +16,7 @@ const none: AppSettingsValues = {
   audioMaxMb: null,
   trialDays: null,
   silverMaxProjects: null,
+  adminAccessDays: null,
 }
 const defaults: AppSettingsValues = {
   publicUrl: 'http://localhost:8080',
@@ -29,6 +30,7 @@ const defaults: AppSettingsValues = {
   audioMaxMb: 20,
   trialDays: 7,
   silverMaxProjects: 1,
+  adminAccessDays: 7,
 }
 const settings: AppSettings = {
   stored: { ...none, sessionMinutes: 90 },

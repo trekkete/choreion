@@ -18,6 +18,10 @@ const project = (access: 'VIEW' | 'EDIT'): Project => ({
   createdAt: '2026-12-01T00:00:00Z',
   updatedAt: '2026-12-01T00:00:00Z',
   access,
+  role: access === 'EDIT' ? 'OWNER' : 'ATHLETE',
+  owner: { id: 'u-admin', fullName: 'Ada Admin', email: 'admin@test.local' },
+  adminAccessUntil: null,
+  pendingAccessRequests: 0,
 })
 
 describe('ProjectsPage', () => {
@@ -27,7 +31,7 @@ describe('ProjectsPage', () => {
     expect(await screen.findByText('Stagione 2027')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Nuovo progetto' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Importa file' })).toBeInTheDocument()
-    expect(screen.getByText('Modifica')).toBeInTheDocument()
+    expect(screen.getByText('Proprietario')).toBeInTheDocument()
   })
 
   it('shows assigned projects read-only to base users', async () => {
@@ -35,6 +39,7 @@ describe('ProjectsPage', () => {
     renderApp('/', BASE_USER)
     expect(await screen.findByText('Stagione 2027')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Nuovo progetto' })).not.toBeInTheDocument()
-    expect(screen.getByText('Sola lettura')).toBeInTheDocument()
+    expect(screen.getByText('Atleta')).toBeInTheDocument()
+    expect(screen.getByText('Di Ada Admin')).toBeInTheDocument()
   })
 })

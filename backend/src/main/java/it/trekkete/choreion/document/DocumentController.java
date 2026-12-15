@@ -90,7 +90,7 @@ public class DocumentController {
                 .body(file);
     }
 
-    /** Import a .choreion file as a new project (admin only). */
+    /** Import a .choreion file as a new project of the user (admin only until the license limits, #92). */
     @PostMapping("/import")
     @ResponseStatus(HttpStatus.CREATED)
     @Transactional
@@ -99,7 +99,7 @@ public class DocumentController {
             throw ApiException.forbidden();
         }
         ProjectFileCodec.ProjectFile content = readFile(file);
-        Project project = documents.createFrom(content.document(), content.media());
+        Project project = documents.createFrom(user.id(), content.document(), content.media());
         return projects.get(user, project.getId());
     }
 

@@ -62,12 +62,12 @@ public class AuthController {
         }
         rateLimits.loginSucceeded(email);
         JwtService.IssuedToken token = jwtService.issue(user);
-        return new LoginResponse(token.token(), token.expiresAt(), UserDto.of(user));
+        return new LoginResponse(token.token(), token.expiresAt(), userService.toDto(user));
     }
 
     @GetMapping("/me")
     public UserDto me(@AuthenticationPrincipal AuthUser user) {
-        return UserDto.of(userService.get(user.id()));
+        return userService.toDto(userService.get(user.id()));
     }
 
     /** The introduction of the first access was shown (or skipped): do not open it again (#55). */

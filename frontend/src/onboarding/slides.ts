@@ -1,4 +1,4 @@
-import type { Role } from '../api/types'
+import type { User } from '../api/types'
 
 /** One card of the introduction: texts in i18n `onboarding.slides.<id>` (title, text, points). */
 export interface Slide {
@@ -41,10 +41,13 @@ const EDITOR: Slide[] = [
   { id: 'playbackEditor', icon: 'playback' },
 ]
 
-/** Cards of the introduction for a role (#55): athletes consult, editors and admins also design. */
-export function slidesFor(role: Role): Slide[] {
+/**
+ * Cards of the introduction (#55): athletes consult; whoever owns or edits a project (#91) also
+ * designs; admins also manage the platform.
+ */
+export function slidesFor(user: Pick<User, 'role' | 'editsProjects'>): Slide[] {
   const ready: Slide = { id: 'ready', icon: 'ready' }
-  if (role === 'USER') return [...ATHLETE, ready]
-  if (role === 'EDITOR') return [...EDITOR, ready]
-  return [...EDITOR, { id: 'admin', icon: 'admin' }, ready]
+  if (user.role === 'ADMIN') return [...EDITOR, { id: 'admin', icon: 'admin' }, ready]
+  if (user.editsProjects) return [...EDITOR, ready]
+  return [...ATHLETE, ready]
 }

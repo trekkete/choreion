@@ -11,19 +11,34 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import it.trekkete.choreion.common.ApiException;
+import it.trekkete.choreion.project.ProjectMemberRepository;
+import it.trekkete.choreion.project.ProjectRepository;
+import it.trekkete.choreion.project.ProjectRole;
 
 @Service
 @Transactional
 public class UserService {
 
     private final UserRepository users;
+    private final ProjectRepository projects;
+    private final ProjectMemberRepository members;
     private final PasswordEncoder passwordEncoder;
     private final Clock clock;
 
-    public UserService(UserRepository users, PasswordEncoder passwordEncoder, Clock clock) {
+    public UserService(UserRepository users, ProjectRepository projects, ProjectMemberRepository members,
+            PasswordEncoder passwordEncoder, Clock clock) {
+        this.projects = projects;
+        this.members = members;
         this.users = users;
         this.passwordEncoder = passwordEncoder;
         this.clock = clock;
+    }
+
+    @Transactional(readOnly = true)
+    public UserDto toDto(User user) {
+        boolean edits = user.getRole() == Role.ADMIN || projects.existsByOwnerId(user.getId())
+                || members.existsByUserIdAndRole(user.getId(), ProjectRole.EDITOR);
+        return UserDto.of(user, edits);
     }
 
     public static String normalizeEmail(String email) {
@@ -32,7 +47,7 @@ public class UserService {
 
     @Transactional(readOnly = true)
     public List<UserDto> list() {
-        return users.findAllByOrderByFullNameAsc().stream().map(UserDto::of).toList();
+        return users.findAllByOrderByFullNameAsc().stream().map(this::toDto).toList();
     }
 
     /** Records that the user saw (or skipped) the introduction; the first time only. */
@@ -101,6 +116,10 @@ public class UserService {
         }
         if (user.getRole() == Role.ADMIN && user.isEnabled()) {
             requireAnotherActiveAdmin();
+        }
+        if (projects.existsByOwnerId(id)) {
+            // Projects are never deleted with their owner (#91): delete or hand them over first.
+            throw ApiException.conflict("user_owns_projects", "The user owns projects");
         }
         users.delete(user);
     }

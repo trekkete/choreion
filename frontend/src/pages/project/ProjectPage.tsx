@@ -1,3 +1,4 @@
+import AdminPanelSettingsIcon from '@mui/icons-material/AdminPanelSettings'
 import ArrowBackIcon from '@mui/icons-material/ArrowBack'
 import DownloadIcon from '@mui/icons-material/Download'
 import DriveFileRenameOutlineIcon from '@mui/icons-material/DriveFileRenameOutline'
@@ -11,6 +12,7 @@ import SettingsIcon from '@mui/icons-material/Settings'
 import UploadFileIcon from '@mui/icons-material/UploadFile'
 import {
   Alert,
+  Badge,
   Box,
   Button,
   Chip,
@@ -33,7 +35,6 @@ import { ApiError } from '../../api/client'
 import { projectApi } from '../../api/endpoints'
 import { errorMessage } from '../../app/errors'
 import { useApiMutation, useIsDesktop } from '../../app/hooks'
-import { isAdmin, useAuth } from '../../auth/authStore'
 import { CenteredSpinner } from '../../components/CenteredSpinner'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { notify } from '../../components/notifyStore'
@@ -41,6 +42,7 @@ import { effectiveDocument, useEditor } from '../../editor/editorStore'
 import { useAutosave } from '../../editor/useAutosave'
 import { usePlayback } from '../../playback/playbackStore'
 import { AthletesPanel } from './AthletesPanel'
+import { AdminAccessDialog } from './dialogs/AdminAccessDialog'
 import { MembersDialog } from './dialogs/MembersDialog'
 import { RenameDialog } from './dialogs/RenameDialog'
 import { SettingsDialog } from './dialogs/SettingsDialog'
@@ -52,7 +54,8 @@ import { useProjectUi, type Mode } from './projectUi'
 import { HEARTBEAT_MS, useEditLock } from './useEditLock'
 import { HelpLink } from '../../help/HelpLink'
 
-type OpenDialog = 'settings' | 'members' | 'versions' | 'rename' | 'importReplace' | null
+type OpenDialog =
+  'settings' | 'members' | 'adminAccess' | 'versions' | 'rename' | 'importReplace' | null
 
 // "Only playback on this screen" can be closed, and stays closed on this device (#78).
 const READ_ONLY_NOTICE_KEY = 'choreion.mobileReadOnlyClosed'
@@ -75,13 +78,11 @@ function rememberNoticeClosed() {
 
 export function ProjectPage() {
   const { projectId = '' } = useParams()
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [readOnlyNoticeClosed, setReadOnlyNoticeClosed] = useState(noticeClosed)
   const isDesktop = useIsDesktop()
-  const user = useAuth((s) => s.user)
-  const admin = isAdmin(user)
   const { mode, setMode, reset, pieceId, selectPiece } = useProjectUi()
   const [menu, setMenu] = useState<HTMLElement | null>(null)
   const [dialog, setDialog] = useState<OpenDialog>(null)
@@ -106,19 +107,21 @@ export function ProjectPage() {
     queryFn: () => projectApi.myAthlete(projectId),
   })
 
-  // Playback defaults (D63): base users follow their own athlete, admins/editors see the jury view.
+  // Playback defaults (D63): athletes follow their own athlete, the others see the jury view.
   const myAthleteId = myAthlete.data?.athleteId ?? null
-  const role = user?.role
+  const role = project.data?.role
   const myAthleteLoaded = myAthlete.isSuccess
   useEffect(() => {
     if (!myAthleteLoaded) return
     usePlayback.getState().init({
-      view: role === 'USER' && myAthleteId ? 'athlete' : 'jury',
+      view: role === 'ATHLETE' && myAthleteId ? 'athlete' : 'jury',
       athleteId: myAthleteId,
     })
   }, [projectId, myAthleteLoaded, myAthleteId, role])
 
   const canEdit = project.data?.access === 'EDIT'
+  const owner = role === 'OWNER'
+  const canForceRelease = role === 'OWNER' || role === 'ADMIN'
   const editAllowed = canEdit && isDesktop
   const wantEdit = editAllowed && mode === 'edit'
 
@@ -276,6 +279,20 @@ export function ProjectPage() {
             </ListItemIcon>
             {t('project.menu.members')}
           </MenuItem>
+          {owner && (
+            <MenuItem onClick={() => openDialog('adminAccess')}>
+              <ListItemIcon>
+                <Badge
+                  color="warning"
+                  variant="dot"
+                  invisible={!project.data?.pendingAccessRequests}
+                >
+                  <AdminPanelSettingsIcon fontSize="small" />
+                </Badge>
+              </ListItemIcon>
+              {t('project.menu.adminAccess')}
+            </MenuItem>
+          )}
           <MenuItem onClick={() => openDialog('versions')}>
             <ListItemIcon>
               <HistoryIcon fontSize="small" />
@@ -320,7 +337,7 @@ export function ProjectPage() {
           severity="info"
           square
           action={
-            admin && (
+            canForceRelease && (
               <Button color="inherit" size="small" onClick={() => forceRelease.mutate(undefined)}>
                 {t('project.lock.forceRelease')}
               </Button>
@@ -328,6 +345,27 @@ export function ProjectPage() {
           }
         >
           {t('project.lock.editingByOther', { name: otherHolder })}
+        </Alert>
+      )}
+      {owner && project.data.pendingAccessRequests > 0 && (
+        <Alert
+          severity="warning"
+          square
+          action={
+            <Button color="inherit" size="small" onClick={() => openDialog('adminAccess')}>
+              {t('project.adminAccess.review')}
+            </Button>
+          }
+        >
+          {t('project.adminAccess.pending', { count: project.data.pendingAccessRequests })}
+        </Alert>
+      )}
+      {project.data.adminAccessUntil && (
+        <Alert severity="info" square>
+          {t('project.adminAccess.youHaveAccess', {
+            owner: project.data.owner.fullName,
+            date: new Date(project.data.adminAccessUntil).toLocaleString(i18n.language),
+          })}
         </Alert>
       )}
       {canEdit && !isDesktop && !readOnlyNoticeClosed && (
@@ -424,9 +462,12 @@ export function ProjectPage() {
         <MembersDialog
           projectId={projectId}
           athletes={doc.athletes}
-          admin={admin}
+          owner={owner}
           onClose={() => setDialog(null)}
         />
+      )}
+      {dialog === 'adminAccess' && (
+        <AdminAccessDialog projectId={projectId} onClose={() => setDialog(null)} />
       )}
       {dialog === 'versions' && (
         <VersionsDialog projectId={projectId} editing={editing} onClose={() => setDialog(null)} />

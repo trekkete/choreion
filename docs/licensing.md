@@ -28,11 +28,11 @@ di aprire la registrazione in produzione: `docs/legal-production.md`.
 - I progetti del proprietario diventano **bloccati**: nessuna modifica, **mai cancellati**,
   **esportazione non consentita** (Q33).
 - **Gli atleti non vedono i progetti bloccati** (D87); il proprietario li vede in sola lettura.
-- Da Gold a Silver con più di N progetti: vanno bloccati quelli oltre il limite. **Da decidere quali**
-  (proposta: restano attivi gli N modificati più di recente; oppure li sceglie il proprietario).
+- Da Gold a Silver (o con un limite più basso) con più di N progetti: **il proprietario sceglie** quali
+  restano attivi; gli altri sono bloccati (D88).
 - Una nuova licenza sblocca i progetti, entro il suo limite.
 
-## Ruoli (Q34, Q35)
+## Ruoli (Q34, Q35) — fatto in #91 (D89)
 
 - **Ruoli per progetto**: proprietario, editor, atleta, al posto dei ruoli globali EDITOR/USER.
   ADMIN resta un ruolo di piattaforma.
@@ -40,7 +40,9 @@ di aprire la registrazione in produzione: `docs/legal-production.md`.
 - **Migrazione**: l'admin diventa proprietario dei progetti esistenti, con una licenza perpetua; gli
   EDITOR diventano editor dei progetti a cui erano assegnati, gli USER atleti.
 - **L'admin non vede i progetti altrui** senza l'approvazione del proprietario, a cui fa una
-  richiesta; gli accessi sono registrati.
+  richiesta con un motivo; l'accesso approvato dura 7 giorni (Configurazione), si può revocare, e
+  richieste, decisioni e aperture restano nello storico del proprietario.
+- Il proprietario aggiunge account esistenti per email (fino agli inviti) come editor o atleti.
 
 ## Inviti (Q36)
 
@@ -63,7 +65,7 @@ non valido se l'atleta è già collegato. Inviti come editor con un link separat
 
 | Fase | Contenuto | Dipende da |
 |---|---|---|
-| 2. Proprietà e ruoli per progetto | `projects.owner_id`; ruoli per progetto; `ProjectAccess` basato su di essi; admin senza accesso ai progetti altrui salvo richiesta approvata (con registro); migrazione degli utenti esistenti | — |
+| 2. Proprietà e ruoli per progetto (#91, fatta) | `projects.owner_id`; ruoli per progetto; `ProjectAccess` basato su di essi; admin senza accesso ai progetti altrui salvo richiesta approvata (con registro); migrazione degli utenti esistenti (V8) | — |
 | 3. Limiti | creare progetti solo con licenza attiva, entro il limite; import/export non in prova; progetti bloccati (sola lettura per il proprietario, invisibili agli atleti, niente export) | fase 2 |
 | 4. Inviti | entità `Invitation`; link `/invito/<codice>`; accettazione con account esistente o nuovo; generazione dal dialogo Utenti e atleti | fase 2 |
 | 5. Registrazione e prova | registrazione pubblica con verifica dell'email, limiti contro gli abusi, età minima, termini e privacy con accettazione registrata, eliminazione dell'account; pulsante "Attiva la prova" (una per account) | fase 3, `legal-production.md` |

@@ -60,11 +60,11 @@
     "menu": "Menu",
     "licenses": "Licenze",
     "guide": "Guida",
-    "settings": "Configurazione"
+    "settings": "Configurazione",
+    "allProjects": "Tutti i progetti"
   },
   "roles": {
     "ADMIN": "Amministratore",
-    "EDITOR": "Editor",
     "USER": "Utente"
   },
   "categories": {
@@ -91,10 +91,9 @@
     "created": "Progetto creato",
     "deleteConfirm": "Eliminare il progetto \"{{name}}\" e tutto il suo contenuto? L'operazione non si può annullare.",
     "updatedAt": "Aggiornato il {{date}}",
-    "access": {
-      "VIEW": "Sola lettura",
-      "EDIT": "Modifica"
-    }
+    "ownedBy": "Di {{name}}",
+    "accessRequests_one": "1 richiesta di accesso",
+    "accessRequests_other": "{{count}} richieste di accesso"
   },
   "admin": {
     "users": {
@@ -195,6 +194,8 @@
       "loginFailuresPerEmail": "Tentativi di accesso falliti per account (in 15 minuti)",
       "loginFailuresPerClient": "Tentativi di accesso falliti per dispositivo (in 15 minuti)",
       "resetRequestsPerEmail": "Richieste di recupero password per account (in un'ora)",
+      "adminAccessDays": "Durata dell'accesso amministrativo (giorni)",
+      "adminAccessDaysHint": "Per quanto un amministratore può aprire il progetto di un altro dopo l'approvazione.",
       "audio": "Audio dei brani",
       "audioMaxMb": "Dimensione massima dell'audio (MB)",
       "licenses": "Licenze",
@@ -208,6 +209,27 @@
       "updated": "Ultima modifica: {{date}}",
       "envOnly": "Restano nel file .env del server solo database, segreti, amministratore iniziale e porta.",
       "invalidUrl": "Serve un indirizzo che inizi con http:// o https://"
+    },
+    "projects": {
+      "title": "Tutti i progetti",
+      "hint": "I progetti di tutti, senza il contenuto. Per aprire quello di un altro chiedi l'accesso al proprietario: vale per il tempo impostato in Configurazione, se lo approva.",
+      "empty": "Nessun progetto.",
+      "name": "Progetto",
+      "owner": "Proprietario",
+      "members": "Persone",
+      "updated": "Ultima modifica",
+      "access": "Il tuo accesso",
+      "open": "Apri",
+      "requestAccess": "Chiedi accesso",
+      "withdraw": "Ritira richiesta",
+      "endAccess": "Chiudi accesso",
+      "pending": "Richiesta in attesa",
+      "accessUntil": "Fino al {{date}}",
+      "requestTitle": "Chiedere accesso a \"{{name}}\"",
+      "requestHint": "{{name}} riceverà la richiesta con il motivo (anche per email, se l'SMTP è configurato) e potrà approvarla o rifiutarla.",
+      "reason": "Motivo",
+      "send": "Invia richiesta",
+      "requested": "Richiesta inviata al proprietario"
     }
   },
   "project": {
@@ -275,7 +297,8 @@
       "versions": "Versioni",
       "export": "Esporta file",
       "importReplace": "Sostituisci da file",
-      "rename": "Rinomina"
+      "rename": "Rinomina",
+      "adminAccess": "Accessi dell'amministrazione"
     },
     "settings": {
       "title": "Impostazioni del progetto",
@@ -290,11 +313,14 @@
     },
     "members": {
       "title": "Utenti e atleti",
-      "hint": "Collega ogni utente al suo atleta: la riproduzione partirà centrata su di lui.",
-      "addMember": "Assegna un utente al progetto",
+      "hint": "Collega ogni persona al suo atleta: la riproduzione partirà centrata su di lei.",
       "athlete": "Atleta",
       "noAthlete": "Nessun atleta",
-      "removeConfirm": "Togliere {{name}} dal progetto?"
+      "removeConfirm": "Togliere {{name}} dal progetto?",
+      "hintOwner": "Aggiungi le persone al progetto come editor (modificano) o atleti (consultano) e collega ognuna al suo atleta.",
+      "role": "Ruolo",
+      "addEmail": "Email della persona da aggiungere",
+      "addHint": "Deve avere già un account su Choreion."
     },
     "versions": {
       "title": "Versioni",
@@ -341,6 +367,35 @@
       "saveFirst": "Salva il brano per poter caricare l'audio.",
       "offset": "Scostamento audio (ms)",
       "offsetHint": "Correzione fine se l'audio arriva in anticipo (valori negativi) o in ritardo (positivi) rispetto ai passi; gli MP3 hanno di solito ~50 ms."
+    },
+    "adminAccess": {
+      "title": "Accessi dell'amministrazione",
+      "hint": "Un amministratore di Choreion può aprire il tuo progetto solo se approvi la sua richiesta. L'accesso dura {{days}} giorni e puoi revocarlo quando vuoi; qui sotto trovi lo storico.",
+      "none": "Nessuna richiesta di accesso.",
+      "approve": "Approva",
+      "deny": "Rifiuta",
+      "revoke": "Revoca",
+      "review": "Vedi",
+      "pending_one": "Un amministratore chiede di accedere al progetto.",
+      "pending_other": "{{count}} richieste di accesso dell'amministrazione in attesa.",
+      "youHaveAccess": "Accesso amministrativo approvato da {{owner}}, fino al {{date}}.",
+      "activeUntil": "Attivo fino al {{date}}",
+      "log": "Storico",
+      "statuses": {
+        "PENDING": "In attesa",
+        "APPROVED": "Scaduto",
+        "DENIED": "Rifiutata",
+        "REVOKED": "Revocato",
+        "WITHDRAWN": "Ritirata"
+      },
+      "actions": {
+        "REQUESTED": "{{name}} ha chiesto l'accesso",
+        "APPROVED": "{{name}} ha approvato",
+        "DENIED": "{{name}} ha rifiutato",
+        "REVOKED": "{{name}} ha revocato l'accesso",
+        "WITHDRAWN": "{{name}} ha ritirato la richiesta o chiuso l'accesso",
+        "OPENED": "{{name}} ha aperto il progetto"
+      }
     }
   },
   "errors": {
@@ -385,7 +440,15 @@
     "mail_tls_failed": "Connessione sicura con {{host}} sulla porta {{port}} non riuscita: controlla la sicurezza (di solito SSL sulla 465, STARTTLS sulla 587).",
     "invalid_license_period": "La fine della licenza deve essere dopo l'inizio",
     "invalid_license_limit": "Le licenze Gold non hanno un limite di progetti",
-    "license_not_manual": "Le licenze pagate si gestiscono dal fornitore di pagamento"
+    "license_not_manual": "Le licenze pagate si gestiscono dal fornitore di pagamento",
+    "user_not_found": "Nessun account con questa email",
+    "already_member": "La persona è già nel progetto",
+    "already_owner": "È il proprietario del progetto",
+    "invalid_member_role": "Ruolo non valido",
+    "user_owns_projects": "L'utente è proprietario di progetti: vanno eliminati prima",
+    "already_has_access": "Hai già accesso a questo progetto",
+    "access_already_requested": "Hai già una richiesta in attesa per questo progetto",
+    "access_request_closed": "La richiesta è già stata decisa"
   },
   "editor": {
     "tools": {
@@ -707,5 +770,11 @@
         "points": []
       }
     }
+  },
+  "projectRoles": {
+    "OWNER": "Proprietario",
+    "EDITOR": "Editor",
+    "ATHLETE": "Atleta",
+    "ADMIN": "Accesso amministrativo"
   }
 }

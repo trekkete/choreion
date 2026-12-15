@@ -38,13 +38,13 @@ public class AdminUserController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public UserDto create(@Valid @RequestBody UserRequests.Create request) {
-        return UserDto.of(userService.create(request));
+        return userService.toDto(userService.create(request));
     }
 
     @PutMapping("/{id}")
     public UserDto update(@AuthenticationPrincipal AuthUser admin, @PathVariable UUID id,
             @Valid @RequestBody UserRequests.Update request) {
-        return UserDto.of(userService.update(id, request, admin.id()));
+        return userService.toDto(userService.update(id, request, admin.id()));
     }
 
     @PutMapping("/{id}/password")

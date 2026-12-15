@@ -125,6 +125,16 @@ const SHOTS: Shot[] = [
     },
   },
   {
+    name: 'admin-projects',
+    device: 'desktop',
+    who: 'admin',
+    run: async (page, t) => {
+      await page.goto('/admin/projects')
+      await page.getByRole('heading', { name: t('admin.projects.title') }).waitFor()
+      await expect(page.getByText('Spettacolo di prova')).toBeVisible()
+    },
+  },
+  {
     name: 'admin-users',
     device: 'desktop',
     who: 'admin',
