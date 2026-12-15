@@ -252,7 +252,7 @@ export function ProjectPage() {
           </ToggleButtonGroup>
         )}
         <HelpLink topic={editAllowed ? 'editing' : 'playback'} size="medium" />
-        {canEdit && (
+        {(canEdit || owner) && (
           <IconButton
             onClick={(e) => setMenu(e.currentTarget)}
             aria-label={t('project.menu.label')}
@@ -273,7 +273,7 @@ export function ProjectPage() {
             </ListItemIcon>
             {t('project.menu.settings')}
           </MenuItem>
-          <MenuItem onClick={() => openDialog('members')}>
+          <MenuItem disabled={!canEdit} onClick={() => openDialog('members')}>
             <ListItemIcon>
               <PeopleIcon fontSize="small" />
             </ListItemIcon>
@@ -293,21 +293,21 @@ export function ProjectPage() {
               {t('project.menu.adminAccess')}
             </MenuItem>
           )}
-          <MenuItem onClick={() => openDialog('versions')}>
+          <MenuItem disabled={!canEdit} onClick={() => openDialog('versions')}>
             <ListItemIcon>
               <HistoryIcon fontSize="small" />
             </ListItemIcon>
             {t('project.menu.versions')}
           </MenuItem>
           <Divider />
-          <MenuItem onClick={exportFile}>
+          <MenuItem disabled={!project.data.filesAllowed} onClick={exportFile}>
             <ListItemIcon>
               <DownloadIcon fontSize="small" />
             </ListItemIcon>
             {t('project.menu.export')}
           </MenuItem>
           <MenuItem
-            disabled={!editing}
+            disabled={!editing || !project.data.filesAllowed}
             onClick={() => {
               setMenu(null)
               fileInput.current?.click()
@@ -345,6 +345,11 @@ export function ProjectPage() {
           }
         >
           {t('project.lock.editingByOther', { name: otherHolder })}
+        </Alert>
+      )}
+      {project.data.blocked && (
+        <Alert severity="warning" square>
+          {t(`project.blocked.${project.data.blocked}`, { owner: project.data.owner.fullName })}
         </Alert>
       )}
       {owner && project.data.pendingAccessRequests > 0 && (

@@ -122,6 +122,19 @@ public abstract class IntegrationTest {
         return new TestUser(r.id(), email, login(email, "password-123"));
     }
 
+    /** A manual license (#92); {@code maxProjects} null = default of the plan. Returns its id. */
+    protected UUID grantLicense(UUID userId, String plan, Integer maxProjects) throws Exception {
+        Map<String, Object> body = new java.util.HashMap<>(Map.of("userId", userId, "plan", plan));
+        if (maxProjects != null) {
+            body.put("maxProjects", maxProjects);
+        }
+        Response r = post("/api/admin/licenses", adminToken(), body);
+        if (r.status() != 201 && r.status() != 200) {
+            throw new AssertionError("grant license failed: " + r);
+        }
+        return r.id();
+    }
+
     protected UUID createProject(String admin) throws Exception {
         Response r = post("/api/projects", admin, Map.of("name", unique("project")));
         if (r.status() != 201) {

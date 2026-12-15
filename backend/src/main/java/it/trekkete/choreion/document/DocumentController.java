@@ -36,6 +36,7 @@ import it.trekkete.choreion.document.ProjectSnapshotRepository.SnapshotInfo;
 import it.trekkete.choreion.project.EditLockService;
 import it.trekkete.choreion.project.Project;
 import it.trekkete.choreion.project.ProjectAccess;
+import it.trekkete.choreion.project.ProjectPlans;
 import it.trekkete.choreion.project.ProjectDtos.ProjectDto;
 import it.trekkete.choreion.project.ProjectService;
 import it.trekkete.choreion.security.AuthUser;
@@ -56,13 +57,15 @@ public class DocumentController {
     private final UserRepository users;
     private final JsonMapper json;
     private final Clock clock;
+    private final ProjectPlans plans;
 
     public DocumentController(DocumentService documents, ProjectFileCodec codec, ProjectAccess access,
-            EditLockService locks, ProjectService projects, ProjectSnapshotRepository snapshots,
+            ProjectPlans plans, EditLockService locks, ProjectService projects, ProjectSnapshotRepository snapshots,
             UserRepository users, JsonMapper json, Clock clock) {
         this.documents = documents;
         this.codec = codec;
         this.access = access;
+        this.plans = plans;
         this.locks = locks;
         this.projects = projects;
         this.snapshots = snapshots;
@@ -81,6 +84,7 @@ public class DocumentController {
     @GetMapping("/{projectId}/export")
     public ResponseEntity<byte[]> export(@AuthenticationPrincipal AuthUser user, @PathVariable UUID projectId) {
         Project project = access.requireEdit(user, projectId);
+        plans.requireFilesAllowed(project);
         byte[] file = codec.write(documents.build(projectId), documents.audioFiles(projectId));
         String filename = project.getName().replaceAll("[^\\p{L}\\p{N} ._-]", "_").trim() + ProjectFileCodec.EXTENSION;
         return ResponseEntity.ok()
@@ -90,14 +94,12 @@ public class DocumentController {
                 .body(file);
     }
 
-    /** Import a .choreion file as a new project of the user (admin only until the license limits, #92). */
+    /** Import a .choreion file as a new project of the user: needs room in the plan, not in the trial (#92). */
     @PostMapping("/import")
     @ResponseStatus(HttpStatus.CREATED)
     @Transactional
     public ProjectDto importAsNew(@AuthenticationPrincipal AuthUser user, @RequestParam("file") MultipartFile file) {
-        if (!user.isAdmin()) {
-            throw ApiException.forbidden();
-        }
+        plans.requireRoomForProject(user.id(), true);
         ProjectFileCodec.ProjectFile content = readFile(file);
         Project project = documents.createFrom(user.id(), content.document(), content.media());
         return projects.get(user, project.getId());
@@ -108,7 +110,7 @@ public class DocumentController {
     @Transactional
     public ProjectDto importReplace(@AuthenticationPrincipal AuthUser user, @PathVariable UUID projectId,
             @RequestParam("file") MultipartFile file) {
-        locks.requireLock(user, projectId);
+        plans.requireFilesAllowed(locks.requireLock(user, projectId));
         ProjectFileCodec.ProjectFile content = readFile(file);
         documents.replace(projectId, content.document(), content.media());
         return projects.get(user, projectId);

@@ -93,7 +93,24 @@
     "updatedAt": "Updated {{date}}",
     "ownedBy": "By {{name}}",
     "accessRequests_one": "1 access request",
-    "accessRequests_other": "{{count}} access requests"
+    "accessRequests_other": "{{count}} access requests",
+    "blocked": {
+      "NO_LICENSE": "Blocked",
+      "PARKED": "Archived",
+      "OVER_LIMIT": "Over the limit"
+    },
+    "active": "Active",
+    "activeHint": "Choose which projects stay active: archived ones stay read-only for you and hidden from the others until you reactivate them.",
+    "plan": {
+      "none": "You have no active license: your projects are read-only and the others no longer see them. They are not deleted.",
+      "summary": "{{name}} plan: {{usage}}{{until}}.",
+      "until": ", until {{date}}",
+      "unlimited_one": "1 active project, no limit",
+      "unlimited_other": "{{count}} active projects, no limit",
+      "usage": "{{active}} of {{max}} active projects",
+      "trialFiles": "During the trial project files cannot be imported or exported.",
+      "overLimit": "Your plan allows {{max}} active projects and you have {{active}}: until you choose which stay active (Active switch), the projects are read-only."
+    }
   },
   "admin": {
     "users": {
@@ -136,7 +153,7 @@
       "assign": "Assign license",
       "edit": "Edit license",
       "activeOnly": "Active only",
-      "notEnforced": "Licenses are being prepared: for now they limit nothing and projects are created only by the administrator.",
+      "notEnforced": "Licenses decide who creates projects and how many stay active: without an active license the owner's projects stay read-only and the others do not see them.",
       "settings": "Trial: {{trialDays}} days, as Silver. Silver: up to {{silver}} projects.",
       "empty": "No licenses.",
       "user": "User",
@@ -396,6 +413,11 @@
         "WITHDRAWN": "{{name}} withdrew the request or ended the access",
         "OPENED": "{{name}} opened the project"
       }
+    },
+    "blocked": {
+      "NO_LICENSE": "Project blocked: {{owner}}'s license is not active. It can only be viewed; the other members do not see it.",
+      "PARKED": "Project archived by {{owner}}: it can only be viewed and the other members do not see it. Reactivate it from the project list.",
+      "OVER_LIMIT": "Project blocked: {{owner}} has more active projects than the plan allows and has to choose which stay active."
     }
   },
   "errors": {
@@ -448,7 +470,11 @@
     "user_owns_projects": "The user owns projects: delete them first",
     "already_has_access": "You already have access to this project",
     "access_already_requested": "You already have a request waiting for this project",
-    "access_request_closed": "The request was already decided"
+    "access_request_closed": "The request was already decided",
+    "license_required": "An active license is needed",
+    "plan_limit_reached": "You reached the number of active projects of your plan",
+    "not_in_trial": "Not available during the trial",
+    "project_blocked": "The project is blocked by the owner's license"
   },
   "editor": {
     "tools": {
@@ -612,6 +638,7 @@
     "topics": {
       "start": "Getting started",
       "roles": "Roles and permissions",
+      "plans": "Plans and active projects",
       "playback": "Playback",
       "views": "Views",
       "export": "Video and GIF",

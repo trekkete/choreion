@@ -27,4 +27,6 @@ public interface ProjectRepository extends JpaRepository<Project, UUID> {
     boolean existsByOwnerId(UUID ownerId);
 
     long countByOwnerId(UUID ownerId);
+
+    long countByOwnerIdAndParkedFalse(UUID ownerId);
 }

@@ -59,6 +59,26 @@ export interface Project {
   adminAccessUntil: string | null
   /** Admin access requests waiting for the owner (only for the owner). */
   pendingAccessRequests: number
+  /** Why the project is read-only (#92), else null. */
+  blocked: BlockReason | null
+  /** Set aside by the owner to stay within the plan. */
+  parked: boolean
+  /** Export and replace from a .choreion file (not in the owner's trial). */
+  filesAllowed: boolean
+}
+
+export type BlockReason = 'NO_LICENSE' | 'PARKED' | 'OVER_LIMIT'
+
+/** The signed-in user's plan (#92): `plan` null = no license. */
+export interface Plan {
+  plan: LicensePlan | null
+  maxProjects: number | null
+  endsAt: string | null
+  ownedProjects: number
+  activeProjects: number
+  canCreate: boolean
+  canImport: boolean
+  overLimit: boolean
 }
 
 export interface Owner {

@@ -16,11 +16,25 @@ public final class ProjectDtos {
 
     /**
      * {@code role}: the user's role in the project (#91); {@code adminAccessUntil}: end of an
-     * approved admin access (role ADMIN), else null.
+     * approved admin access (role ADMIN), else null; {@code blocked}: why the project is read-only
+     * (#92), else null; {@code parked}: set aside by the owner; {@code filesAllowed}: export and
+     * replace from a .choreion file (not in the owner's trial).
      */
     public record ProjectDto(UUID id, String name, String description, ProjectSettings settings,
             Instant createdAt, Instant updatedAt, ProjectAccess.Level access, ProjectRole role, OwnerDto owner,
-            Instant adminAccessUntil, int pendingAccessRequests) {
+            Instant adminAccessUntil, int pendingAccessRequests, BlockReason blocked, boolean parked,
+            boolean filesAllowed) {
+    }
+
+    public record ParkedRequest(boolean parked) {
+    }
+
+    /**
+     * The user's plan (#92): best active license ({@code plan} null = none), how many projects
+     * they own and how many are active, and what they may do now.
+     */
+    public record PlanDto(it.trekkete.choreion.license.LicensePlan plan, Integer maxProjects, Instant endsAt,
+            long ownedProjects, long activeProjects, boolean canCreate, boolean canImport, boolean overLimit) {
     }
 
     public record OwnerDto(UUID id, String fullName, String email) {

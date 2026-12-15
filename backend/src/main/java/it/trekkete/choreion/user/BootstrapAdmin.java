@@ -7,6 +7,7 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.stereotype.Component;
 
 import it.trekkete.choreion.common.ChoreionProperties;
+import it.trekkete.choreion.license.LicenseService;
 
 /**
  * Creates the initial admin from configuration, only when no admin exists yet. Idempotent.
@@ -19,8 +20,11 @@ public class BootstrapAdmin implements ApplicationRunner {
     private final UserRepository users;
     private final UserService userService;
     private final ChoreionProperties properties;
+    private final LicenseService licenses;
 
-    public BootstrapAdmin(UserRepository users, UserService userService, ChoreionProperties properties) {
+    public BootstrapAdmin(UserRepository users, UserService userService, ChoreionProperties properties,
+            LicenseService licenses) {
+        this.licenses = licenses;
         this.users = users;
         this.userService = userService;
         this.properties = properties;
@@ -42,7 +46,10 @@ public class BootstrapAdmin implements ApplicationRunner {
                     + UserRequests.MIN_PASSWORD_LENGTH + " characters");
         }
         String fullName = isBlank(admin.fullName()) ? "Admin" : admin.fullName();
-        userService.create(new UserRequests.Create(admin.email(), fullName, Role.ADMIN, admin.password()));
+        User created = userService.create(new UserRequests.Create(admin.email(), fullName, Role.ADMIN,
+                admin.password()));
+        // The first admin creates projects from day one (#92).
+        licenses.grantPerpetualGold(created.getId(), "Licenza perpetua del primo amministratore");
         log.info("Bootstrap admin {} created", UserService.normalizeEmail(admin.email()));
     }
 

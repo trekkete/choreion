@@ -93,7 +93,24 @@
     "updatedAt": "Aggiornato il {{date}}",
     "ownedBy": "Di {{name}}",
     "accessRequests_one": "1 richiesta di accesso",
-    "accessRequests_other": "{{count}} richieste di accesso"
+    "accessRequests_other": "{{count}} richieste di accesso",
+    "blocked": {
+      "NO_LICENSE": "Bloccato",
+      "PARKED": "Archiviato",
+      "OVER_LIMIT": "Oltre il limite"
+    },
+    "active": "Attivo",
+    "activeHint": "Scegli quali progetti tenere attivi: quelli archiviati restano in sola lettura per te e invisibili agli altri, finché non li riattivi.",
+    "plan": {
+      "none": "Non hai una licenza attiva: i tuoi progetti sono in sola lettura e gli altri non li vedono più. Non vengono cancellati.",
+      "summary": "Piano {{name}}: {{usage}}{{until}}.",
+      "until": ", fino al {{date}}",
+      "unlimited_one": "1 progetto attivo, senza limite",
+      "unlimited_other": "{{count}} progetti attivi, senza limite",
+      "usage": "{{active}} di {{max}} progetti attivi",
+      "trialFiles": "Durante la prova non si possono importare o esportare file di progetto.",
+      "overLimit": "Il tuo piano consente {{max}} progetti attivi e ne hai {{active}}: finché non scegli quali tenere attivi (interruttore Attivo), i progetti sono in sola lettura."
+    }
   },
   "admin": {
     "users": {
@@ -136,7 +153,7 @@
       "assign": "Assegna licenza",
       "edit": "Modifica licenza",
       "activeOnly": "Solo attive",
-      "notEnforced": "Le licenze sono in preparazione: per ora non limitano nulla e i progetti li crea solo l'amministratore.",
+      "notEnforced": "Le licenze decidono chi crea progetti e quanti ne tiene attivi: senza licenza attiva i progetti del proprietario restano in sola lettura e gli altri non li vedono.",
       "settings": "Prova: {{trialDays}} giorni, come Silver. Silver: fino a {{silver}} progetti.",
       "empty": "Nessuna licenza.",
       "user": "Utente",
@@ -396,6 +413,11 @@
         "WITHDRAWN": "{{name}} ha ritirato la richiesta o chiuso l'accesso",
         "OPENED": "{{name}} ha aperto il progetto"
       }
+    },
+    "blocked": {
+      "NO_LICENSE": "Progetto bloccato: la licenza di {{owner}} non è attiva. Si può solo consultare; gli altri membri non lo vedono.",
+      "PARKED": "Progetto archiviato da {{owner}}: si può solo consultare e gli altri membri non lo vedono. Si riattiva dall'elenco dei progetti.",
+      "OVER_LIMIT": "Progetto bloccato: {{owner}} ha più progetti attivi di quanti ne consenta il piano e deve scegliere quali tenere attivi."
     }
   },
   "errors": {
@@ -448,7 +470,11 @@
     "user_owns_projects": "L'utente è proprietario di progetti: vanno eliminati prima",
     "already_has_access": "Hai già accesso a questo progetto",
     "access_already_requested": "Hai già una richiesta in attesa per questo progetto",
-    "access_request_closed": "La richiesta è già stata decisa"
+    "access_request_closed": "La richiesta è già stata decisa",
+    "license_required": "Serve una licenza attiva",
+    "plan_limit_reached": "Hai raggiunto il numero di progetti attivi del tuo piano",
+    "not_in_trial": "Non disponibile durante la prova",
+    "project_blocked": "Il progetto è bloccato dalla licenza del proprietario"
   },
   "editor": {
     "tools": {
@@ -612,6 +638,7 @@
     "topics": {
       "start": "Primi passi",
       "roles": "Ruoli e permessi",
+      "plans": "Piani e progetti attivi",
       "playback": "Riproduzione",
       "views": "Viste",
       "export": "Video e GIF",

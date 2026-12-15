@@ -130,6 +130,7 @@ class ProjectRolesIntegrationTests extends IntegrationTest {
     void ownersCannotBeDeletedWhileTheyOwnProjects() throws Exception {
         String admin = adminToken();
         TestUser owner = createUser("ADMIN");
+        grantLicense(owner.id(), "GOLD", null);
         UUID project = createProject(owner.token());
         assertThat(delete("/api/admin/users/" + owner.id(), admin).code()).isEqualTo("user_owns_projects");
         assertThat(delete("/api/projects/" + project, owner.token()).status()).isEqualTo(204);

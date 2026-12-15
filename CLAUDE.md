@@ -131,12 +131,16 @@ Ruoli **per progetto** (#91, licenze fase 2; piano completo in `docs/licensing.m
 - **Editor** (`project_members.role = EDITOR`): CRUD di brani, coreografie, atleti, spostamenti;
   mapping utente↔atleta; vede le persone del progetto ma non le gestisce.
 - **Atleta** (`ATHLETE`): solo lettura e playback.
-- **ADMIN** di piattaforma: utenti, licenze, configurazione, SMTP; crea progetti (per ora solo lui,
-  fino ai limiti delle licenze, #92) di cui è proprietario. **Non vede i progetti altrui**: da
+- **ADMIN** di piattaforma: utenti, licenze, configurazione, SMTP. **Non vede i progetti altrui**: da
   Amministrazione → Tutti i progetti ne vede solo nome e proprietario e chiede l'accesso con un motivo;
   se il proprietario approva, per `adminAccessDays` giorni (Configurazione, di base 7) ha i poteri di un
   editor (ruolo `ADMIN` nel progetto); il proprietario può revocare, e ogni passo e apertura è
   registrato (`project_access_requests`, `project_access_log`, D89).
+
+**Licenze** (#92, D90): crea o importa progetti chi ha una licenza attiva ed è entro il limite del piano
+(Prova e Silver N progetti attivi, Gold illimitati; in prova niente file `.choreion`); senza licenza,
+con il progetto archiviato (`parked`) o oltre il limite, il progetto è **bloccato**: sola lettura per il
+proprietario, invisibile agli altri, mai cancellato (`ProjectPlans`).
 
 `ProjectAccess` (`requireView` / `requireEdit` / `requireOwner`, `roleOf`) è l'unico punto che decide.
 L'autorizzazione è **sempre** verificata nel backend (per progetto), non solo nascosta nella UI.

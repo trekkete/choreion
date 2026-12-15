@@ -4,6 +4,7 @@
 export const TOPICS = [
   'start',
   'roles',
+  'plans',
   'playback',
   'views',
   'export',

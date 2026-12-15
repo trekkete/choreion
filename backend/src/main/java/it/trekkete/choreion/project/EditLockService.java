@@ -78,6 +78,11 @@ public class EditLockService {
         locks.findById(projectId).filter(l -> l.getUserId().equals(userId)).ifPresent(locks::delete);
     }
 
+    /** When the project gets blocked (#92). */
+    public void releaseAllOf(UUID projectId) {
+        locks.findById(projectId).ifPresent(locks::delete);
+    }
+
     public void releaseAll(UUID userId) {
         locks.deleteAllByUserId(userId);
     }
