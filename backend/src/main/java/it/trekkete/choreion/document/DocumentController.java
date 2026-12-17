@@ -77,15 +77,19 @@ public class DocumentController {
     /** Everything needed by the editor and by playback, in one call. */
     @GetMapping("/{projectId}/document")
     public ProjectDocument document(@AuthenticationPrincipal AuthUser user, @PathVariable UUID projectId) {
-        access.requireView(user, projectId);
-        return documents.build(projectId);
+        Project project = access.requireView(user, projectId);
+        ProjectDocument full = documents.build(projectId);
+        // Drafts (#108): only who can edit sees them; athletes get the pieces in progress empty.
+        return access.roleOf(user, project).canEdit() ? full : DocumentService.forAthletes(full);
     }
 
     @GetMapping("/{projectId}/export")
     public ResponseEntity<byte[]> export(@AuthenticationPrincipal AuthUser user, @PathVariable UUID projectId) {
         Project project = access.requireEdit(user, projectId);
         plans.requireFilesAllowed(project);
-        byte[] file = codec.write(documents.build(projectId), documents.audioFiles(projectId));
+        // No drafts in files (#108).
+        ProjectDocument published = documents.build(projectId).withoutDrafts();
+        byte[] file = codec.write(published, documents.audioFiles(projectId, published));
         String filename = project.getName().replaceAll("[^\\p{L}\\p{N} ._-]", "_").trim() + ProjectFileCodec.EXTENSION;
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(ProjectFileCodec.MEDIA_TYPE))
@@ -136,7 +140,7 @@ public class DocumentController {
             @Valid @RequestBody SnapshotRequest request) {
         access.requireEdit(user, projectId);
         ProjectSnapshot snapshot = snapshots.save(new ProjectSnapshot(projectId, request.name().trim(), user.id(),
-                Instant.now(clock), json.writeValueAsString(documents.build(projectId))));
+                Instant.now(clock), json.writeValueAsString(documents.build(projectId).withoutDrafts())));
         return new SnapshotDto(snapshot.getId(), snapshot.getName(), snapshot.getCreatedAt(), user.fullName());
     }
 

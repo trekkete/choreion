@@ -43,7 +43,9 @@ import { useAutosave } from '../../editor/useAutosave'
 import { usePlayback } from '../../playback/playbackStore'
 import { AthletesPanel } from './AthletesPanel'
 import { AdminAccessDialog } from './dialogs/AdminAccessDialog'
+import { useAuth } from '../../auth/authStore'
 import { MembersDialog } from './dialogs/MembersDialog'
+import { PublishedNotice, SkipInProgress } from './drafts'
 import { ACCESS_CHECK_MS, useProjectAccessGuard } from './useProjectAccessGuard'
 import { RenameDialog } from './dialogs/RenameDialog'
 import { SettingsDialog } from './dialogs/SettingsDialog'
@@ -181,9 +183,10 @@ export function ProjectPage() {
     if (pieces.length === 0) {
       if (pieceId) selectPiece(null)
     } else if (!pieces.some((p) => p.id === pieceId)) {
-      selectPiece(pieces[0].id)
+      selectPiece((pieces.find((p) => !p.inProgress) ?? pieces[0]).id)
     }
   }, [pieces, pieceId, selectPiece])
+  const userId = useAuth((s) => s.user?.id)
 
   const effective = useMemo(
     () => (document.data ? effectiveDocument(document.data, pending) : undefined),
@@ -367,6 +370,16 @@ export function ProjectPage() {
           {t(`project.blocked.${project.data.blocked}`, { owner: project.data.owner.fullName })}
         </Alert>
       )}
+      {role === 'ATHLETE' && userId && (
+        <PublishedNotice userId={userId} projectId={projectId} pieces={doc.pieces} />
+      )}
+      {/* Athletes skip the pieces still in progress (#108). */}
+      <SkipInProgress
+        projectId={projectId}
+        pieces={pieces}
+        pieceId={pieceId}
+        selectPiece={selectPiece}
+      />
       {owner && project.data.pendingAccessRequests > 0 && (
         <Alert
           severity="warning"

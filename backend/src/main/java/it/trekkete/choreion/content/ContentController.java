@@ -21,6 +21,7 @@ import it.trekkete.choreion.content.ContentDtos.AthleteDto;
 import it.trekkete.choreion.content.ContentDtos.AthleteRequest;
 import it.trekkete.choreion.content.ContentDtos.ChoreographyDto;
 import it.trekkete.choreion.content.ContentDtos.ChoreographyRequest;
+import it.trekkete.choreion.content.ContentDtos.DraftRequest;
 import it.trekkete.choreion.content.ContentDtos.MovementDto;
 import it.trekkete.choreion.content.ContentDtos.MovementEntry;
 import it.trekkete.choreion.content.ContentDtos.MovementRequest;
@@ -93,6 +94,12 @@ public class ContentController {
         return content.updatePiece(user, projectId, pieceId, request);
     }
 
+    @PutMapping("/pieces/{pieceId}/draft")
+    public PieceDto setPieceDraft(@AuthenticationPrincipal AuthUser user, @PathVariable UUID projectId,
+            @PathVariable UUID pieceId, @RequestBody DraftRequest request) {
+        return content.setPieceDraft(user, projectId, pieceId, request.draft());
+    }
+
     @DeleteMapping("/pieces/{pieceId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deletePiece(@AuthenticationPrincipal AuthUser user, @PathVariable UUID projectId,
@@ -121,6 +128,12 @@ public class ContentController {
             @PathVariable UUID projectId, @PathVariable UUID choreographyId,
             @Valid @RequestBody ChoreographyRequest request) {
         return content.updateChoreography(user, projectId, choreographyId, request);
+    }
+
+    @PutMapping("/choreographies/{choreographyId}/draft")
+    public ChoreographyDto setChoreographyDraft(@AuthenticationPrincipal AuthUser user, @PathVariable UUID projectId,
+            @PathVariable UUID choreographyId, @RequestBody DraftRequest request) {
+        return content.setChoreographyDraft(user, projectId, choreographyId, request.draft());
     }
 
     @DeleteMapping("/choreographies/{choreographyId}")

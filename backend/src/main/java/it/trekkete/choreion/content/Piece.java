@@ -61,6 +61,13 @@ public class Piece {
     @Column(name = "flag_bearers_involved", nullable = false)
     private boolean flagBearersInvolved;
 
+    /** Seen only by the owner and the editors until published (#108). */
+    @Column(nullable = false)
+    private boolean draft;
+
+    @Column(name = "published_at")
+    private java.time.Instant publishedAt;
+
     protected Piece() {
     }
 
@@ -111,5 +118,16 @@ public class Piece {
 
     public MeritClass getEffectiveMeritClass() {
         return meritClassOverride != null ? meritClassOverride : getComputedMeritClass();
+    }
+
+    public boolean isDraft() { return draft; }
+    public java.time.Instant getPublishedAt() { return publishedAt; }
+
+    /** Draft (true) or published now (false): publishing records the moment, to tell the athletes. */
+    public void setDraft(boolean draft, java.time.Instant now) {
+        if (this.draft && !draft) {
+            this.publishedAt = now;
+        }
+        this.draft = draft;
     }
 }

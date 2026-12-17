@@ -200,6 +200,44 @@ describe('ProjectPage', () => {
     expect(await screen.findByText(/Non hai più accesso a questo progetto/)).toBeInTheDocument()
   })
 
+  it('makes athletes skip a piece in progress, with a notice they can turn off (#108)', async () => {
+    const withDraft: ProjectDocument = {
+      ...document,
+      pieces: [
+        {
+          ...document.pieces[0],
+          id: 'pc0',
+          name: 'Prova',
+          sortOrder: 0,
+          inProgress: true,
+          choreographies: [],
+        },
+        document.pieces[0],
+      ],
+    }
+    mockApi({
+      'GET /api/auth/me': BASE_USER,
+      'GET /api/projects/p1': project('VIEW'),
+      'GET /api/projects/p1/document': withDraft,
+      'GET /api/projects/p1/my-athlete': { athleteId: 'a1' },
+    })
+    sessionStorage.clear()
+    renderApp('/projects/p1', BASE_USER)
+    expect(await screen.findByRole('heading', { name: 'Gladiatore' })).toBeInTheDocument()
+    expect(screen.getByText('In lavorazione')).toBeInTheDocument()
+    // Clicking the piece in progress: notice, and back to the published one.
+    await userEvent.click(screen.getByText('Prova'))
+    expect(await screen.findByText(/Il brano «Prova» è ancora in lavorazione/)).toBeInTheDocument()
+    await userEvent.click(
+      screen.getByRole('checkbox', { name: 'Non mostrare più in questa sessione' }),
+    )
+    await userEvent.click(screen.getByRole('button', { name: 'OK' }))
+    expect(screen.getByRole('heading', { name: 'Gladiatore' })).toBeInTheDocument()
+    await userEvent.click(screen.getByText('Prova'))
+    expect(screen.queryByText(/è ancora in lavorazione/)).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Gladiatore' })).toBeInTheDocument()
+  })
+
   it('offers no edit mode on mobile', async () => {
     setDesktop(false)
     mockApi({
