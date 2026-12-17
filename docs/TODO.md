@@ -274,9 +274,11 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
       cancello; a specchio; a ventaglio; incrocio di due file. Percorsi verificati dal suggeritore.
 - [ ] **Coreografie in bozza** (#108, Backlog; richiesta 2026-12-16): una coreografia segnata come bozza la
       vedono e modificano solo proprietario ed editor; gli atleti non la vedono finché non è pubblicata
-      (filtrata nel backend). Da decidere: continuità per gli atleti (proposta: il brano per loro si ferma
-      prima della prima bozza), bozza anche di un brano intero, esportazioni e versioni, pulsante
-      "Pubblica" ed eventuale avviso agli atleti.
+      (filtrata nel backend). Deciso (2026-12-17): anche un brano intero può essere in bozza; per gli
+      atleti un brano con bozze è "in lavorazione" e viene saltato, con un avviso (non più mostrato nella
+      sessione se lo chiedono) e la riproduzione che riparte dal primo brano pubblicato successivo; le
+      bozze non entrano in esportazioni video/GIF, file `.choreion` e versioni; pulsante "Pubblica"
+      (coreografia o brano) e avviso agli atleti alla pubblicazione.
 
 ## Idee per dopo (non in scope v1)
 
