@@ -272,6 +272,10 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
       come si muove il gruppo, tutte confermate: in blocco e poi ognuno al suo posto; ognuno dritto al
       suo posto; a sottogruppi; in fila/a serpente; a onda (partenze sfalsate); rotazione su perno /
       cancello; a specchio; a ventaglio; incrocio di due file. Percorsi verificati dal suggeritore.
+- [ ] **Movimento a L** (#115, Backlog; richiesta 2026-12-18): strumento di disegno con partenza e arrivo
+      scelti con due clic e percorso in due tratti dritti ad angolo retto, paralleli ai lati del campo (prima
+      in profondità poi di lato o viceversa, con anteprima), passi distribuiti sui due tratti; vale per il
+      gruppo e con "A norma".
 - [ ] **Coreografie in bozza** (#108, Backlog; richiesta 2026-12-16): una coreografia segnata come bozza la
       vedono e modificano solo proprietario ed editor; gli atleti non la vedono finché non è pubblicata
       (filtrata nel backend). Deciso (2026-12-17): anche un brano intero può essere in bozza; per gli
