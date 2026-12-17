@@ -146,7 +146,7 @@ export function PiecesPanel({ projectId, pieces, editable }: Props) {
                   primary={
                     <>
                       {piece.name}
-                      {piece.draft && draftChip}
+                      {piece.draft && !piece.inProgress && draftChip}
                     </>
                   }
                   secondary={

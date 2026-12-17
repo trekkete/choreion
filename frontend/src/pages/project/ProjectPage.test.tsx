@@ -209,6 +209,7 @@ describe('ProjectPage', () => {
           id: 'pc0',
           name: 'Prova',
           sortOrder: 0,
+          draft: true,
           inProgress: true,
           choreographies: [],
         },
@@ -225,6 +226,7 @@ describe('ProjectPage', () => {
     renderApp('/projects/p1', BASE_USER)
     expect(await screen.findByRole('heading', { name: 'Gladiatore' })).toBeInTheDocument()
     expect(screen.getByText('In lavorazione')).toBeInTheDocument()
+    expect(screen.queryByText('Bozza')).not.toBeInTheDocument()
     // Clicking the piece in progress: notice, and back to the published one.
     await userEvent.click(screen.getByText('Prova'))
     expect(await screen.findByText(/Il brano «Prova» è ancora in lavorazione/)).toBeInTheDocument()

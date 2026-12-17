@@ -81,8 +81,10 @@ public record ProjectDocument(
 
         /** Same piece with other choreographies (and the given in-progress state, for athletes). */
         public PieceDoc with(List<ChoreographyDoc> list, boolean progress, List<CarryDoc> carried) {
+            // For athletes a piece in progress is only "in progress": whether it is a draft itself is not said.
             return new PieceDoc(id, name, sortOrder, section, bpm, lengthSteps, tempoChanges, meritClassOverride,
-                    flagBearersInvolved, list, audioOffsetMs, audio, draft, publishedAt, progress, carried);
+                    flagBearersInvolved, list, audioOffsetMs, audio, !progress && draft, progress ? null : publishedAt,
+                    progress, carried);
         }
     }
 
