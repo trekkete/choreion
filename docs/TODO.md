@@ -282,7 +282,9 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
 
 ## Idee per dopo (non in scope v1)
 
-- Esportazione PDF in stile `Coreo_2026.pdf` (una pagina per brano)
-- Sbandieratori: movimenti/figure con le bandiere, sincronismi
-- Calcolo indicativo del punteggio di Coreografia secondo il regolamento
-- Modalità offline/PWA per gli atleti (esclusa per ora, D22)
+Tracciate come issue nel Backlog:
+
+- [ ] Esportazione PDF in stile `Coreo_2026.pdf`, una pagina per brano (#109)
+- [ ] Sbandieratori: movimenti/figure con le bandiere, sincronismi (#110)
+- [ ] Calcolo indicativo del punteggio di Coreografia secondo il regolamento (#111)
+- [ ] Uso offline per gli atleti (#112; escluso per ora, D22)
