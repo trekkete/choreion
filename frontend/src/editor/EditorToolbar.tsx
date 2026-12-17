@@ -1,4 +1,5 @@
 import AccessibilityIcon from '@mui/icons-material/Accessibility'
+import AutoFixHighIcon from '@mui/icons-material/AutoFixHigh'
 import CloudDoneIcon from '@mui/icons-material/CloudDone'
 import CloudUploadIcon from '@mui/icons-material/CloudUpload'
 import ContentCopyIcon from '@mui/icons-material/ContentCopy'
@@ -21,9 +22,11 @@ import {
   Box,
   Chip,
   Divider,
+  FormControlLabel,
   IconButton,
   Menu,
   MenuItem,
+  Switch,
   TextField,
   ToggleButton,
   ToggleButtonGroup,
@@ -35,7 +38,7 @@ import { useTranslation } from 'react-i18next'
 import type { Position, ProjectDocument } from '../api/types'
 import type { FormationKind } from '../domain/formations'
 import { linePath, normalizeAngle, stillPath } from '../domain/geometry'
-import { orderedChoreographies } from '../domain/rules'
+import { isVisibleIn, orderedChoreographies } from '../domain/rules'
 import { useProjectUi } from '../pages/project/projectUi'
 import { movementOf, useEditor, type Tool } from './editorStore'
 import { DistributeDialog } from './DistributeDialog'
@@ -43,10 +46,14 @@ import {
   athleteById,
   editContext,
   faceJuryOnArrival,
+  planMovements,
   positionCount,
   setMovements,
   startOf,
+  withArrivalFacing,
 } from './operations'
+import { CustomFormationControls } from './CustomFormationControls'
+import { reportPlan } from './planIssues'
 import { HelpLink } from '../help/HelpLink'
 
 const TOOLS: Array<{ tool: Tool; icon: React.ReactNode }> = [
@@ -61,7 +68,7 @@ const TOOLS: Array<{ tool: Tool; icon: React.ReactNode }> = [
   { tool: 'formation', icon: <GridViewIcon fontSize="small" /> },
 ]
 
-const FORMATIONS: FormationKind[] = ['line', 'block', 'arc', 'circle', 'v']
+const FORMATIONS: FormationKind[] = ['line', 'block', 'arc', 'circle', 'v', 'custom']
 const FACINGS = [0, 90, 180, 270]
 
 interface Props {
@@ -77,6 +84,7 @@ export function EditorToolbar({ doc, pieceId, choreographyId }: Props) {
   const editor = useEditor()
   const { tool, snap, group, angle, formation, history, future, dirty, stepIndex, faceJury } =
     editor
+  const { plannedPaths } = editor
   const [distributing, setDistributing] = useState(false)
   const [copyMenu, setCopyMenu] = useState<HTMLElement | null>(null)
   const ctx = editContext(doc, pieceId, choreographyId)
@@ -113,6 +121,31 @@ export function EditorToolbar({ doc, pieceId, choreographyId }: Props) {
       .filter((id) => movementOf(ctx.doc, choreographyId, id))
       .map((id) => ({ athleteId: id, positions: null }))
     if (entries.length > 0) editor.apply(setMovements(ctx, entries, 'delete'))
+  }
+
+  /** Arrival of each selected athlete: end of its movement, otherwise where it starts. */
+  const selectionArrival = () =>
+    selection.flatMap((id) => {
+      const end = movementOf(ctx.doc, choreographyId, id)?.at(-1) ?? startOf(ctx, id)?.point
+      return end ? [{ x: end.x, y: end.y }] : []
+    })
+
+  /** Path suggester (#102): same start and arrival, paths rebuilt following the regulation. */
+  const suggestPaths = () => {
+    const items = selection.flatMap((id) => {
+      const end = movementOf(ctx.doc, choreographyId, id)?.at(-1)
+      const start = startOf(ctx, id)
+      return end && start
+        ? [{ athleteId: id, start: start.point, end: { x: end.x, y: end.y } }]
+        : []
+    })
+    const visibleIds = ctx.doc.athletes
+      .filter((a) => isVisibleIn(a.category, ctx.piece))
+      .map((a) => a.id)
+    const { entries, issues } = planMovements(ctx, items, visibleIds)
+    if (entries.length > 0)
+      editor.apply(setMovements(ctx, withArrivalFacing(entries, faceJury), 'planner'))
+    reportPlan(t, ctx.doc.athletes, issues, entries.length)
   }
 
   const standStill = () =>
@@ -206,16 +239,22 @@ export function EditorToolbar({ doc, pieceId, choreographyId }: Props) {
               </MenuItem>
             ))}
           </TextField>
-          <TextField
-            size="small"
-            type="number"
-            label={t('editor.spacing')}
-            value={formation.spacing}
-            onChange={(e) => editor.setFormation({ ...formation, spacing: Number(e.target.value) })}
-            slotProps={{ htmlInput: { step: 0.5, min: 0.5 } }}
-            sx={{ width: 100 }}
-            margin="none"
-          />
+          {formation.kind === 'custom' ? (
+            <CustomFormationControls doc={doc} selectionArrival={selectionArrival} />
+          ) : (
+            <TextField
+              size="small"
+              type="number"
+              label={t('editor.spacing')}
+              value={formation.spacing}
+              onChange={(e) =>
+                editor.setFormation({ ...formation, spacing: Number(e.target.value) })
+              }
+              slotProps={{ htmlInput: { step: 0.5, min: 0.5 } }}
+              sx={{ width: 100 }}
+              margin="none"
+            />
+          )}
           <TextField
             size="small"
             type="number"
@@ -252,6 +291,19 @@ export function EditorToolbar({ doc, pieceId, choreographyId }: Props) {
               margin="none"
             />
           )}
+          <Tooltip title={t('editor.planner.toggleHint')}>
+            <FormControlLabel
+              sx={{ mr: 0 }}
+              control={
+                <Switch
+                  size="small"
+                  checked={plannedPaths}
+                  onChange={(e) => editor.setPlannedPaths(e.target.checked)}
+                />
+              }
+              label={<Typography variant="body2">{t('editor.planner.toggle')}</Typography>}
+            />
+          </Tooltip>
         </>
       )}
       {tool === 'select' && stepIndex !== null && primary && (
@@ -306,6 +358,18 @@ export function EditorToolbar({ doc, pieceId, choreographyId }: Props) {
         <span>
           <IconButton size="small" disabled={selection.length === 0} onClick={standStill}>
             <AccessibilityIcon fontSize="small" />
+          </IconButton>
+        </span>
+      </Tooltip>
+      <Tooltip title={t('editor.planner.button')}>
+        <span>
+          <IconButton
+            size="small"
+            disabled={!hasMovement}
+            onClick={suggestPaths}
+            aria-label={t('editor.planner.button')}
+          >
+            <AutoFixHighIcon fontSize="small" />
           </IconButton>
         </span>
       </Tooltip>

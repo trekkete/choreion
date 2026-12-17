@@ -176,4 +176,28 @@ class PermissionIntegrationTests extends IntegrationTest {
                 .isEqualTo("#F2C744");
         delete("/api/projects/" + project + "/lock", admin);
     }
+
+    @Test
+    void customFormationsAreSavedInTheSettings() throws Exception {
+        String admin = adminToken();
+        UUID project = createProject(admin);
+        lock(admin, project);
+        Map<String, Object> formation = Map.of("id", "f1", "name", "Stella",
+                "points", java.util.List.of(Map.of("x", -1, "y", 0), Map.of("x", 1, "y", 0), Map.of("x", 0, "y", 1.5)));
+        Response saved = put("/api/projects/" + project + "/settings", admin, Map.of("settings", Map.of(
+                "fieldWidth", 28, "fieldDepth", 22, "snapStep", 0.5, "gridVisible", true, "gridSize", 2.5,
+                "categoryColors", Map.of(), "customFormations", java.util.List.of(formation))));
+        assertThat(saved.status()).isEqualTo(200);
+        assertThat(saved.json().path("settings").path("customFormations").get(0).path("name").asString())
+                .isEqualTo("Stella");
+        assertThat(get("/api/projects/" + project + "/document", admin).json().path("project").path("settings")
+                .path("customFormations").get(0).path("points").size()).isEqualTo(3);
+        // A formation without places is refused.
+        Response empty = put("/api/projects/" + project + "/settings", admin, Map.of("settings", Map.of(
+                "fieldWidth", 28, "fieldDepth", 22, "snapStep", 0.5, "gridVisible", true, "gridSize", 2.5,
+                "categoryColors", Map.of(), "customFormations",
+                java.util.List.of(Map.of("id", "f2", "name", "Vuota", "points", java.util.List.of())))));
+        assertThat(empty.status()).isEqualTo(400);
+        delete("/api/projects/" + project + "/lock", admin);
+    }
 }

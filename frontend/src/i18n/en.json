@@ -554,7 +554,8 @@
       "block": "Block",
       "arc": "Arc",
       "circle": "Circle",
-      "v": "V"
+      "v": "V",
+      "custom": "Custom"
     },
     "facing": "Facing at step {{step}}",
     "facings": {
@@ -615,6 +616,35 @@
       "drift": "Before and after: still or small moves (speed relative to the main movement)",
       "still": "Still",
       "faceJury": "Face the jury on arrival"
+    },
+    "customFormation": {
+      "label": "Saved formation",
+      "none": "None saved",
+      "choose": "Choose a custom formation (or draw one).",
+      "tooFew": "The formation has {{places}} places but {{count}} athletes are selected.",
+      "mirror": "Mirrored (left ↔ right)",
+      "draw": "Draw a new formation: click on the field to place the spots",
+      "fromGroup": "Save the arrival of the selected group as a formation",
+      "delete": "Delete this formation",
+      "drawing": "New formation: {{count}} places (click on the field)",
+      "undoPlace": "Remove the last place",
+      "save": "Save",
+      "nameTitle": "Formation name",
+      "name": "Name",
+      "defaultName": "Formation {{n}}"
+    },
+    "planner": {
+      "button": "Regulation paths: rebuilds the paths of the selected athletes from their current start to their current arrival, following the regulation",
+      "toggle": "Regulation",
+      "toggleHint": "Regulation-compliant paths (no contacts, at least 1 m, realistic steps) instead of straight lines",
+      "ok_one": "Regulation path: no contacts, at least 1 m, realistic steps.",
+      "ok_other": "Regulation paths for {{count}} athletes: no contacts, at least 1 m, realistic steps.",
+      "partial": "Paths created, but not everything fits:",
+      "issues": {
+        "contact": "Unavoidable contacts between {{names}}: try more steps or a wider arrival.",
+        "short_displacement": "Moving less than 1 m: {{names}}.",
+        "long_steps": "Steps too long for {{names}}: more steps or a closer arrival are needed."
+      }
     }
   },
   "playback": {
@@ -796,7 +826,10 @@
       "distribute": {
         "title": "Decisive movements",
         "text": "With movement distribution you choose in which steps the athlete moves: decisively towards the destination, with small moves before and after.",
-        "points": ["New paths arrive facing the jury", "The shape of the path stays the same"]
+        "points": [
+          "New paths arrive facing the jury",
+          "The shape of the path stays the same"
+        ]
       },
       "warnings": {
         "title": "Rule warnings",

@@ -41,10 +41,13 @@ import {
   fitPath,
   groupEntries,
   withArrivalFacing,
+  planMovements,
   positionCount,
   setMovements,
   startOf,
 } from './operations'
+import { reportPlan } from './planIssues'
+import { notify } from '../components/notifyStore'
 
 interface Props {
   doc: ProjectDocument
@@ -176,6 +179,7 @@ export function FieldCanvas({
   const selectAthlete = useProjectUi((s) => s.selectAthlete)
   const { t } = useTranslation()
   const { tool, snap, group, angle, formation, stepIndex, faceJury } = useEditor()
+  const { customFormationId, formationDraft, plannedPaths, setFormationDraft } = useEditor()
   const { apply, undo, redo, setBeat, toggleGroup, setGroup, setStepIndex } = useEditor()
 
   // ------------------------------------------------------------------ size & view
@@ -318,6 +322,11 @@ export function FieldCanvas({
 
   const handleClick = (raw: Point, modifiers: { shift: boolean }) => {
     const w = snapIf(raw)
+    // Drawing a custom formation (#101): every click is a place.
+    if (editable && tool === 'formation' && formationDraft) {
+      setFormationDraft([...formationDraft, w])
+      return
+    }
     const hit = athleteAt(raw)
     if (modifiers.shift && hit) {
       if (hit.id !== primaryId) toggleGroup(hit.id)
@@ -391,11 +400,43 @@ export function FieldCanvas({
         const list = members()
           .map((a) => ({ a, s: startOf(ctx, a.id) }))
           .filter((x) => x.s !== null)
-        const targets = formationPoints({ ...formation, center: w }, list.length).map(snapIf)
+        const custom =
+          formation.kind === 'custom'
+            ? settings.customFormations?.find((f) => f.id === customFormationId)
+            : undefined
+        if (formation.kind === 'custom' && !custom) {
+          notify(t('editor.customFormation.choose'), 'warning')
+          break
+        }
+        const targets = formationPoints(
+          { ...formation, center: w, points: custom?.points },
+          list.length,
+        ).map(snapIf)
+        if (targets.length < list.length) {
+          notify(
+            t('editor.customFormation.tooFew', { places: targets.length, count: list.length }),
+            'warning',
+          )
+          break
+        }
         const assignment = assignTargets(
           list.map((x) => x.s!.point),
           targets,
         )
+        if (plannedPaths) {
+          const { entries, issues } = planMovements(
+            ctx,
+            list.map(({ a, s }, i) => ({
+              athleteId: a.id,
+              start: s!.point,
+              end: targets[assignment[i]],
+            })),
+            visible.map((a) => a.id),
+          )
+          apply(setMovements(ctx, withArrivalFacing(entries, faceJury), 'formation'))
+          reportPlan(t, doc.athletes, issues, entries.length)
+          break
+        }
         const entries = list.map(({ a, s }, i) => ({
           athleteId: a.id,
           positions: linePath(s!.point, targets[assignment[i]], positionCount(ctx, a)),
@@ -832,6 +873,26 @@ export function FieldCanvas({
                   </Group>
                 )
               })}
+
+              {/* Custom formation being drawn (#101) */}
+              {formationDraft?.map((p, i) => (
+                <Group key={`fd${i}`} x={p.x} y={p.y} listening={false}>
+                  <Circle
+                    radius={0.35}
+                    stroke="#7B1FA2"
+                    strokeWidth={2}
+                    strokeScaleEnabled={false}
+                  />
+                  <Text
+                    text={String(i + 1)}
+                    fontSize={0.4}
+                    fill="#7B1FA2"
+                    offsetX={0.12}
+                    offsetY={-0.4}
+                    rotation={-upright}
+                  />
+                </Group>
+              ))}
 
               {/* Drawing in progress */}
               {draft && (

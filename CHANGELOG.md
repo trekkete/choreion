@@ -5,6 +5,17 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 ## [Unreleased]
 
+### Aggiunto
+- **Formazioni personalizzate** (#101): nello strumento Formazione, tipo _Personalizzata_. Si disegna
+  una formazione mettendo i posti sul campo, oppure si salva come formazione l'arrivo del gruppo
+  selezionato; le formazioni restano nel progetto (anche nel file) e si piazzano con un clic,
+  ruotate o specchiate.
+- **Percorsi a norma** (#102): lo strumento Formazione porta il gruppo all'arrivo con percorsi che
+  rispettano il regolamento (nessun contatto, almeno 1 m a testa, passi realistici) invece che in linea
+  retta; il pulsante **Percorsi a norma** rifà i percorsi del gruppo selezionato (o di un solo atleta)
+  tra la partenza e l'arrivo che hanno già. Se qualcosa non torna (contatti inevitabili, spostamenti
+  troppo corti, passi troppo lunghi) un avviso dice chi e perché.
+
 ## [2.0.0] — 2026-12-16
 
 ### Cambiato

@@ -554,7 +554,8 @@
       "block": "Blocco",
       "arc": "Arco",
       "circle": "Cerchio",
-      "v": "V"
+      "v": "V",
+      "custom": "Personalizzata"
     },
     "facing": "Orientamento al passo {{step}}",
     "facings": {
@@ -615,6 +616,35 @@
       "drift": "Prima e dopo: fermo o piccoli spostamenti (velocità rispetto al movimento principale)",
       "still": "Fermo",
       "faceJury": "All'arrivo rivolto alla giuria"
+    },
+    "customFormation": {
+      "label": "Formazione salvata",
+      "none": "Nessuna salvata",
+      "choose": "Scegli una formazione personalizzata (o disegnane una).",
+      "tooFew": "La formazione ha {{places}} posti ma gli atleti selezionati sono {{count}}.",
+      "mirror": "Specchiata (sinistra ↔ destra)",
+      "draw": "Disegna una nuova formazione: clicca sul campo per mettere i posti",
+      "fromGroup": "Salva l'arrivo del gruppo selezionato come formazione",
+      "delete": "Elimina questa formazione",
+      "drawing": "Nuova formazione: {{count}} posti (clicca sul campo)",
+      "undoPlace": "Togli l'ultimo posto",
+      "save": "Salva",
+      "nameTitle": "Nome della formazione",
+      "name": "Nome",
+      "defaultName": "Formazione {{n}}"
+    },
+    "planner": {
+      "button": "Percorsi a norma: ricostruisce i percorsi degli atleti selezionati dalla partenza all'arrivo attuali, rispettando il regolamento",
+      "toggle": "A norma",
+      "toggleHint": "Percorsi a norma di regolamento (nessun contatto, almeno 1 m, passi realistici) invece che in linea retta",
+      "ok_one": "Percorso a norma: nessun contatto, spostamento di almeno 1 m, passi realistici.",
+      "ok_other": "Percorsi a norma per {{count}} atleti: nessun contatto, spostamenti di almeno 1 m, passi realistici.",
+      "partial": "Percorsi creati, ma non tutto torna:",
+      "issues": {
+        "contact": "Contatti inevitabili tra {{names}}: prova più passi o un arrivo più largo.",
+        "short_displacement": "Si spostano meno di 1 m: {{names}}.",
+        "long_steps": "Passi troppo lunghi per {{names}}: servono più passi o un arrivo più vicino."
+      }
     }
   },
   "playback": {

@@ -3,6 +3,7 @@
 import { create } from 'zustand'
 import type { Position, ProjectDocument } from '../api/types'
 import type { FormationSpec } from '../domain/formations'
+import type { Point } from '../domain/geometry'
 
 /** `${choreographyId}|${athleteId}` */
 export type MovementKey = string
@@ -55,6 +56,12 @@ interface EditorState {
   formation: Omit<FormationSpec, 'center'>
   /** New paths end facing the jury (D74). */
   faceJury: boolean
+  /** Custom formation chosen in the formation tool (#101). */
+  customFormationId: string | null
+  /** Places being drawn for a new custom formation (null = not drawing). */
+  formationDraft: Point[] | null
+  /** The formation tool builds regulation-aware paths (#102) instead of straight lines. */
+  plannedPaths: boolean
   reset: () => void
   apply: (command: Command) => void
   undo: () => void
@@ -68,6 +75,9 @@ interface EditorState {
   setAngle: (angle: number) => void
   setFormation: (formation: Omit<FormationSpec, 'center'>) => void
   setFaceJury: (faceJury: boolean) => void
+  setCustomFormationId: (id: string | null) => void
+  setFormationDraft: (points: Point[] | null) => void
+  setPlannedPaths: (planned: boolean) => void
   /** Called after a successful save of `sent` values. */
   confirm: (sent: Record<MovementKey, MovementValue>) => void
   /** Drops local values for keys that the server refused. */
@@ -97,8 +107,20 @@ export const useEditor = create<EditorState>((set, get) => ({
   angle: 90,
   formation: { kind: 'line', spacing: 1.5, rotation: 0, columns: 4, sweep: 180 },
   faceJury: true,
+  customFormationId: null,
+  formationDraft: null,
+  plannedPaths: true,
   reset: () =>
-    set({ pending: {}, dirty: [], history: [], future: [], beat: 0, group: [], stepIndex: null }),
+    set({
+      pending: {},
+      dirty: [],
+      history: [],
+      future: [],
+      beat: 0,
+      group: [],
+      stepIndex: null,
+      formationDraft: null,
+    }),
   apply: (command) => {
     if (command.changes.length === 0) return
     set((s) => ({
@@ -137,6 +159,9 @@ export const useEditor = create<EditorState>((set, get) => ({
   setAngle: (angle) => set({ angle }),
   setFormation: (formation) => set({ formation }),
   setFaceJury: (faceJury) => set({ faceJury }),
+  setCustomFormationId: (customFormationId) => set({ customFormationId }),
+  setFormationDraft: (formationDraft) => set({ formationDraft }),
+  setPlannedPaths: (plannedPaths) => set({ plannedPaths }),
   confirm: (sent) =>
     set((s) => {
       const pending = { ...s.pending }
