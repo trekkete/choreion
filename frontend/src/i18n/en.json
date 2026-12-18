@@ -652,6 +652,27 @@
       "ask": "Click the place of {{name}} ({{n}} of {{total}})",
       "undo": "Undo the last choice",
       "autoRest": "Place the others"
+    },
+    "toolGroups": {
+      "0": "Drawing",
+      "1": "Copy",
+      "2": "Group"
+    },
+    "actions": {
+      "button": "Movement",
+      "standStill": "Stand still",
+      "planner": "Regulation paths",
+      "plannerHint": "Rebuilds the paths between start and arrival, following the regulation",
+      "distribute": "Movement distribution",
+      "distributeHint": "In which steps to move",
+      "copyFigure": "Reach the figure of another choreography",
+      "delete": "Delete the movement"
+    },
+    "options": {
+      "of": "{{tool}} options",
+      "snap": "Grid",
+      "faceJury": "Arrive facing the jury",
+      "groupHint": "Acts on all the selected athletes: add more with Shift+click."
     }
   },
   "playback": {

@@ -1,4 +1,4 @@
-import { Box } from '@mui/material'
+import { Box, Paper } from '@mui/material'
 import type Konva from 'konva'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -47,6 +47,7 @@ import {
   startOf,
 } from './operations'
 import { reportPlan } from './planIssues'
+import { FormationPlacingBar } from './FormationPlacingBar'
 import { notify } from '../components/notifyStore'
 
 interface Props {
@@ -712,6 +713,31 @@ export function FieldCanvas({
       onContextMenu={(e) => e.preventDefault()}
       data-testid="field-canvas"
     >
+      {placing && ctx && (
+        // Over the field, so that nothing moves while the places are chosen (#116).
+        <Paper
+          elevation={3}
+          sx={{
+            position: 'absolute',
+            top: 8,
+            left: '50%',
+            transform: 'translateX(-50%)',
+            zIndex: 2,
+            px: 1.5,
+            py: 0.5,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1,
+            maxWidth: 'calc(100% - 16px)',
+            flexWrap: 'wrap',
+          }}
+        >
+          <FormationPlacingBar
+            athletes={doc.athletes}
+            startOf={(id) => startOf(ctx, id)?.point ?? null}
+          />
+        </Paper>
+      )}
       {size.width > 0 && size.height > 0 && (
         <Stage
           ref={stageRef}

@@ -652,6 +652,27 @@
       "ask": "Clicca il posto di {{name}} ({{n}} di {{total}})",
       "undo": "Annulla l'ultima scelta",
       "autoRest": "Sistema gli altri"
+    },
+    "toolGroups": {
+      "0": "Disegno",
+      "1": "Copia",
+      "2": "Gruppo"
+    },
+    "actions": {
+      "button": "Movimento",
+      "standStill": "Resta fermo",
+      "planner": "Percorsi a norma",
+      "plannerHint": "Rifà i percorsi tra partenza e arrivo, a norma di regolamento",
+      "distribute": "Distribuzione del movimento",
+      "distributeHint": "In quali passi muoversi",
+      "copyFigure": "Arriva alla figura di un'altra coreografia",
+      "delete": "Elimina lo spostamento"
+    },
+    "options": {
+      "of": "Opzioni di {{tool}}",
+      "snap": "Griglia",
+      "faceJury": "Arrivo verso la giuria",
+      "groupHint": "Agisce su tutti gli atleti selezionati: aggiungine altri con Maiusc+clic."
     }
   },
   "playback": {

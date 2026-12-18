@@ -5,6 +5,10 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 ## [Unreleased]
 
+### Cambiato
+- **Pannello di modifica più ordinato** (#117): strumenti raggruppati, azioni sul movimento nel menu
+  **Movimento**, e una riga che mostra solo le opzioni dello strumento scelto.
+
 ### Aggiunto
 - **Formazioni personalizzate** (#101): nello strumento Formazione, tipo _Personalizzata_. Si disegna
   una formazione mettendo i posti sul campo, oppure si salva come formazione l'arrivo del gruppo
