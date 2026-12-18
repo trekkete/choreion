@@ -477,7 +477,7 @@ export function EditorToolbar({ doc, pieceId, choreographyId }: Props) {
                   onChange={(e) =>
                     editor.setFormation({ ...formation, kind: e.target.value as FormationKind })
                   }
-                  sx={{ width: 130 }}
+                  sx={{ width: 160 }}
                   margin="none"
                 >
                   {FORMATIONS.map((f) => (

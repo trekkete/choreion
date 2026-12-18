@@ -4,6 +4,7 @@ import FlipIcon from '@mui/icons-material/Flip'
 import SaveIcon from '@mui/icons-material/Save'
 import UndoIcon from '@mui/icons-material/Undo'
 import {
+  Box,
   Button,
   Checkbox,
   Dialog,
@@ -134,7 +135,28 @@ export function CustomFormationControls({ doc, selectionArrival }: Props) {
         sx={{ width: 170 }}
         margin="none"
         disabled={saved.length === 0}
-        helperText={saved.length === 0 ? t('editor.customFormation.none') : undefined}
+        // No helper text under the field: it would push it up, out of line with the toolbar.
+        // The empty state is written inside it, like a placeholder.
+        slotProps={{
+          inputLabel: { shrink: true },
+          select: {
+            displayEmpty: true,
+            renderValue: (value) => {
+              const chosen = saved.find((f) => f.id === value)
+              return chosen ? (
+                `${chosen.name} (${chosen.points.length})`
+              ) : (
+                <Box component="span" sx={{ color: 'text.disabled' }}>
+                  {t(
+                    saved.length === 0
+                      ? 'editor.customFormation.none'
+                      : 'editor.customFormation.pick',
+                  )}
+                </Box>
+              )
+            },
+          },
+        }}
       >
         {saved.map((f) => (
           <MenuItem key={f.id} value={f.id}>

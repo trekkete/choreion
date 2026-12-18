@@ -631,7 +631,8 @@
       "save": "Save",
       "nameTitle": "Formation name",
       "name": "Name",
-      "defaultName": "Formation {{n}}"
+      "defaultName": "Formation {{n}}",
+      "pick": "Choose…"
     },
     "planner": {
       "button": "Regulation paths: rebuilds the paths of the selected athletes from their current start to their current arrival, following the regulation",

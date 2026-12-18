@@ -631,7 +631,8 @@
       "save": "Salva",
       "nameTitle": "Nome della formazione",
       "name": "Nome",
-      "defaultName": "Formazione {{n}}"
+      "defaultName": "Formazione {{n}}",
+      "pick": "Scegli…"
     },
     "planner": {
       "button": "Percorsi a norma: ricostruisce i percorsi degli atleti selezionati dalla partenza all'arrivo attuali, rispettando il regolamento",
