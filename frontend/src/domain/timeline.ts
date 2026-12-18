@@ -64,6 +64,31 @@ export function buildTracks(doc: ProjectDocument): Map<string, Track[]> {
   const tracks = new Map<string, Track[]>()
   const pieces = [...doc.pieces].sort((a, b) => a.sortOrder - b.sortOrder)
   pieces.forEach((piece, pieceIndex) => {
+    // A piece in progress for athletes (#108): everyone stands where the piece really ends.
+    for (const c of piece.carry ?? []) {
+      if (!category.get(c.athleteId)) continue
+      const list = tracks.get(c.athleteId) ?? []
+      list.push({
+        athleteId: c.athleteId,
+        pieceIndex,
+        pieceId: piece.id,
+        choreography: {
+          id: `carry-${piece.id}`,
+          name: '',
+          startStep: 1,
+          lengthSteps: 1,
+          windPace: 'FAST',
+          percussionPace: 'FAST',
+          flagBearerPace: 'FAST',
+          movements: [],
+        },
+        pace: 'FAST',
+        start: 0,
+        end: 0,
+        positions: [c.position],
+      })
+      tracks.set(c.athleteId, list)
+    }
     for (const choreography of piece.choreographies) {
       for (const movement of choreography.movements) {
         const cat = category.get(movement.athleteId)

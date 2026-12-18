@@ -42,12 +42,12 @@ public final class ContentDtos {
     public record PieceDto(UUID id, String name, int sortOrder, PieceSection section, int bpm,
             int lengthSteps, List<TempoChange> tempoChanges, BigDecimal durationSeconds, MeritClass meritClass,
             MeritClass computedMeritClass, MeritClass meritClassOverride, boolean flagBearersInvolved,
-            int audioOffsetMs, AudioDto audio) {
+            int audioOffsetMs, AudioDto audio, boolean draft) {
         public static PieceDto of(Piece p, PieceAudio.Info audio) {
             return new PieceDto(p.getId(), p.getName(), p.getSortOrder(), p.getSection(), p.getBpm(),
                     p.getLengthSteps(), p.getTempoChanges(), p.getDurationSeconds(), p.getEffectiveMeritClass(),
                     p.getComputedMeritClass(), p.getMeritClassOverride(), p.isFlagBearersInvolved(),
-                    p.getAudioOffsetMs(), AudioDto.of(audio));
+                    p.getAudioOffsetMs(), AudioDto.of(audio), p.isDraft());
         }
     }
 
@@ -59,7 +59,9 @@ public final class ContentDtos {
             List<@NotNull TempoChange> tempoChanges,
             MeritClass meritClassOverride,
             boolean flagBearersInvolved,
-            @Min(-10000) @Max(10000) Integer audioOffsetMs) {
+            @Min(-10000) @Max(10000) Integer audioOffsetMs,
+            /** On creation only: start as a draft (#108). */
+            Boolean draft) {
     }
 
     public record ReorderRequest(@NotEmpty List<@NotNull UUID> ids) {
@@ -69,10 +71,10 @@ public final class ContentDtos {
      * @param number the "progressivo": 1-based position in the piece, ordered by start step
      */
     public record ChoreographyDto(UUID id, UUID pieceId, int number, String name, int startStep,
-            int lengthSteps, Pace windPace, Pace percussionPace, Pace flagBearerPace) {
+            int lengthSteps, Pace windPace, Pace percussionPace, Pace flagBearerPace, boolean draft) {
         public static ChoreographyDto of(Choreography c, int number) {
             return new ChoreographyDto(c.getId(), c.getPieceId(), number, c.getName(), c.getStartStep(),
-                    c.getLengthSteps(), c.getWindPace(), c.getPercussionPace(), c.getFlagBearerPace());
+                    c.getLengthSteps(), c.getWindPace(), c.getPercussionPace(), c.getFlagBearerPace(), c.isDraft());
         }
     }
 
@@ -83,7 +85,13 @@ public final class ContentDtos {
             @Min(1) @Max(1000) int lengthSteps,
             Pace windPace,
             Pace percussionPace,
-            Pace flagBearerPace) {
+            Pace flagBearerPace,
+            /** On creation only: start as a draft (#108). */
+            Boolean draft) {
+    }
+
+    /** Draft (true) or published (false) (#108). */
+    public record DraftRequest(boolean draft) {
     }
 
     public record MovementDto(UUID athleteId, List<Position> positions) {

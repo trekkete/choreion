@@ -218,6 +218,13 @@ export const contentApi = {
     api<{ id: string }>(`${p(id)}/pieces/${pieceId}/choreographies`, { method: 'POST', body }),
   updateChoreography: (id: string, choreographyId: string, body: ChoreographyRequest) =>
     api<unknown>(`${p(id)}/choreographies/${choreographyId}`, { method: 'PUT', body }),
+  setPieceDraft: (id: string, pieceId: string, draft: boolean) =>
+    api<unknown>(`${p(id)}/pieces/${pieceId}/draft`, { method: 'PUT', body: { draft } }),
+  setChoreographyDraft: (id: string, choreographyId: string, draft: boolean) =>
+    api<unknown>(`${p(id)}/choreographies/${choreographyId}/draft`, {
+      method: 'PUT',
+      body: { draft },
+    }),
   deleteChoreography: (id: string, choreographyId: string) =>
     api<void>(`${p(id)}/choreographies/${choreographyId}`, { method: 'DELETE' }),
 

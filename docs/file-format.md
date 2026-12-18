@@ -47,7 +47,9 @@ stesso contenuto (decisioni D6 e D22). Il file è un archivio **ZIP**, come un `
       "snapStep": 0.5,           // passo minimo dello snap, metri
       "gridVisible": true,       // griglia a "parcheggi"
       "gridSize": 2.5,           // lato del parcheggio, metri
-      "categoryColors": { "FLAG_BEARER": "#F2C744", "WIND": "#F07F2C", "PERCUSSION": "#1FB36A" }
+      "categoryColors": { "FLAG_BEARER": "#F2C744", "WIND": "#F07F2C", "PERCUSSION": "#1FB36A" },
+      // facoltativo (#101): formazioni disegnate dagli editor, posti relativi al loro centro (metri)
+      "customFormations": [ { "id": "uuid", "name": "Stella", "points": [ { "x": -1.0, "y": 0.0 } ] } ]
     }
   },
   "athletes": [

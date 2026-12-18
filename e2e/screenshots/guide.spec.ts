@@ -101,7 +101,8 @@ const SHOTS: Shot[] = [
       await openProject(page, id, 'Aurora', 'Insieme')
       await page.getByRole('button', { name: t('project.modes.edit'), exact: true }).click()
       await page.getByText('Bruno', { exact: true }).click()
-      await page.getByRole('button', { name: t('editor.distribute.button') }).click()
+      await page.getByRole('button', { name: t('editor.actions.button') }).click()
+      await page.getByRole('menuitem', { name: new RegExp(t('editor.actions.distribute')) }).click()
       return page.getByRole('dialog')
     },
   },

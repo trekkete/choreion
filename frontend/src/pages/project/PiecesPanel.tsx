@@ -3,9 +3,12 @@ import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward'
 import ArrowUpwardIcon from '@mui/icons-material/ArrowUpward'
 import DeleteIcon from '@mui/icons-material/Delete'
 import EditIcon from '@mui/icons-material/Edit'
+import EditNoteIcon from '@mui/icons-material/EditNote'
+import PublishIcon from '@mui/icons-material/Publish'
 import {
   Box,
   Button,
+  Chip,
   Collapse,
   IconButton,
   List,
@@ -50,6 +53,35 @@ export function PiecesPanel({ projectId, pieces, editable }: Props) {
   } | null>(null)
   const [deleting, setDeleting] = useState<Deleting | null>(null)
   const invalidate = [['document', projectId]]
+
+  const setDraft = useApiMutation(
+    (target: { kind: 'piece' | 'choreography'; id: string; draft: boolean }) =>
+      target.kind === 'piece'
+        ? contentApi.setPieceDraft(projectId, target.id, target.draft)
+        : contentApi.setChoreographyDraft(projectId, target.id, target.draft),
+    { invalidate },
+  )
+  const draftButton = (kind: 'piece' | 'choreography', id: string, draft: boolean) => (
+    <Tooltip title={t(draft ? `project.drafts.publish_${kind}` : `project.drafts.toDraft_${kind}`)}>
+      <IconButton
+        size="small"
+        aria-label={t(draft ? `project.drafts.publish_${kind}` : `project.drafts.toDraft_${kind}`)}
+        disabled={setDraft.isPending}
+        onClick={stop(() => setDraft.mutate({ kind, id, draft: !draft }))}
+      >
+        {draft ? <PublishIcon fontSize="small" /> : <EditNoteIcon fontSize="small" />}
+      </IconButton>
+    </Tooltip>
+  )
+  const draftChip = (
+    <Chip
+      size="small"
+      variant="outlined"
+      color="warning"
+      label={t('project.drafts.chip')}
+      sx={{ ml: 1, height: 20 }}
+    />
+  )
 
   const reorder = useApiMutation((ids: string[]) => contentApi.reorderPieces(projectId, ids), {
     invalidate,
@@ -111,11 +143,22 @@ export function PiecesPanel({ projectId, pieces, editable }: Props) {
             <Box key={piece.id}>
               <ListItemButton selected={selected} onClick={() => selectPiece(piece.id)}>
                 <ListItemText
-                  primary={piece.name}
-                  secondary={`${meritClass ?? '—'} · ${bpmLabel(piece)} · ${t('project.stepsShort', { steps: piece.lengthSteps })} · ${pieceDurationSeconds(piece)} s`}
+                  primary={
+                    <>
+                      {piece.name}
+                      {piece.draft && !piece.inProgress && draftChip}
+                    </>
+                  }
+                  secondary={
+                    piece.inProgress
+                      ? t('project.drafts.inProgress')
+                      : `${meritClass ?? '—'} · ${bpmLabel(piece)} · ${t('project.stepsShort', { steps: piece.lengthSteps })} · ${pieceDurationSeconds(piece)} s`
+                  }
+                  sx={piece.inProgress ? { opacity: 0.6 } : undefined}
                 />
                 {editable && selected && (
                   <Box sx={{ display: 'flex', flexShrink: 0 }}>
+                    {draftButton('piece', piece.id, !!piece.draft)}
                     <Tooltip title={t('project.moveUp')}>
                       <span>
                         <IconButton
@@ -168,11 +211,17 @@ export function PiecesPanel({ projectId, pieces, editable }: Props) {
                       onClick={() => selectChoreography(c.id)}
                     >
                       <ListItemText
-                        primary={`${i + 1}. ${c.name}`}
+                        primary={
+                          <>
+                            {`${i + 1}. ${c.name}`}
+                            {c.draft && draftChip}
+                          </>
+                        }
                         secondary={t('project.stepsRange', { from: c.startStep, to: endStep(c) })}
                       />
                       {editable && c.id === choreographyId && (
                         <Box sx={{ display: 'flex', flexShrink: 0 }}>
+                          {draftButton('choreography', c.id, !!c.draft)}
                           <Tooltip title={t('common.edit')}>
                             <IconButton
                               size="small"

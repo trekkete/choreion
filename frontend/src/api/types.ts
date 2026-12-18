@@ -45,6 +45,8 @@ export interface ProjectSettings {
   gridVisible: boolean
   gridSize: number
   categoryColors: Record<AthleteCategory, string>
+  /** Formations drawn by the editors (#101). */
+  customFormations?: Array<{ id: string; name: string; points: Array<{ x: number; y: number }> }>
 }
 
 export interface Project {
@@ -119,6 +121,10 @@ export interface ChoreographyDoc {
   percussionPace: Pace
   flagBearerPace: Pace
   movements: Movement[]
+  /** Seen only by the owner and the editors until published (#108). */
+  draft?: boolean
+  /** When it was last published (null = before drafts existed). */
+  publishedAt?: string | null
 }
 
 /** From timeline `beat` the piece goes at `bpm` (D72). */
@@ -144,6 +150,13 @@ export interface PieceDoc {
   audioOffsetMs?: number
   /** Audio of the piece, if uploaded. */
   audio?: AudioRef | null
+  /** The whole piece is a draft (#108). */
+  draft?: boolean
+  publishedAt?: string | null
+  /** For athletes: still in progress (drafts inside), shown without choreographies (#108). */
+  inProgress?: boolean
+  /** For athletes: where everyone is at the end of a piece in progress. */
+  carry?: Array<{ athleteId: string; position: Position }> | null
 }
 
 export interface AudioRef {
@@ -174,6 +187,8 @@ export interface PieceRequest {
   meritClassOverride: MeritClass | null
   flagBearersInvolved: boolean
   audioOffsetMs?: number
+  /** On creation: start as a draft (#108). */
+  draft?: boolean
 }
 
 export interface ChoreographyRequest {
@@ -183,6 +198,8 @@ export interface ChoreographyRequest {
   windPace?: Pace
   percussionPace?: Pace
   flagBearerPace?: Pace
+  /** On creation: start as a draft (#108). */
+  draft?: boolean
 }
 
 export interface AthleteRequest {

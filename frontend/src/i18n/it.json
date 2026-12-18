@@ -28,7 +28,8 @@
     "none": "Nessuno",
     "seconds": "{{value}} s",
     "confirmTitle": "Sei sicuro?",
-    "apply": "Applica"
+    "apply": "Applica",
+    "ok": "OK"
   },
   "auth": {
     "login": "Accedi",
@@ -449,7 +450,25 @@
       "expires": "Scade il {{date}} · creato da {{by}}"
     },
     "accessLost": "Non hai più accesso a questo progetto: l'accesso è stato revocato, il progetto è stato bloccato o eliminato. Sei tornato all'elenco dei progetti.",
-    "editLost": "Non puoi più modificare questo progetto (ruolo cambiato o progetto bloccato): ora puoi solo consultarlo."
+    "editLost": "Non puoi più modificare questo progetto (ruolo cambiato o progetto bloccato): ora puoi solo consultarlo.",
+    "drafts": {
+      "chip": "Bozza",
+      "inProgress": "In lavorazione",
+      "publish_piece": "Pubblica il brano: gli atleti lo vedranno",
+      "publish_choreography": "Pubblica la coreografia: gli atleti la vedranno",
+      "toDraft_piece": "Rimetti il brano in bozza: gli atleti non lo vedranno",
+      "toDraft_choreography": "Rimetti la coreografia in bozza: gli atleti non vedranno il brano",
+      "createAsDraft": "Bozza (gli atleti non la vedono finché non la pubblichi)",
+      "noticeTitle": "Brano in lavorazione",
+      "noticeText_one": "Il brano «{{names}}» è ancora in lavorazione.",
+      "noticeText_other": "I brani «{{names}}» sono ancora in lavorazione.",
+      "noticeJump": "Si passa a «{{name}}», il primo brano pubblicato dopo.",
+      "noticeNone": "Non ci sono altri brani pubblicati.",
+      "noticeDontShow": "Non mostrare più in questa sessione",
+      "published_one": "Novità dal tuo ultimo accesso: {{names}}.",
+      "published_other": "Novità dal tuo ultimo accesso ({{count}}): {{names}}.",
+      "noExport": "Il brano contiene bozze: pubblicale per esportarlo"
+    }
   },
   "errors": {
     "generic": "Si è verificato un errore",
@@ -554,7 +573,8 @@
       "block": "Blocco",
       "arc": "Arco",
       "circle": "Cerchio",
-      "v": "V"
+      "v": "V",
+      "custom": "Personalizzata"
     },
     "facing": "Orientamento al passo {{step}}",
     "facings": {
@@ -615,6 +635,64 @@
       "drift": "Prima e dopo: fermo o piccoli spostamenti (velocità rispetto al movimento principale)",
       "still": "Fermo",
       "faceJury": "All'arrivo rivolto alla giuria"
+    },
+    "customFormation": {
+      "label": "Formazione salvata",
+      "none": "Nessuna salvata",
+      "choose": "Scegli una formazione personalizzata (o disegnane una).",
+      "tooFew": "La formazione ha {{places}} posti ma gli atleti selezionati sono {{count}}.",
+      "mirror": "Specchiata (sinistra ↔ destra)",
+      "draw": "Disegna una nuova formazione: clicca sul campo per mettere i posti",
+      "fromGroup": "Salva l'arrivo del gruppo selezionato come formazione",
+      "delete": "Elimina questa formazione",
+      "drawing": "Nuova formazione: {{count}} posti (clicca sul campo)",
+      "undoPlace": "Togli l'ultimo posto",
+      "save": "Salva",
+      "nameTitle": "Nome della formazione",
+      "name": "Nome",
+      "defaultName": "Formazione {{n}}",
+      "pick": "Scegli…"
+    },
+    "planner": {
+      "button": "Percorsi a norma: ricostruisce i percorsi degli atleti selezionati dalla partenza all'arrivo attuali, rispettando il regolamento",
+      "toggle": "A norma",
+      "toggleHint": "Percorsi a norma di regolamento (nessun contatto, almeno 1 m, passi realistici) invece che in linea retta",
+      "ok_one": "Percorso a norma: nessun contatto, spostamento di almeno 1 m, passi realistici.",
+      "ok_other": "Percorsi a norma per {{count}} atleti: nessun contatto, spostamenti di almeno 1 m, passi realistici.",
+      "partial": "Percorsi creati, ma non tutto torna:",
+      "issues": {
+        "contact": "Contatti inevitabili tra {{names}}: prova più passi o un arrivo più largo.",
+        "short_displacement": "Si spostano meno di 1 m: {{names}}.",
+        "long_steps": "Passi troppo lunghi per {{names}}: servono più passi o un arrivo più vicino."
+      }
+    },
+    "placing": {
+      "auto": "Posti automatici",
+      "autoHint": "Spento (di base): dopo il clic sul centro scegli tu, atleta per atleta, il suo posto nella formazione. Acceso: li sceglie il programma, con gli spostamenti complessivi più brevi.",
+      "ask": "Clicca il posto di {{name}} ({{n}} di {{total}})",
+      "undo": "Annulla l'ultima scelta",
+      "autoRest": "Sistema gli altri"
+    },
+    "toolGroups": {
+      "0": "Disegno",
+      "1": "Copia",
+      "2": "Gruppo"
+    },
+    "actions": {
+      "button": "Movimento",
+      "standStill": "Resta fermo",
+      "planner": "Percorsi a norma",
+      "plannerHint": "Rifà i percorsi tra partenza e arrivo, a norma di regolamento",
+      "distribute": "Distribuzione del movimento",
+      "distributeHint": "In quali passi muoversi",
+      "copyFigure": "Arriva alla figura di un'altra coreografia",
+      "delete": "Elimina lo spostamento"
+    },
+    "options": {
+      "of": "Opzioni di {{tool}}",
+      "snap": "Griglia",
+      "faceJury": "Arrivo verso la giuria",
+      "groupHint": "Agisce su tutti gli atleti selezionati: aggiungine altri con Maiusc+clic."
     }
   },
   "playback": {

@@ -352,6 +352,17 @@ export function PieceDialog({ projectId, piece, onClose }: Props) {
           }
           label={t('project.flagBearersInvolved')}
         />
+        {!piece && (
+          <FormControlLabel
+            control={
+              <Switch
+                checked={!!form.draft}
+                onChange={(e) => setForm({ ...form, draft: e.target.checked })}
+              />
+            }
+            label={t('project.drafts.createAsDraft')}
+          />
+        )}
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose}>{t('common.cancel')}</Button>

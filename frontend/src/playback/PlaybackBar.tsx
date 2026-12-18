@@ -26,7 +26,7 @@ import { useTranslation } from 'react-i18next'
 import type { Athlete, ChoreographyDoc, PieceDoc, ProjectDocument } from '../api/types'
 import { ExportDialog } from '../export/ExportDialog'
 import { STACCO_LEAD_BEATS } from '../domain/audioSync'
-import { isVisibleIn } from '../domain/rules'
+import { hasDrafts, isVisibleIn } from '../domain/rules'
 import { beatToSeconds } from '../domain/tempo'
 import { choreographyAt, formatTime, scopeRange, slowStepAt, type Scope } from './clock'
 import { usePlayback, type ViewMode } from './playbackStore'
@@ -318,17 +318,24 @@ export function PlaybackBar({
     </Box>
   )
 
+  // Drafts are not exported (#108): publish them first.
+  const withDrafts = hasDrafts(piece)
   const exportButton = doc && (
-    <Button
-      size="small"
-      startIcon={<MovieIcon />}
-      onClick={() => {
-        pb.pause()
-        setExporting(true)
-      }}
-    >
-      {t('export.button')}
-    </Button>
+    <Tooltip title={withDrafts ? t('project.drafts.noExport') : ''}>
+      <span>
+        <Button
+          size="small"
+          startIcon={<MovieIcon />}
+          disabled={withDrafts}
+          onClick={() => {
+            pb.pause()
+            setExporting(true)
+          }}
+        >
+          {t('export.button')}
+        </Button>
+      </span>
+    </Tooltip>
   )
 
   const chooseAthlete = pb.view === 'athlete' && !pb.athleteId && (
