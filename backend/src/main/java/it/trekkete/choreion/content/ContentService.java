@@ -1,5 +1,6 @@
 package it.trekkete.choreion.content;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -49,10 +50,13 @@ public class ContentService {
     private final ProjectTouch touch;
     private final PieceAudioRepository audios;
     private final JsonMapper json;
+    private final java.time.Clock clock;
 
     public ContentService(AthleteRepository athletes, PieceRepository pieces,
             ChoreographyRepository choreographies, MovementRepository movements, ProjectAccess access,
-            EditLockService locks, ProjectTouch touch, JsonMapper json, PieceAudioRepository audios) {
+            EditLockService locks, ProjectTouch touch, JsonMapper json, PieceAudioRepository audios,
+            java.time.Clock clock) {
+        this.clock = clock;
         this.athletes = athletes;
         this.pieces = pieces;
         this.choreographies = choreographies;
@@ -129,6 +133,7 @@ public class ContentService {
     @Transactional(readOnly = true)
     public List<PieceDto> listPieces(AuthUser user, UUID projectId) {
         access.requireView(user, projectId);
+        // Athletes see the pieces (in progress included: their name is not a secret), not the drafts' content.
         List<Piece> list = pieces.findAllByProjectIdOrderBySortOrderAsc(projectId);
         Map<UUID, PieceAudio.Info> audio = new HashMap<>();
         audios.findInfoByPieceIdIn(list.stream().map(Piece::getId).toList()).forEach(a -> audio.put(a.pieceId(), a));
@@ -140,8 +145,27 @@ public class ContentService {
         Piece piece = new Piece(UUID.randomUUID(), projectId);
         piece.setSortOrder(pieces.maxSortOrder(projectId) + 1);
         applyPiece(piece, request);
+        piece.setDraft(Boolean.TRUE.equals(request.draft()), Instant.now(clock));
         touch.touch(projectId);
         return PieceDto.of(pieces.save(piece), null);
+    }
+
+    /** Draft or publish a piece (#108). */
+    public PieceDto setPieceDraft(AuthUser user, UUID projectId, UUID pieceId, boolean draft) {
+        locks.requireLock(user, projectId);
+        Piece piece = piece(projectId, pieceId);
+        piece.setDraft(draft, Instant.now(clock));
+        touch.touch(projectId);
+        return PieceDto.of(piece, audioInfo(piece.getId()));
+    }
+
+    /** Draft or publish a choreography (#108). */
+    public ChoreographyDto setChoreographyDraft(AuthUser user, UUID projectId, UUID choreographyId, boolean draft) {
+        locks.requireLock(user, projectId);
+        Choreography choreography = choreography(projectId, choreographyId);
+        choreography.setDraft(draft, Instant.now(clock));
+        touch.touch(projectId);
+        return dtoOf(choreography);
     }
 
     public PieceDto updatePiece(AuthUser user, UUID projectId, UUID pieceId, PieceRequest request) {
@@ -197,8 +221,17 @@ public class ContentService {
     @Transactional(readOnly = true)
     public List<ChoreographyDto> listChoreographies(AuthUser user, UUID projectId, UUID pieceId) {
         access.requireView(user, projectId);
-        piece(projectId, pieceId);
-        return numbered(choreographies.findAllByPieceIdOrderByStartStepAscNameAsc(pieceId));
+        Piece piece = piece(projectId, pieceId);
+        List<Choreography> list = choreographies.findAllByPieceIdOrderByStartStepAscNameAsc(pieceId);
+        if (!seesDrafts(user, projectId) && (piece.isDraft() || list.stream().anyMatch(Choreography::isDraft))) {
+            return List.of(); // in progress (#108)
+        }
+        return numbered(list);
+    }
+
+    /** Owner, editors and admins with access see drafts; athletes do not (#108). */
+    private boolean seesDrafts(AuthUser user, UUID projectId) {
+        return access.roleOf(user, access.requireView(user, projectId)).canEdit();
     }
 
     public ChoreographyDto createChoreography(AuthUser user, UUID projectId, UUID pieceId,
@@ -208,6 +241,7 @@ public class ContentService {
         Choreography choreography = new Choreography(UUID.randomUUID(), pieceId);
         choreography.applyDefaultPaces(piece.getSection());
         applyChoreography(choreography, request);
+        choreography.setDraft(Boolean.TRUE.equals(request.draft()), Instant.now(clock));
         choreographies.save(choreography);
         touch.touch(projectId);
         return dtoOf(choreography);
@@ -290,7 +324,15 @@ public class ContentService {
     @Transactional(readOnly = true)
     public List<MovementDto> listMovements(AuthUser user, UUID projectId, UUID choreographyId) {
         access.requireView(user, projectId);
-        choreography(projectId, choreographyId);
+        Choreography choreography = choreography(projectId, choreographyId);
+        if (!seesDrafts(user, projectId)) {
+            Piece piece = piece(projectId, choreography.getPieceId());
+            boolean inProgress = piece.isDraft() || choreographies.findAllByPieceIdOrderByStartStepAscNameAsc(
+                    piece.getId()).stream().anyMatch(Choreography::isDraft);
+            if (inProgress) {
+                throw ApiException.notFound("Choreography");
+            }
+        }
         return movements.findAllByChoreographyId(choreographyId).stream()
                 .map(m -> new MovementDto(m.getAthleteId(), read(m.getPositions()))).toList();
     }

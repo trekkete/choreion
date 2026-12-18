@@ -145,3 +145,17 @@ nuovo numero di passi mantenendo i punti di partenza e di arrivo.
 | GET/POST | `/projects/{id}/snapshots` | EDIT: elenco / salva versione `{name}` |
 | POST | `/projects/{id}/snapshots/{sid}/restore` | EDIT + lock |
 | DELETE | `/projects/{id}/snapshots/{sid}` | EDIT |
+
+## Bozze (#108, D95)
+
+| Metodo | Percorso | Accesso |
+|---|---|---|
+| PUT | `/projects/{id}/pieces/{pieceId}/draft` | EDIT + lock: `{draft}`; pubblicare (`false`) registra `publishedAt` |
+| PUT | `/projects/{id}/choreographies/{choreographyId}/draft` | EDIT + lock: `{draft}` |
+
+Creazione di brani e coreografie con `draft: true` facoltativo. Nel documento: `draft` e `publishedAt` su
+brani e coreografie; per chi non può modificare, i brani con bozze hanno `inProgress: true`, nessuna
+coreografia e `carry` (`[{athleteId, position}]`, dove sono tutti alla fine del brano). Elenco delle
+coreografie vuoto e spostamenti 404 per quei brani. File `.choreion`, versioni con nome ed export
+senza bozze.
+

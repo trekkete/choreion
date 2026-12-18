@@ -28,7 +28,8 @@
     "none": "None",
     "seconds": "{{value}} s",
     "confirmTitle": "Are you sure?",
-    "apply": "Apply"
+    "apply": "Apply",
+    "ok": "OK"
   },
   "auth": {
     "login": "Log in",
@@ -449,7 +450,25 @@
       "expires": "Expires on {{date}} · created by {{by}}"
     },
     "accessLost": "You no longer have access to this project: the access was revoked, or the project was blocked or deleted. You are back to the project list.",
-    "editLost": "You can no longer edit this project (role changed or project blocked): you can only view it now."
+    "editLost": "You can no longer edit this project (role changed or project blocked): you can only view it now.",
+    "drafts": {
+      "chip": "Draft",
+      "inProgress": "In progress",
+      "publish_piece": "Publish the piece: athletes will see it",
+      "publish_choreography": "Publish the choreography: athletes will see it",
+      "toDraft_piece": "Back to draft: athletes will not see the piece",
+      "toDraft_choreography": "Back to draft: athletes will not see the piece",
+      "createAsDraft": "Draft (athletes do not see it until you publish it)",
+      "noticeTitle": "Piece in progress",
+      "noticeText_one": "The piece “{{names}}” is still in progress.",
+      "noticeText_other": "The pieces “{{names}}” are still in progress.",
+      "noticeJump": "Moving to “{{name}}”, the first published piece after it.",
+      "noticeNone": "There are no other published pieces.",
+      "noticeDontShow": "Do not show again in this session",
+      "published_one": "New since your last visit: {{names}}.",
+      "published_other": "New since your last visit ({{count}}): {{names}}.",
+      "noExport": "The piece has drafts: publish them to export it"
+    }
   },
   "errors": {
     "generic": "Something went wrong",
