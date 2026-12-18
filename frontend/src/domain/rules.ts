@@ -95,3 +95,13 @@ export function nextFreeStep(piece: PieceDoc): number {
 export function isVisibleIn(category: AthleteCategory, piece: PieceDoc): boolean {
   return category !== 'FLAG_BEARER' || piece.flagBearersInvolved
 }
+
+/** A piece with something not published yet: a draft itself or a draft choreography (#108). */
+export function hasDrafts(piece: PieceDoc): boolean {
+  return !!piece.draft || piece.choreographies.some((c) => c.draft)
+}
+
+/** For athletes: the piece is still in progress and is skipped (#108). */
+export function isInProgress(piece: PieceDoc): boolean {
+  return !!piece.inProgress
+}

@@ -103,6 +103,7 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
 | D92 | 2026-12-15 | Registrazione pubblica (#94, supera D10): **chiusa di base**, la apre l'admin in Configurazione (`registrationEnabled`); serve l'SMTP. Form con nome, email, password, accettazione di termini e informativa (versione `Terms.VERSION`, salvata con la data nell'account) e dichiarazione di almeno **14 anni**. L'account funziona solo dopo la conferma dell'email (link valido 2 giorni, monouso; anche un recupero password la conferma); gli account creati dall'admin sono già confermati. La risposta non rivela se l'email è registrata (al titolare arriva un'email "hai già un account"). Limite di 20 registrazioni all'ora per indirizzo IP (una squadra può registrarsi dalla stessa rete). Dalla pagina di un invito si va alla registrazione e il link di conferma riporta all'invito. **Prova**: la avvia l'utente da "Attiva la prova" (licenza TRIAL di origine SELF), una per account e solo senza licenza attiva. **Eliminazione dell'account** dal Profilo con la password, dopo aver eliminato i propri progetti. Testi di termini e privacy **provvisori** finché non ci sono quelli definitivi (Q39) | #94, Q37, Q39 |
 | D93 | 2026-12-15 | Accesso perso mentre il progetto è aperto: il backend risponde `project_unavailable` (404, uguale per progetto inesistente o non visibile, così gli id non trapelano); il client emette un evento con l'id del progetto e la pagina mostra "Non hai più accesso a questo progetto" e torna all'elenco, senza il messaggio generico. La pagina ricontrolla il progetto ogni 15 s e al ritorno sulla finestra (polling, non push: niente WebSocket/SSE da configurare dietro nginx). Perso solo il permesso di modifica: avviso e ritorno alla riproduzione. Le licenze di origine SELF (prove attivate dall'utente) sono gestibili dall'admin come quelle manuali | — |
 | D94 | 2026-12-17 | Formazioni personalizzate (#101): nelle impostazioni del progetto (`customFormations`: id, nome, posti relativi al baricentro, max 50 × 200 posti), quindi anche nel file `.choreion`; si creano disegnando i posti sul campo o salvando l'arrivo del gruppo selezionato; si piazzano con lo strumento Formazione (clic sul centro), con rotazione e specchiatura; se ci sono più posti che atleti si usano quelli che minimizzano lo spostamento. Suggeritore di percorsi (#102, `domain/pathPlanner`): porta in TypeScript il pianificatore dei dati di prova (curve quadratiche con deviazioni, parte decisa in momenti diversi con passi sul posto prima/dopo, ordini di assegnazione diversi), confronta gli atleti a ogni mezzo battito (andature diverse), tiene almeno 0,8 m anche dagli atleti non pianificati, segnala spostamenti < 1 m, passi troppo lunghi (> 1,35 m lento, > 0,85 m veloce) e contatti inevitabili; deterministico e con tempo massimo (~0,7 s). Lo usa lo strumento Formazione (interruttore "A norma", acceso di base) e il pulsante "Percorsi a norma", che rifà i percorsi del gruppo dalla partenza all'arrivo attuali | #101, #102 |
+| D95 | 2026-12-18 | Bozze (#108): `draft` e `published_at` su brani e coreografie (V12); si creano in bozza (casella nei dialoghi) o si mettono/tolgono dalla bozza col pulsante nel pannello dei brani (serve il lock); pubblicare registra il momento. Chi può modificare (proprietario, editor, admin con accesso) vede tutto, con l'etichetta Bozza; per gli atleti un brano in bozza o con una coreografia in bozza è "in lavorazione": nel documento arriva senza coreografie ma con `carry` (dove sono tutti alla sua fine, posizioni reali), elenchi e spostamenti relativi non sono accessibili (404). Gli atleti che lo scelgono vedono un avviso (disattivabile per la sessione) e passano al primo brano pubblicato successivo (o precedente se non ce ne sono). Novità: all'apertura del progetto un avviso elenca ciò che è stato pubblicato dall'ultima visita su quel dispositivo. Le bozze non entrano in file `.choreion` (né il loro audio), versioni con nome (ripristinare una versione toglie quindi le bozze attuali) né esportazione video/GIF (pulsante disattivato sui brani con bozze) | #108 |
 | D96 | 2026-12-18 | Piazzando una formazione (#116) di base sceglie l'editor chi va dove: dopo il clic sul centro i posti compaiono sul campo e l'app chiede un atleta alla volta, nell'ordine di selezione (attivo e poi gruppo), di cliccarne il posto; si può annullare l'ultima scelta, far sistemare dal programma i restanti (minimo spostamento tra i posti liberi, `completeAssignment`) o annullare (anche Esc). L'interruttore "Posti automatici" torna all'assegnazione automatica di prima | #116 |
 | D97 | 2026-12-18 | Pannello di modifica (#117): riga principale fissa (strumenti in tre gruppi Disegno/Copia/Gruppo, annulla/ripeti, menu **Movimento** con le azioni sul movimento della selezione, stato) e riga di opzioni che mostra solo quelle dello strumento scelto (griglia e arrivo verso la giuria per gli strumenti che disegnano e per Ruota/Formazione, angolo per Ruota, tipo/formazione/rotazione/posti automatici/a norma per Formazione, orientamento del passo per Seleziona); i suggerimenti degli strumenti compaiono sopra i pulsanti per non coprire le opzioni; la scelta dei posti è un riquadro sopra il campo, così il campo non cambia dimensione | #117 |
 
@@ -258,10 +259,41 @@ Legenda: `[ ]` da fare · `[~]` in corso · `[x]` fatto · 🔒 bloccato da una 
       (salvo casi rari), anche nei passi fermi dopo l'arrivo.
 - [ ] **Vista 3D delle coreografie** (#16, Backlog): sviluppo eventuale, quando la piattaforma sarà
       in produzione; da definire se solo vista in prospettiva in riproduzione o anche disegno.
+- [ ] **Formazione d'arrivo personalizzata** (#101, Backlog; richiesta 2026-12-16): oltre alle figure
+      predefinite dello strumento Formazione (linea, blocco, cerchio, arco, V), definire per il gruppo
+      selezionato una formazione propria (posti messi a mano, salvabili con un nome e riusabili, spostabili,
+      ruotabili e specchiabili); assegnazione dei posti con il minimo spostamento, senza incroci.
+- [ ] **Suggeritore di percorsi** (#102, Backlog; richiesta 2026-12-16): dato il gruppo selezionato (anche
+      un solo atleta), partenza e arrivo (anche una formazione personalizzata), costruisce percorsi a norma
+      di regolamento (≥ 8 veloci / 4 lenti, ≥ 1 m salvo al più 2 per sezione che ruotano ≥ 90°, nessun
+      contatto, passi realistici, arrivo verso la giuria) o spiega perché non è possibile. Base: il
+      pianificatore dei dati di prova (`e2e/fixtures/generate.py`) portato in `domain/`.
+- [ ] **Suggeritore di figure** (#103, Backlog; richiesta 2026-12-16): chiede tipo di figurazione (esterna,
+      d'insieme, spettacolarità: sottogruppi, cancello, incrocio, rotazione, concentriche…) e zona del campo;
+      propone formazioni d'arrivo e percorsi possibili, nel rispetto dei vincoli della tipologia e senza
+      ripetere la figura precedente.
+- [ ] **Dinamiche di gruppo** (#104, Backlog; richiesta 2026-12-16): percorsi disegnati in automatico secondo
+      come si muove il gruppo, tutte confermate: in blocco e poi ognuno al suo posto; ognuno dritto al
+      suo posto; a sottogruppi; in fila/a serpente; a onda (partenze sfalsate); rotazione su perno /
+      cancello; a specchio; a ventaglio; incrocio di due file. Percorsi verificati dal suggeritore.
+- [ ] **Movimento a L** (#115, Backlog; richiesta 2026-12-18): strumento di disegno con partenza e arrivo
+      scelti con due clic e percorso in due tratti dritti ad angolo retto, paralleli ai lati del campo (prima
+      in profondità poi di lato o viceversa, con anteprima), passi distribuiti sui due tratti; vale per il
+      gruppo e con "A norma". Deciso: angolo sempre allineato al campo; sosta sull'angolo facoltativa
+      (passi fermi, di base nessuno).
+- [ ] **Coreografie in bozza** (#108, Backlog; richiesta 2026-12-16): una coreografia segnata come bozza la
+      vedono e modificano solo proprietario ed editor; gli atleti non la vedono finché non è pubblicata
+      (filtrata nel backend). Deciso (2026-12-17): anche un brano intero può essere in bozza; per gli
+      atleti un brano con bozze è "in lavorazione" e viene saltato, con un avviso (non più mostrato nella
+      sessione se lo chiedono) e la riproduzione che riparte dal primo brano pubblicato successivo; le
+      bozze non entrano in esportazioni video/GIF, file `.choreion` e versioni; pulsante "Pubblica"
+      (coreografia o brano) e avviso agli atleti alla pubblicazione.
 
 ## Idee per dopo (non in scope v1)
 
-- Esportazione PDF in stile `Coreo_2026.pdf` (una pagina per brano)
-- Sbandieratori: movimenti/figure con le bandiere, sincronismi
-- Calcolo indicativo del punteggio di Coreografia secondo il regolamento
-- Modalità offline/PWA per gli atleti (esclusa per ora, D22)
+Tracciate come issue nel Backlog:
+
+- [ ] Esportazione PDF in stile `Coreo_2026.pdf`, una pagina per brano (#109)
+- [ ] Sbandieratori: movimenti/figure con le bandiere, sincronismi (#110)
+- [ ] Calcolo indicativo del punteggio di Coreografia secondo il regolamento (#111)
+- [ ] Uso offline per gli atleti (#112; escluso per ora, D22)

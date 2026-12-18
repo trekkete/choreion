@@ -34,6 +34,13 @@ public record ProjectDocument(
      */
     public static final int SCHEMA_VERSION = 3;
 
+    /** Only what everyone may see: no drafts (#108). Used for files and named versions. */
+    public ProjectDocument withoutDrafts() {
+        return new ProjectDocument(project, athletes, pieces.stream().filter(p -> !p.draft())
+                .map(p -> p.with(p.choreographies().stream().filter(c -> !c.draft()).toList(), false, null))
+                .toList());
+    }
+
     public record ProjectInfo(
             @NotNull UUID id,
             @NotBlank @Size(max = 200) String name,
@@ -61,12 +68,31 @@ public record ProjectDocument(
             boolean flagBearersInvolved,
             @NotNull List<@NotNull @Valid ChoreographyDoc> choreographies,
             @Min(-10000) @Max(10000) int audioOffsetMs,
-            @Valid AudioRef audio) {
+            @Valid AudioRef audio,
+            boolean draft,
+            java.time.Instant publishedAt,
+            boolean inProgress,
+            List<CarryDoc> carry) {
 
         /** Documents saved before schema 3 (named versions) have no tempo changes. */
         public PieceDoc {
             tempoChanges = tempoChanges == null ? List.of() : tempoChanges;
         }
+
+        /** Same piece with other choreographies (and the given in-progress state, for athletes). */
+        public PieceDoc with(List<ChoreographyDoc> list, boolean progress, List<CarryDoc> carried) {
+            // For athletes a piece in progress is only "in progress": whether it is a draft itself is not said.
+            return new PieceDoc(id, name, sortOrder, section, bpm, lengthSteps, tempoChanges, meritClassOverride,
+                    flagBearersInvolved, list, audioOffsetMs, audio, !progress && draft, progress ? null : publishedAt,
+                    progress, carried);
+        }
+    }
+
+    /**
+     * Where an athlete is at the end of a piece that athletes cannot see yet (#108): the next
+     * published piece starts from there.
+     */
+    public record CarryDoc(@NotNull UUID athleteId, @NotNull Position position) {
     }
 
     /** Audio of a piece: the bytes are the archive entry {@code path} (D73). */
@@ -84,7 +110,9 @@ public record ProjectDocument(
             @NotNull Pace windPace,
             @NotNull Pace percussionPace,
             @NotNull Pace flagBearerPace,
-            @NotNull List<@NotNull @Valid MovementDoc> movements) {
+            @NotNull List<@NotNull @Valid MovementDoc> movements,
+            boolean draft,
+            java.time.Instant publishedAt) {
     }
 
     public record MovementDoc(

@@ -10,6 +10,12 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
   **Movimento**, e una riga che mostra solo le opzioni dello strumento scelto.
 
 ### Aggiunto
+- **Bozze** (#108): un brano o una coreografia possono essere in **bozza**: li vedono proprietario ed
+  editor (con l'etichetta _Bozza_), non gli atleti. Si crea direttamente in bozza o ci si mette dopo, e
+  si **pubblica** con un pulsante nel pannello dei brani. Per gli atleti un brano con bozze è _in
+  lavorazione_: se lo scelgono un avviso lo dice e si passa al primo brano pubblicato successivo, che
+  parte dalle posizioni reali. All'apertura del progetto gli atleti vedono cosa è stato pubblicato
+  dall'ultima visita. Le bozze non entrano in file di progetto, versioni con nome e video/GIF.
 - **Formazioni personalizzate** (#101): nello strumento Formazione, tipo _Personalizzata_. Si disegna
   una formazione mettendo i posti sul campo, oppure si salva come formazione l'arrivo del gruppo
   selezionato; le formazioni restano nel progetto (anche nel file) e si piazzano con un clic,

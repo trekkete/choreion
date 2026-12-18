@@ -44,6 +44,13 @@ public class Choreography {
     @Column(name = "flag_bearer_pace", nullable = false)
     private Pace flagBearerPace;
 
+    /** Seen only by the owner and the editors until published (#108). */
+    @Column(nullable = false)
+    private boolean draft;
+
+    @Column(name = "published_at")
+    private java.time.Instant publishedAt;
+
     protected Choreography() {
     }
 
@@ -89,5 +96,16 @@ public class Choreography {
         this.percussionPace = Pace.FAST;
         this.windPace = section == PieceSection.PERCUSSION ? Pace.FAST : Pace.SLOW;
         this.flagBearerPace = Pace.FAST;
+    }
+
+    public boolean isDraft() { return draft; }
+    public java.time.Instant getPublishedAt() { return publishedAt; }
+
+    /** Draft (true) or published now (false): publishing records the moment, to tell the athletes. */
+    public void setDraft(boolean draft, java.time.Instant now) {
+        if (this.draft && !draft) {
+            this.publishedAt = now;
+        }
+        this.draft = draft;
     }
 }

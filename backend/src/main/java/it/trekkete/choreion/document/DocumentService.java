@@ -26,6 +26,7 @@ import it.trekkete.choreion.content.Choreography;
 import it.trekkete.choreion.content.ChoreographyRepository;
 import it.trekkete.choreion.content.ContentService;
 import it.trekkete.choreion.content.Movement;
+import it.trekkete.choreion.content.Position;
 import it.trekkete.choreion.content.MovementRepository;
 import it.trekkete.choreion.content.Piece;
 import it.trekkete.choreion.content.PieceRepository;
@@ -106,12 +107,41 @@ public class DocumentService {
                                 movementsByChoreo.getOrDefault(c.getId(), List.of()).stream()
                                         .sorted(Comparator.comparing(Movement::getAthleteId))
                                         .map(m -> new MovementDoc(m.getAthleteId(), contentService.read(m.getPositions())))
-                                        .toList()))
+                                        .toList(),
+                                c.isDraft(), c.getPublishedAt()))
                         .toList(),
-                p.getAudioOffsetMs(), audioRef(audioByPiece.get(p.getId()))))
+                p.getAudioOffsetMs(), audioRef(audioByPiece.get(p.getId())), p.isDraft(), p.getPublishedAt(),
+                false, null))
                 .toList();
         return new ProjectDocument(new ProjectInfo(project.getId(), project.getName(), project.getDescription(),
                 projectService.readSettings(project)), athleteDocs, pieceDocs);
+    }
+
+    /**
+     * The document as an athlete sees it (#108): a piece that is a draft or has a draft choreography
+     * is "in progress": no choreographies, only where everyone is at its end ({@code carry}), so that
+     * the next published piece starts from the real positions.
+     */
+    public static ProjectDocument forAthletes(ProjectDocument full) {
+        Map<UUID, Position> last = new HashMap<>();
+        List<PieceDoc> out = new java.util.ArrayList<>();
+        for (PieceDoc piece : full.pieces()) {
+            for (ChoreographyDoc c : piece.choreographies()) {
+                for (MovementDoc m : c.movements()) {
+                    last.put(m.athleteId(), m.positions().get(m.positions().size() - 1));
+                }
+            }
+            boolean inProgress = piece.draft() || piece.choreographies().stream().anyMatch(ChoreographyDoc::draft);
+            if (inProgress) {
+                List<ProjectDocument.CarryDoc> carry = last.entrySet().stream()
+                        .map(e -> new ProjectDocument.CarryDoc(e.getKey(), e.getValue()))
+                        .sorted(Comparator.comparing(ProjectDocument.CarryDoc::athleteId)).toList();
+                out.add(piece.with(List.of(), true, carry));
+            } else {
+                out.add(piece);
+            }
+        }
+        return new ProjectDocument(full.project(), full.athletes(), out);
     }
 
     /** Creates a brand-new project of {@code ownerId} from a document (all ids regenerated). */
@@ -212,6 +242,15 @@ public class DocumentService {
         return files;
     }
 
+    /** Audio of the pieces in the document only (draft pieces are left out of files, #108). */
+    public Map<String, byte[]> audioFiles(UUID projectId, ProjectDocument document) {
+        Set<String> paths = document.pieces().stream().filter(p -> p.audio() != null)
+                .map(p -> p.audio().path()).collect(Collectors.toSet());
+        Map<String, byte[]> files = audioFiles(projectId);
+        files.keySet().retainAll(paths);
+        return files;
+    }
+
     private Map<UUID, UUID> insertContent(UUID projectId, ProjectDocument document, Function<UUID, UUID> ids,
             Set<UUID> existingAthletes) {
         Map<UUID, UUID> pieceIds = new HashMap<>();
@@ -238,6 +277,7 @@ public class DocumentService {
             piece.setMeritClassOverride(pieceDoc.meritClassOverride());
             piece.setFlagBearersInvolved(pieceDoc.flagBearersInvolved());
             piece.setAudioOffsetMs(pieceDoc.audioOffsetMs());
+            piece.setDraft(pieceDoc.draft(), Instant.now(clock));
             pieces.save(piece);
             pieceIds.put(pieceDoc.id(), piece.getId());
             for (ChoreographyDoc choreoDoc : pieceDoc.choreographies()) {
@@ -248,6 +288,7 @@ public class DocumentService {
                 choreography.setWindPace(choreoDoc.windPace());
                 choreography.setPercussionPace(choreoDoc.percussionPace());
                 choreography.setFlagBearerPace(choreoDoc.flagBearerPace());
+                choreography.setDraft(choreoDoc.draft(), Instant.now(clock));
                 choreographies.save(choreography);
                 for (MovementDoc movementDoc : choreoDoc.movements()) {
                     Athlete athlete = athleteByDocId.get(movementDoc.athleteId());

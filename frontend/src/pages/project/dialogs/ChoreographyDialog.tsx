@@ -59,6 +59,7 @@ export function ChoreographyDialog({ projectId, piece, choreography, onClose }: 
     choreography?.flagBearerPace ?? defaults.flagBearerPace,
   )
 
+  const [draft, setDraft] = useState(false)
   const save = useApiMutation(
     async () => {
       const body = {
@@ -73,7 +74,7 @@ export function ChoreographyDialog({ projectId, piece, choreography, onClose }: 
         await contentApi.updateChoreography(projectId, choreography.id, body)
         return choreography.id
       }
-      return (await contentApi.createChoreography(projectId, piece.id, body)).id
+      return (await contentApi.createChoreography(projectId, piece.id, { ...body, draft })).id
     },
     {
       invalidate: [['document', projectId]],
@@ -160,6 +161,12 @@ export function ChoreographyDialog({ projectId, piece, choreography, onClose }: 
           {piece.flagBearersInvolved &&
             paceField(t('project.flagBearerPace'), flagBearerPace, setFlagBearerPace)}
         </Box>
+        {!choreography && (
+          <FormControlLabel
+            control={<Switch checked={draft} onChange={(e) => setDraft(e.target.checked)} />}
+            label={t('project.drafts.createAsDraft')}
+          />
+        )}
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose}>{t('common.cancel')}</Button>

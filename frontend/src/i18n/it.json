@@ -28,7 +28,8 @@
     "none": "Nessuno",
     "seconds": "{{value}} s",
     "confirmTitle": "Sei sicuro?",
-    "apply": "Applica"
+    "apply": "Applica",
+    "ok": "OK"
   },
   "auth": {
     "login": "Accedi",
@@ -449,7 +450,25 @@
       "expires": "Scade il {{date}} · creato da {{by}}"
     },
     "accessLost": "Non hai più accesso a questo progetto: l'accesso è stato revocato, il progetto è stato bloccato o eliminato. Sei tornato all'elenco dei progetti.",
-    "editLost": "Non puoi più modificare questo progetto (ruolo cambiato o progetto bloccato): ora puoi solo consultarlo."
+    "editLost": "Non puoi più modificare questo progetto (ruolo cambiato o progetto bloccato): ora puoi solo consultarlo.",
+    "drafts": {
+      "chip": "Bozza",
+      "inProgress": "In lavorazione",
+      "publish_piece": "Pubblica il brano: gli atleti lo vedranno",
+      "publish_choreography": "Pubblica la coreografia: gli atleti la vedranno",
+      "toDraft_piece": "Rimetti il brano in bozza: gli atleti non lo vedranno",
+      "toDraft_choreography": "Rimetti la coreografia in bozza: gli atleti non vedranno il brano",
+      "createAsDraft": "Bozza (gli atleti non la vedono finché non la pubblichi)",
+      "noticeTitle": "Brano in lavorazione",
+      "noticeText_one": "Il brano «{{names}}» è ancora in lavorazione.",
+      "noticeText_other": "I brani «{{names}}» sono ancora in lavorazione.",
+      "noticeJump": "Si passa a «{{name}}», il primo brano pubblicato dopo.",
+      "noticeNone": "Non ci sono altri brani pubblicati.",
+      "noticeDontShow": "Non mostrare più in questa sessione",
+      "published_one": "Novità dal tuo ultimo accesso: {{names}}.",
+      "published_other": "Novità dal tuo ultimo accesso ({{count}}): {{names}}.",
+      "noExport": "Il brano contiene bozze: pubblicale per esportarlo"
+    }
   },
   "errors": {
     "generic": "Si è verificato un errore",
