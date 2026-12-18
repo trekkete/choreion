@@ -62,6 +62,10 @@ interface EditorState {
   formationDraft: Point[] | null
   /** The formation tool builds regulation-aware paths (#102) instead of straight lines. */
   plannedPaths: boolean
+  /** The program chooses who goes where in a formation; false = the editor does (#116, default). */
+  autoAssign: boolean
+  /** A formation being placed by hand: its places and, for each athlete, the chosen place. */
+  placing: FormationPlacing | null
   reset: () => void
   apply: (command: Command) => void
   undo: () => void
@@ -78,6 +82,8 @@ interface EditorState {
   setCustomFormationId: (id: string | null) => void
   setFormationDraft: (points: Point[] | null) => void
   setPlannedPaths: (planned: boolean) => void
+  setAutoAssign: (auto: boolean) => void
+  setPlacing: (placing: FormationPlacing | null) => void
   /** Called after a successful save of `sent` values. */
   confirm: (sent: Record<MovementKey, MovementValue>) => void
   /** Drops local values for keys that the server refused. */
@@ -92,6 +98,18 @@ function withValues(state: EditorState, changes: Change[], pick: 'before' | 'aft
     dirty.add(change.key)
   }
   return { pending, dirty: [...dirty] }
+}
+
+/** A formation placed by hand (#116): places, athletes in selection order, chosen place per athlete. */
+export interface FormationPlacing {
+  targets: Point[]
+  order: string[]
+  assigned: Record<string, number>
+}
+
+/** The athlete whose place is asked now: the first one without a place. */
+export function currentOfPlacing(placing: FormationPlacing): string | null {
+  return placing.order.find((id) => placing.assigned[id] === undefined) ?? null
 }
 
 export const useEditor = create<EditorState>((set, get) => ({
@@ -110,6 +128,8 @@ export const useEditor = create<EditorState>((set, get) => ({
   customFormationId: null,
   formationDraft: null,
   plannedPaths: true,
+  autoAssign: false,
+  placing: null,
   reset: () =>
     set({
       pending: {},
@@ -120,6 +140,7 @@ export const useEditor = create<EditorState>((set, get) => ({
       group: [],
       stepIndex: null,
       formationDraft: null,
+      placing: null,
     }),
   apply: (command) => {
     if (command.changes.length === 0) return
@@ -147,7 +168,7 @@ export const useEditor = create<EditorState>((set, get) => ({
       future: s.future.slice(1),
     }))
   },
-  setTool: (tool) => set({ tool }),
+  setTool: (tool) => set({ tool, placing: null }),
   setSnap: (snap) => set({ snap }),
   setBeat: (beat) => set({ beat: Math.max(0, beat) }),
   setGroup: (group) => set({ group }),
@@ -162,6 +183,8 @@ export const useEditor = create<EditorState>((set, get) => ({
   setCustomFormationId: (customFormationId) => set({ customFormationId }),
   setFormationDraft: (formationDraft) => set({ formationDraft }),
   setPlannedPaths: (plannedPaths) => set({ plannedPaths }),
+  setAutoAssign: (autoAssign) => set({ autoAssign, placing: null }),
+  setPlacing: (placing) => set({ placing }),
   confirm: (sent) =>
     set((s) => {
       const pending = { ...s.pending }

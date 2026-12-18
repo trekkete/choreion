@@ -645,6 +645,13 @@
         "short_displacement": "Moving less than 1 m: {{names}}.",
         "long_steps": "Steps too long for {{names}}: more steps or a closer arrival are needed."
       }
+    },
+    "placing": {
+      "auto": "Automatic places",
+      "autoHint": "Off (by default): after the click on the centre you choose, athlete by athlete, their place in the formation. On: the program chooses them, with the shortest moves overall.",
+      "ask": "Click the place of {{name}} ({{n}} of {{total}})",
+      "undo": "Undo the last choice",
+      "autoRest": "Place the others"
     }
   },
   "playback": {
@@ -826,10 +833,7 @@
       "distribute": {
         "title": "Decisive movements",
         "text": "With movement distribution you choose in which steps the athlete moves: decisively towards the destination, with small moves before and after.",
-        "points": [
-          "New paths arrive facing the jury",
-          "The shape of the path stays the same"
-        ]
+        "points": ["New paths arrive facing the jury", "The shape of the path stays the same"]
       },
       "warnings": {
         "title": "Rule warnings",

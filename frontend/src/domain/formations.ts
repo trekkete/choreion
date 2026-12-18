@@ -160,3 +160,26 @@ export function assignTargets(starts: Point[], targets: Point[]): number[] {
   for (let j = 1; j <= m; j++) if (p[j] > 0) result[p[j] - 1] = j - 1
   return result
 }
+
+/**
+ * Assignment with some athletes already placed by the editor (#116): `fixed[i]` is the target
+ * index chosen for start `i`, or null; the others get, among the free targets, the assignment with
+ * the least total squared distance.
+ */
+export function completeAssignment(
+  starts: Point[],
+  targets: Point[],
+  fixed: Array<number | null>,
+): number[] {
+  const taken = new Set(fixed.filter((f): f is number => f !== null))
+  const freeTargets = targets.map((_, j) => j).filter((j) => !taken.has(j))
+  const open = starts.map((_, i) => i).filter((i) => fixed[i] === null)
+  const result = fixed.map((f) => f ?? -1)
+  if (open.length === 0) return result
+  const chosen = assignTargets(
+    open.map((i) => starts[i]),
+    freeTargets.map((j) => targets[j]),
+  )
+  open.forEach((i, k) => (result[i] = freeTargets[chosen[k]]))
+  return result
+}

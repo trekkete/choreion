@@ -53,6 +53,7 @@ import {
   withArrivalFacing,
 } from './operations'
 import { CustomFormationControls } from './CustomFormationControls'
+import { FormationPlacingBar } from './FormationPlacingBar'
 import { reportPlan } from './planIssues'
 import { HelpLink } from '../help/HelpLink'
 
@@ -84,7 +85,7 @@ export function EditorToolbar({ doc, pieceId, choreographyId }: Props) {
   const editor = useEditor()
   const { tool, snap, group, angle, formation, history, future, dirty, stepIndex, faceJury } =
     editor
-  const { plannedPaths } = editor
+  const { plannedPaths, autoAssign } = editor
   const [distributing, setDistributing] = useState(false)
   const [copyMenu, setCopyMenu] = useState<HTMLElement | null>(null)
   const ctx = editContext(doc, pieceId, choreographyId)
@@ -291,6 +292,23 @@ export function EditorToolbar({ doc, pieceId, choreographyId }: Props) {
               margin="none"
             />
           )}
+          <Tooltip title={t('editor.placing.autoHint')}>
+            <FormControlLabel
+              sx={{ mr: 0 }}
+              control={
+                <Switch
+                  size="small"
+                  checked={autoAssign}
+                  onChange={(e) => editor.setAutoAssign(e.target.checked)}
+                />
+              }
+              label={<Typography variant="body2">{t('editor.placing.auto')}</Typography>}
+            />
+          </Tooltip>
+          <FormationPlacingBar
+            athletes={ctx.doc.athletes}
+            startOf={(id) => startOf(ctx, id)?.point ?? null}
+          />
           <Tooltip title={t('editor.planner.toggleHint')}>
             <FormControlLabel
               sx={{ mr: 0 }}

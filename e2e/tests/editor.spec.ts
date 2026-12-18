@@ -87,6 +87,11 @@ test('draws a custom formation, sends the group there along regulation paths', a
   // Placed with a click: both get there along regulation paths.
   const before = await positionsOf(api, seed.projectId, 'Vento di Levante', 'Chiusura', bruno)
   await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.3)
+  // The editor chooses the places (#116): Bruno on the right, Cesare on the left.
+  await expect(page.getByText(/Clicca il posto di B · Bruno \(1 di 2\)/)).toBeVisible()
+  await page.mouse.click(box.x + box.width * 0.6, box.y + box.height * 0.3)
+  await expect(page.getByText(/Clicca il posto di Ce · Cesare \(2 di 2\)/)).toBeVisible()
+  await page.mouse.click(box.x + box.width * 0.4, box.y + box.height * 0.3)
   await expect(page.getByText(/Percorsi a norma per 2 atleti/)).toBeVisible()
   await expect
     .poll(() => positionsOf(api, seed.projectId, 'Vento di Levante', 'Chiusura', bruno), {
@@ -97,7 +102,7 @@ test('draws a custom formation, sends the group there along regulation paths', a
   const c = (await positionsOf(api, seed.projectId, 'Vento di Levante', 'Chiusura', ce))!
   // The two places of the formation, about 0.2 field widths apart, at the same depth.
   expect(Math.abs(b.at(-1)!.y - c.at(-1)!.y)).toBeLessThan(0.6)
-  expect(Math.abs(b.at(-1)!.x - c.at(-1)!.x)).toBeGreaterThan(3)
+  expect(b.at(-1)!.x - c.at(-1)!.x).toBeGreaterThan(3)
   await page.keyboard.press('Control+z')
 })
 

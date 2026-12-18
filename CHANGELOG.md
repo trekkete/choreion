@@ -10,6 +10,9 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
   una formazione mettendo i posti sul campo, oppure si salva come formazione l'arrivo del gruppo
   selezionato; le formazioni restano nel progetto (anche nel file) e si piazzano con un clic,
   ruotate o specchiate.
+- **Chi va dove nella formazione** (#116): piazzando una formazione, di base scegli tu il posto di ogni
+  atleta, uno alla volta; puoi far sistemare gli altri al programma. Con **Posti automatici** acceso
+  li sceglie tutti il programma, come prima.
 - **Percorsi a norma** (#102): lo strumento Formazione porta il gruppo all'arrivo con percorsi che
   rispettano il regolamento (nessun contatto, almeno 1 m a testa, passi realistici) invece che in linea
   retta; il pulsante **Percorsi a norma** rifà i percorsi del gruppo selezionato (o di un solo atleta)

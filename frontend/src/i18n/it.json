@@ -645,6 +645,13 @@
         "short_displacement": "Si spostano meno di 1 m: {{names}}.",
         "long_steps": "Passi troppo lunghi per {{names}}: servono più passi o un arrivo più vicino."
       }
+    },
+    "placing": {
+      "auto": "Posti automatici",
+      "autoHint": "Spento (di base): dopo il clic sul centro scegli tu, atleta per atleta, il suo posto nella formazione. Acceso: li sceglie il programma, con gli spostamenti complessivi più brevi.",
+      "ask": "Clicca il posto di {{name}} ({{n}} di {{total}})",
+      "undo": "Annulla l'ultima scelta",
+      "autoRest": "Sistema gli altri"
     }
   },
   "playback": {
