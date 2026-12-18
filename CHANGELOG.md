@@ -5,6 +5,8 @@ Formato basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), vers
 
 ## [Unreleased]
 
+## [2.1.0] — 2026-12-18
+
 ### Cambiato
 - **Pannello di modifica più ordinato** (#117): strumenti raggruppati, azioni sul movimento nel menu
   **Movimento**, e una riga che mostra solo le opzioni dello strumento scelto.
