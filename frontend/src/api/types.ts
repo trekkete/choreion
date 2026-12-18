@@ -45,6 +45,8 @@ export interface ProjectSettings {
   gridVisible: boolean
   gridSize: number
   categoryColors: Record<AthleteCategory, string>
+  /** Formations drawn by the editors (#101). */
+  customFormations?: Array<{ id: string; name: string; points: Array<{ x: number; y: number }> }>
 }
 
 export interface Project {

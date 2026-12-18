@@ -3,6 +3,7 @@
 import { create } from 'zustand'
 import type { Position, ProjectDocument } from '../api/types'
 import type { FormationSpec } from '../domain/formations'
+import type { Point } from '../domain/geometry'
 
 /** `${choreographyId}|${athleteId}` */
 export type MovementKey = string
@@ -55,6 +56,16 @@ interface EditorState {
   formation: Omit<FormationSpec, 'center'>
   /** New paths end facing the jury (D74). */
   faceJury: boolean
+  /** Custom formation chosen in the formation tool (#101). */
+  customFormationId: string | null
+  /** Places being drawn for a new custom formation (null = not drawing). */
+  formationDraft: Point[] | null
+  /** The formation tool builds regulation-aware paths (#102) instead of straight lines. */
+  plannedPaths: boolean
+  /** The program chooses who goes where in a formation; false = the editor does (#116, default). */
+  autoAssign: boolean
+  /** A formation being placed by hand: its places and, for each athlete, the chosen place. */
+  placing: FormationPlacing | null
   reset: () => void
   apply: (command: Command) => void
   undo: () => void
@@ -68,6 +79,11 @@ interface EditorState {
   setAngle: (angle: number) => void
   setFormation: (formation: Omit<FormationSpec, 'center'>) => void
   setFaceJury: (faceJury: boolean) => void
+  setCustomFormationId: (id: string | null) => void
+  setFormationDraft: (points: Point[] | null) => void
+  setPlannedPaths: (planned: boolean) => void
+  setAutoAssign: (auto: boolean) => void
+  setPlacing: (placing: FormationPlacing | null) => void
   /** Called after a successful save of `sent` values. */
   confirm: (sent: Record<MovementKey, MovementValue>) => void
   /** Drops local values for keys that the server refused. */
@@ -84,6 +100,18 @@ function withValues(state: EditorState, changes: Change[], pick: 'before' | 'aft
   return { pending, dirty: [...dirty] }
 }
 
+/** A formation placed by hand (#116): places, athletes in selection order, chosen place per athlete. */
+export interface FormationPlacing {
+  targets: Point[]
+  order: string[]
+  assigned: Record<string, number>
+}
+
+/** The athlete whose place is asked now: the first one without a place. */
+export function currentOfPlacing(placing: FormationPlacing): string | null {
+  return placing.order.find((id) => placing.assigned[id] === undefined) ?? null
+}
+
 export const useEditor = create<EditorState>((set, get) => ({
   pending: {},
   dirty: [],
@@ -97,8 +125,23 @@ export const useEditor = create<EditorState>((set, get) => ({
   angle: 90,
   formation: { kind: 'line', spacing: 1.5, rotation: 0, columns: 4, sweep: 180 },
   faceJury: true,
+  customFormationId: null,
+  formationDraft: null,
+  plannedPaths: true,
+  autoAssign: false,
+  placing: null,
   reset: () =>
-    set({ pending: {}, dirty: [], history: [], future: [], beat: 0, group: [], stepIndex: null }),
+    set({
+      pending: {},
+      dirty: [],
+      history: [],
+      future: [],
+      beat: 0,
+      group: [],
+      stepIndex: null,
+      formationDraft: null,
+      placing: null,
+    }),
   apply: (command) => {
     if (command.changes.length === 0) return
     set((s) => ({
@@ -125,7 +168,7 @@ export const useEditor = create<EditorState>((set, get) => ({
       future: s.future.slice(1),
     }))
   },
-  setTool: (tool) => set({ tool }),
+  setTool: (tool) => set({ tool, placing: null }),
   setSnap: (snap) => set({ snap }),
   setBeat: (beat) => set({ beat: Math.max(0, beat) }),
   setGroup: (group) => set({ group }),
@@ -137,6 +180,11 @@ export const useEditor = create<EditorState>((set, get) => ({
   setAngle: (angle) => set({ angle }),
   setFormation: (formation) => set({ formation }),
   setFaceJury: (faceJury) => set({ faceJury }),
+  setCustomFormationId: (customFormationId) => set({ customFormationId }),
+  setFormationDraft: (formationDraft) => set({ formationDraft }),
+  setPlannedPaths: (plannedPaths) => set({ plannedPaths }),
+  setAutoAssign: (autoAssign) => set({ autoAssign, placing: null }),
+  setPlacing: (placing) => set({ placing }),
   confirm: (sent) =>
     set((s) => {
       const pending = { ...s.pending }

@@ -1,7 +1,7 @@
 // Predefined arrival figures and assignment of athletes to their places.
 import { rotatePoint, type Point } from './geometry'
 
-export type FormationKind = 'line' | 'block' | 'circle' | 'arc' | 'v'
+export type FormationKind = 'line' | 'block' | 'circle' | 'arc' | 'v' | 'custom'
 
 export interface FormationSpec {
   kind: FormationKind
@@ -14,6 +14,27 @@ export interface FormationSpec {
   columns?: number
   /** arc: opening in degrees (circle = 360). */
   sweep?: number
+  /** custom (#101): the places, relative to the centre of the formation. */
+  points?: Point[]
+  /** Mirrored left-right before rotating. */
+  mirrored?: boolean
+}
+
+/** A formation drawn by the editor and saved in the project settings (#101). */
+export interface CustomFormation {
+  id: string
+  name: string
+  /** Places relative to their centre (metres). */
+  points: Point[]
+}
+
+/** Places relative to their centroid, rounded to the centimetre: how a custom formation is stored. */
+export function centred(points: Point[]): Point[] {
+  if (points.length === 0) return []
+  const cx = points.reduce((s, p) => s + p.x, 0) / points.length
+  const cy = points.reduce((s, p) => s + p.y, 0) / points.length
+  const r = (v: number) => Math.round(v * 100) / 100
+  return points.map((p) => ({ x: r(p.x - cx), y: r(p.y - cy) }))
 }
 
 /** Places of `count` athletes in the requested figure. */
@@ -22,6 +43,10 @@ export function formationPoints(spec: FormationSpec, count: number): Point[] {
   const { center, spacing } = spec
   let local: Point[]
   switch (spec.kind) {
+    case 'custom':
+      // All the places: the assignment uses only as many as there are athletes.
+      local = (spec.points ?? []).map((p) => ({ ...p }))
+      break
     case 'line':
       local = Array.from({ length: count }, (_, i) => ({
         x: (i - (count - 1) / 2) * spacing,
@@ -67,7 +92,7 @@ export function formationPoints(spec: FormationSpec, count: number): Point[] {
     }
   }
   return local.map((p) => {
-    const r = rotatePoint(p, { x: 0, y: 0 }, spec.rotation)
+    const r = rotatePoint(spec.mirrored ? { x: -p.x, y: p.y } : p, { x: 0, y: 0 }, spec.rotation)
     return { x: center.x + r.x, y: center.y + r.y }
   })
 }
@@ -133,5 +158,28 @@ export function assignTargets(starts: Point[], targets: Point[]): number[] {
   }
   const result = new Array<number>(n).fill(-1)
   for (let j = 1; j <= m; j++) if (p[j] > 0) result[p[j] - 1] = j - 1
+  return result
+}
+
+/**
+ * Assignment with some athletes already placed by the editor (#116): `fixed[i]` is the target
+ * index chosen for start `i`, or null; the others get, among the free targets, the assignment with
+ * the least total squared distance.
+ */
+export function completeAssignment(
+  starts: Point[],
+  targets: Point[],
+  fixed: Array<number | null>,
+): number[] {
+  const taken = new Set(fixed.filter((f): f is number => f !== null))
+  const freeTargets = targets.map((_, j) => j).filter((j) => !taken.has(j))
+  const open = starts.map((_, i) => i).filter((i) => fixed[i] === null)
+  const result = fixed.map((f) => f ?? -1)
+  if (open.length === 0) return result
+  const chosen = assignTargets(
+    open.map((i) => starts[i]),
+    freeTargets.map((j) => targets[j]),
+  )
+  open.forEach((i, k) => (result[i] = freeTargets[chosen[k]]))
   return result
 }

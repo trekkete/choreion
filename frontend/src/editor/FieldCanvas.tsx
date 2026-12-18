@@ -1,4 +1,4 @@
-import { Box } from '@mui/material'
+import { Box, Paper } from '@mui/material'
 import type Konva from 'konva'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -35,16 +35,20 @@ import {
 } from '../domain/view'
 import type { ViewMode } from '../playback/playbackStore'
 import { useProjectUi } from '../pages/project/projectUi'
-import { movementOf, useEditor } from './editorStore'
+import { currentOfPlacing, movementOf, useEditor } from './editorStore'
 import {
   editContext,
   fitPath,
   groupEntries,
   withArrivalFacing,
+  planMovements,
   positionCount,
   setMovements,
   startOf,
 } from './operations'
+import { reportPlan } from './planIssues'
+import { FormationPlacingBar } from './FormationPlacingBar'
+import { notify } from '../components/notifyStore'
 
 interface Props {
   doc: ProjectDocument
@@ -72,6 +76,8 @@ interface Props {
 const ATHLETE_RADIUS = 0.42
 const STEP_RADIUS = 0.13
 const HIT_RADIUS = 0.8
+/** How near a click must be to a place of a formation being placed by hand (#116). */
+const PLACE_RADIUS = 1.0
 /** Metres visible around the athlete in the athlete view. */
 const ATHLETE_VIEW_SPAN = 16
 
@@ -176,6 +182,8 @@ export function FieldCanvas({
   const selectAthlete = useProjectUi((s) => s.selectAthlete)
   const { t } = useTranslation()
   const { tool, snap, group, angle, formation, stepIndex, faceJury } = useEditor()
+  const { customFormationId, formationDraft, plannedPaths, setFormationDraft } = useEditor()
+  const { autoAssign, placing, setPlacing } = useEditor()
   const { apply, undo, redo, setBeat, toggleGroup, setGroup, setStepIndex } = useEditor()
 
   // ------------------------------------------------------------------ size & view
@@ -316,8 +324,70 @@ export function FieldCanvas({
     return own ?? null
   }
 
+  /** Moves `ids` (in order) to `targets[assignment[i]]`, along regulation paths if enabled. */
+  const placeFormation = (targets: Point[], assignment: number[], ids: string[]) => {
+    if (!ctx) return
+    const list = ids
+      .map((id, i) => ({ id, s: startOf(ctx, id), target: targets[assignment[i]] }))
+      .filter((x) => x.s !== null && x.target)
+    if (plannedPaths) {
+      const { entries, issues } = planMovements(
+        ctx,
+        list.map((x) => ({ athleteId: x.id, start: x.s!.point, end: x.target })),
+        visible.map((a) => a.id),
+      )
+      apply(setMovements(ctx, withArrivalFacing(entries, faceJury), 'formation'))
+      reportPlan(t, doc.athletes, issues, entries.length)
+      return
+    }
+    const entries = list.flatMap((x) => {
+      const athlete = doc.athletes.find((a) => a.id === x.id)
+      return athlete
+        ? [
+            {
+              athleteId: x.id,
+              positions: linePath(x.s!.point, x.target, positionCount(ctx, athlete)),
+            },
+          ]
+        : []
+    })
+    apply(setMovements(ctx, withArrivalFacing(entries, faceJury), 'formation'))
+  }
+
+  // Every place chosen (by clicks or "the rest automatically"): build the paths.
+  useEffect(() => {
+    if (!placing || currentOfPlacing(placing) !== null) return
+    placeFormation(
+      placing.targets,
+      placing.order.map((id) => placing.assigned[id]),
+      placing.order,
+    )
+    setPlacing(null)
+  })
+
   const handleClick = (raw: Point, modifiers: { shift: boolean }) => {
+    // Placing a formation by hand (#116): the click chooses the place of the athlete asked.
+    if (editable && tool === 'formation' && placing) {
+      const current = currentOfPlacing(placing)
+      const taken = new Set(Object.values(placing.assigned))
+      let best: { index: number; d: number } | null = null
+      placing.targets.forEach((p, index) => {
+        const d = distance(raw, p)
+        if (!taken.has(index) && d < PLACE_RADIUS && (!best || d < best.d)) best = { index, d }
+      })
+      if (current && best)
+        setPlacing({
+          ...placing,
+          assigned: { ...placing.assigned, [current]: (best as { index: number }).index },
+        })
+      return
+    }
     const w = snapIf(raw)
+    // Drawing a custom formation (#101): every click is a place.
+    if (editable && tool === 'formation' && formationDraft) {
+      setFormationDraft([...formationDraft, w])
+      return
+    }
     const hit = athleteAt(raw)
     if (modifiers.shift && hit) {
       if (hit.id !== primaryId) toggleGroup(hit.id)
@@ -391,16 +461,38 @@ export function FieldCanvas({
         const list = members()
           .map((a) => ({ a, s: startOf(ctx, a.id) }))
           .filter((x) => x.s !== null)
-        const targets = formationPoints({ ...formation, center: w }, list.length).map(snapIf)
-        const assignment = assignTargets(
-          list.map((x) => x.s!.point),
+        const custom =
+          formation.kind === 'custom'
+            ? settings.customFormations?.find((f) => f.id === customFormationId)
+            : undefined
+        if (formation.kind === 'custom' && !custom) {
+          notify(t('editor.customFormation.choose'), 'warning')
+          break
+        }
+        const targets = formationPoints(
+          { ...formation, center: w, points: custom?.points },
+          list.length,
+        ).map(snapIf)
+        if (targets.length < list.length) {
+          notify(
+            t('editor.customFormation.tooFew', { places: targets.length, count: list.length }),
+            'warning',
+          )
+          break
+        }
+        if (!autoAssign) {
+          // The editor chooses the place of each athlete (#116): show the places, ask one by one.
+          setPlacing({ targets, order: list.map((x) => x.a.id), assigned: {} })
+          break
+        }
+        placeFormation(
           targets,
+          assignTargets(
+            list.map((x) => x.s!.point),
+            targets,
+          ),
+          list.map((x) => x.a.id),
         )
-        const entries = list.map(({ a, s }, i) => ({
-          athleteId: a.id,
-          positions: linePath(s!.point, targets[assignment[i]], positionCount(ctx, a)),
-        }))
-        apply(setMovements(ctx, withArrivalFacing(entries, faceJury), 'formation'))
         break
       }
       default:
@@ -431,6 +523,7 @@ export function FieldCanvas({
         event.preventDefault()
         redo()
       } else if (event.key === 'Escape') {
+        setPlacing(null)
         setDraft(null)
         setCloneSource(null)
         setFreehand(null)
@@ -620,6 +713,31 @@ export function FieldCanvas({
       onContextMenu={(e) => e.preventDefault()}
       data-testid="field-canvas"
     >
+      {placing && ctx && (
+        // Over the field, so that nothing moves while the places are chosen (#116).
+        <Paper
+          elevation={3}
+          sx={{
+            position: 'absolute',
+            top: 8,
+            left: '50%',
+            transform: 'translateX(-50%)',
+            zIndex: 2,
+            px: 1.5,
+            py: 0.5,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1,
+            maxWidth: 'calc(100% - 16px)',
+            flexWrap: 'wrap',
+          }}
+        >
+          <FormationPlacingBar
+            athletes={doc.athletes}
+            startOf={(id) => startOf(ctx, id)?.point ?? null}
+          />
+        </Paper>
+      )}
       {size.width > 0 && size.height > 0 && (
         <Stage
           ref={stageRef}
@@ -832,6 +950,82 @@ export function FieldCanvas({
                   </Group>
                 )
               })}
+
+              {/* Formation being placed by hand (#116): free places, chosen ones, athlete asked */}
+              {placing &&
+                (() => {
+                  const owner = new Map(
+                    Object.entries(placing.assigned).map(([id, index]) => [index, id]),
+                  )
+                  const current = currentOfPlacing(placing)
+                  const here = placed.find((x) => x.athlete.id === current)
+                  return (
+                    <>
+                      {here && (
+                        <Circle
+                          x={here.position.x}
+                          y={here.position.y}
+                          radius={0.75}
+                          stroke="#7B1FA2"
+                          strokeWidth={3}
+                          strokeScaleEnabled={false}
+                          dash={[6, 4]}
+                          listening={false}
+                        />
+                      )}
+                      {placing.targets.map((p, index) => {
+                        const athlete = doc.athletes.find((a) => a.id === owner.get(index))
+                        return (
+                          <Group key={`pl${index}`} x={p.x} y={p.y} listening={false}>
+                            <Circle
+                              radius={0.42}
+                              stroke="#7B1FA2"
+                              strokeWidth={2}
+                              strokeScaleEnabled={false}
+                              dash={athlete ? undefined : [4, 3]}
+                              fill={athlete ? settings.categoryColors[athlete.category] : undefined}
+                              opacity={athlete ? 0.85 : 1}
+                            />
+                            {athlete && (
+                              <Text
+                                text={athlete.initial}
+                                fontSize={0.45}
+                                fill="#fff"
+                                align="center"
+                                verticalAlign="middle"
+                                width={0.9}
+                                height={0.9}
+                                offsetX={0.45}
+                                offsetY={0.45}
+                                rotation={-upright}
+                              />
+                            )}
+                          </Group>
+                        )
+                      })}
+                    </>
+                  )
+                })()}
+
+              {/* Custom formation being drawn (#101) */}
+              {formationDraft?.map((p, i) => (
+                <Group key={`fd${i}`} x={p.x} y={p.y} listening={false}>
+                  <Circle
+                    radius={0.35}
+                    stroke="#7B1FA2"
+                    strokeWidth={2}
+                    strokeScaleEnabled={false}
+                  />
+                  <Text
+                    text={String(i + 1)}
+                    fontSize={0.4}
+                    fill="#7B1FA2"
+                    offsetX={0.12}
+                    offsetY={-0.4}
+                    rotation={-upright}
+                  />
+                </Group>
+              ))}
 
               {/* Drawing in progress */}
               {draft && (

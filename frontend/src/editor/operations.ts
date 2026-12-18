@@ -17,6 +17,7 @@ import {
   startBeat,
   type Track,
 } from '../domain/timeline'
+import { planPaths, type PlanIssue, type PlanRequest } from '../domain/pathPlanner'
 import {
   movementKey,
   movementOf,
@@ -258,4 +259,55 @@ export function presetRange(preset: DistributePreset, n: number): [number, numbe
       return [from, from + part]
     }
   }
+}
+
+// ---------------------------------------------------------------- path suggester (#102)
+
+export interface PlanItem {
+  athleteId: string
+  start: Point
+  end: Point
+}
+
+/**
+ * Regulation-aware paths (domain/pathPlanner) for the given athletes of the current choreography,
+ * avoiding also the athletes that keep their own movement (`visibleIds` minus the planned ones).
+ */
+export function planMovements(
+  ctx: EditContext,
+  items: PlanItem[],
+  visibleIds: string[],
+): { entries: Array<{ athleteId: string; positions: Position[] }>; issues: PlanIssue[] } {
+  const planned = new Set(items.map((i) => i.athleteId))
+  const requests: PlanRequest[] = []
+  for (const item of items) {
+    const athlete = athleteById(ctx, item.athleteId)
+    if (!athlete) continue
+    requests.push({
+      ...item,
+      pace: paceFor(ctx.choreography, athlete.category),
+      count: positionCount(ctx, athlete),
+    })
+  }
+  const first = startBeat(ctx.choreography)
+  const beats = 2 * ctx.choreography.lengthSteps - 1
+  const others: Point[][] = []
+  for (const id of visibleIds) {
+    if (planned.has(id)) continue
+    const tracks = ctx.tracks.get(id)
+    const timeline: Point[] = []
+    for (let b = 0; b <= beats + 1e-9; b += 0.5) {
+      const p = positionAt(tracks, ctx.pieceIndex, first + b)
+      if (p) timeline.push(p)
+    }
+    if (timeline.length) others.push(timeline)
+  }
+  const result = planPaths(requests, ctx.choreography.lengthSteps, { others })
+  const entries = requests.flatMap((r) => {
+    const path = result.paths.get(r.athleteId)
+    return path
+      ? [{ athleteId: r.athleteId, positions: path.map((p) => ({ x: p.x, y: p.y })) }]
+      : []
+  })
+  return { entries, issues: result.issues }
 }

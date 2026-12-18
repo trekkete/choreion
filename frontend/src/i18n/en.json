@@ -573,7 +573,8 @@
       "block": "Block",
       "arc": "Arc",
       "circle": "Circle",
-      "v": "V"
+      "v": "V",
+      "custom": "Custom"
     },
     "facing": "Facing at step {{step}}",
     "facings": {
@@ -634,6 +635,64 @@
       "drift": "Before and after: still or small moves (speed relative to the main movement)",
       "still": "Still",
       "faceJury": "Face the jury on arrival"
+    },
+    "customFormation": {
+      "label": "Saved formation",
+      "none": "None saved",
+      "choose": "Choose a custom formation (or draw one).",
+      "tooFew": "The formation has {{places}} places but {{count}} athletes are selected.",
+      "mirror": "Mirrored (left ↔ right)",
+      "draw": "Draw a new formation: click on the field to place the spots",
+      "fromGroup": "Save the arrival of the selected group as a formation",
+      "delete": "Delete this formation",
+      "drawing": "New formation: {{count}} places (click on the field)",
+      "undoPlace": "Remove the last place",
+      "save": "Save",
+      "nameTitle": "Formation name",
+      "name": "Name",
+      "defaultName": "Formation {{n}}",
+      "pick": "Choose…"
+    },
+    "planner": {
+      "button": "Regulation paths: rebuilds the paths of the selected athletes from their current start to their current arrival, following the regulation",
+      "toggle": "Regulation",
+      "toggleHint": "Regulation-compliant paths (no contacts, at least 1 m, realistic steps) instead of straight lines",
+      "ok_one": "Regulation path: no contacts, at least 1 m, realistic steps.",
+      "ok_other": "Regulation paths for {{count}} athletes: no contacts, at least 1 m, realistic steps.",
+      "partial": "Paths created, but not everything fits:",
+      "issues": {
+        "contact": "Unavoidable contacts between {{names}}: try more steps or a wider arrival.",
+        "short_displacement": "Moving less than 1 m: {{names}}.",
+        "long_steps": "Steps too long for {{names}}: more steps or a closer arrival are needed."
+      }
+    },
+    "placing": {
+      "auto": "Automatic places",
+      "autoHint": "Off (by default): after the click on the centre you choose, athlete by athlete, their place in the formation. On: the program chooses them, with the shortest moves overall.",
+      "ask": "Click the place of {{name}} ({{n}} of {{total}})",
+      "undo": "Undo the last choice",
+      "autoRest": "Place the others"
+    },
+    "toolGroups": {
+      "0": "Drawing",
+      "1": "Copy",
+      "2": "Group"
+    },
+    "actions": {
+      "button": "Movement",
+      "standStill": "Stand still",
+      "planner": "Regulation paths",
+      "plannerHint": "Rebuilds the paths between start and arrival, following the regulation",
+      "distribute": "Movement distribution",
+      "distributeHint": "In which steps to move",
+      "copyFigure": "Reach the figure of another choreography",
+      "delete": "Delete the movement"
+    },
+    "options": {
+      "of": "{{tool}} options",
+      "snap": "Grid",
+      "faceJury": "Arrive facing the jury",
+      "groupHint": "Acts on all the selected athletes: add more with Shift+click."
     }
   },
   "playback": {
